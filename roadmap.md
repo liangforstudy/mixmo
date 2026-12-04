@@ -22,6 +22,9 @@ Long-term goals:
     simulation can fill it.
   - Output either as game-ready models and animations, or as rendered frames: frame by frame in the app, or in an
     external renderer such as Blender.
+  - Refined 2026-11-12 in the Pooltoy Water Lab (user's idea): not one surface for the whole body, but the body and
+    each limb as its own container with its own surface, and water passing between them through the joints (see the
+    Pooltoys track, P1).
 
 Constraint throughout: everything stays a single HTML file that runs on iPhone (Claude app preview and
 w3schools) and on desktop browsers (mouse, trackpad and keyboard). Downloads only work from w3schools.
@@ -29,11 +32,15 @@ w3schools) and on desktop browsers (mouse, trackpad and keyboard). Downloads onl
 ---
 
 Contents: Plan at a glance; Part 1 Tracks (G, M, C, A, F, P); Part 2 Stages 0-9; Part 3 Rules and decisions;
-Part 4 Log (finished work, dated); Part 5 Handoff (files, tests, where code lives).
+Part 4 Handoff (files, tests, where code lives).
+
+Split 2026-11-14 (user asked): this file is the roadmap, what's next and how things work. **What was done** (the
+"Done" list and the dated log of finished work, formerly Part 4) is in `roadmap-done.md`. When something is finished,
+add a dated entry there and keep only its current state here.
 
 ---
 
-## Plan at a glance (planner, updated 2026-11-11)
+## Plan at a glance (planner, updated 2026-11-14)
 
 The one place to see what's done and what's next. Details live in the track sections below; keep this list in step
 with them whenever something is finished or reordered.
@@ -54,6 +61,32 @@ How things are labelled (tidied 2026-11-09, because "step 2" meant four differen
 4. [ ] **C3** Sergal taur: horse or dog body; dragging his behind adds legs; walks like a horse, a dog or a centipede.
 
 In progress / follow-ups:
+- **Pooltoy merge into Mixmo** (2026-11-14, user's decision): the Pooltoy Water Lab goes into Mixmo, the lab stays as
+  the test bench. Plan and progress: `mixmo-pooltoy-merge-plan.md`. Built: **M0** baselines, **M1** the pooltoy block
+  (`pt_sync.py` copies it from the lab into Mixmo), **M2** drawn in Mixmo's own 3D scene, **M3** "Pooltoy" in the
+  character menu, driven by Mixmo's top bar and Game mode. Next, in either order: **M4** a Normal / Pooltoy toggle on
+  each imported model card (and the `blob:` texture fix for Mixmo's importer), **M4b** the tube pooltoy as a side
+  dancer copying the regular sergal; then **M5** several pooltoys at once, **M6** kept tests / iPhone fps / publish,
+  **M7** rewind for pooltoys; later **B** water as a 3D look on Mixmo's own characters (after P3-c). Rule from now on:
+  the pooltoy block is edited only in the lab, then copied with `pt_sync.py`. To read on the user's iPhone: the frame
+  rate with the Pooltoy character in Mixmo (Test run), and with the fox as his body.
+- **Robot Ceiling** (2026-11-13, see "Robot Ceiling" in `roadmap-done.md`): user's plan: gecko-style up (he jumps and whichever feet
+  are nearest the ceiling grab it), two ways down (a cat-style drop, turning over in the air to land on his feet, and a
+  swing down), and the ceiling only grabbable within his jumping reach. Stage 1 (no snaps) done and published; also
+  done: the Dinosaur / Kangaroo drop onto all fours or all six, with or without a belly-down roll (user's request), and
+  stage 2 (crouch, jump and grab; ceiling height and jump reach) and stage 3 (cat drop and swing down, every animation;
+  float down stays as a third choice, user 2026-11-13); then the body / legs fix (hips stay on the body; lying runs turn
+  end over end, or roll belly-up on a toggle); stage 4 (camera follows his height, Ceiling queue, turns wait during
+  the move). Left of stage 4: the user's phone check.
+- **Robot Flip** (2026-11-13, see "Robot Flip: old Over (slow) / front handspring (fast)" in `roadmap-done.md`): the Over button is
+  now **Flip**, taps queue, and a speedometer picks the move: slow = the old Over (unchanged), fast or lying =
+  a new front handspring that lands on the other end and stays in the same animation. Stages 0-D done and published;
+  stage E (3D renderer and creature skins on the hands, imported models, phone performance) still to do. Golden
+  frames, full.py, rewind.py, regress.py and the rise checks all pass (full.py's one expectation updated).
+- **P1** Pooltoy water: built as its own lab, "Pooltoy Water Lab" (2026-11-11 / 12); since 2026-11-14 it is also in
+  Mixmo as the Pooltoy character (merge M3, above). Not done: the water as a "3D look" on Mixmo's own characters
+  (merge step B), water particles for rendering and Blender export. Details: Pooltoys track (P1),
+  `pooltoy-water-research.md`, `mixmo-pooltoy-merge-plan.md`.
 - **M3** done 2026-11-11 (first version): Body preset Sergal / Fox on the regular sergal, with per-preset leg lengths.
   To review on the user's side: does the fox's run look lighter now? Not done: M2 tuning item 3 (hip roll and
   shoulder counter-twist), a plantigrade preset for fox_015, run on all fours.
@@ -73,9 +106,41 @@ In progress / follow-ups:
   built once, a shell is the same tube segments drawn again a little fatter and see-through, so it's cheap to add.
 - [ ] **L2** Realistic (still cartoony) sergal with realistic hair: waiting for the go-ahead; L1 is the first step,
   the full look needs a sculpted body (Stage 7).
-- [ ] **P1** Pooltoy water: faked slosh with a body mask; water particles for rendering and Blender export.
+- [ ] **P1** (the rest; the lab is done and in Mixmo as a character, see above) the water as a "3D look" option on
+  Mixmo's own characters (merge step B); lab ideas not built (the stream through a joint, smoothing the
+  step at joints, splitting long limbs at elbow and knee); water particles for rendering and Blender export.
 - [ ] **P2** Pooltoy characters: ring and no-ring pooltoys, inflating (garden hose, belly-button valve), deflated,
-  packed into a box or bag.
+  packed into a box or bag. Deflating has a build plan, `pooltoy-deflate-plan.md` (steps P2-0 to P2-k, and P2-w);
+  P2-0 and P2-a are built (2026-11-12), P2-b (one part flattens) 2026-11-13. Then the GLB trial P3-0 (user's choice,
+  built the same day). Next: P2-c (built in the lab, then copied into Mixmo with `pt_sync.py`). Still welcome: the iPhone frame rate with Flat and with the GLB model. See the Pooltoys track.
+- [ ] **P2-w** (shelved by the user, 2026-11-13; the lab stays on WebGL) WebGPU where the browser has it (the PC / Mac testing side), WebGL as the fallback, and a switch to
+  run WebGL on a PC (user, 2026-11-13). three.js's WebGPU renderer needs every custom shader rewritten in TSL, so it
+  starts with a short trial in the lab (P2-w0). Mixmo follows later. See the Pooltoys track and Stage 4.
+- [x] **P3-0** GLB trial built 2026-11-13: Look > Choose a .glb file, Body > GLB model. The Baller Fox (or the
+  Female sergal) stands in the lab with see-through textured skin and the water inside her, drawn with her own mesh;
+  a hidden inside shape fitted to her bones runs the lab's water maths unchanged (7 containers, joints, waves,
+  Flat). Statue for now. To read on the iPhone: the frame rate (5 passes of 70,000 triangles). Then decide where
+  P2-c to P2-h are built. Details: `pooltoy-deflate-plan.md`, section 8.
+  Fix 2026-11-13 (user's iPhone): textures failed in the Claude app ("Couldn't load texture blob-request://...":
+  the app blocks `blob:` addresses); the lab now hands the reader each picture as a `data:` address. Mixmo's GLB
+  importer has the same problem in the Claude app and needs the same fix. Also "Numbers in the view: FPS only".
+  Later the same night (user): Water opacity slider; Remove the model; fix: from above, a model's water was drawn
+  on top of its skin (full parts' surfaces floated in front of it); now checked against the hidden inside shape.
+- [ ] **P2-c** staged plan (2026-11-13, user: Press him last): c1 air of his own and pressure; c2 flatness solved
+  per part (per-tube directions on the toy); c3 valves and leaks; c4 the stream and the puddle; c5 readout, tests,
+  iPhone; c6 Press him. Four decisions for the user (sealed pouring, Press all test slider, puddle, GLB valve spots).
+  See `pooltoy-deflate-plan.md`, P2-c.
+- [ ] **P3** Textured and imported (GLB) pooltoys: P3-0 built (above); the rest is planned in `pooltoy-glb-plan.md`
+  (P3-a inside shape measured from the mesh, P3-b water drawing cleanup, P3-c bones move, P3-m print mask and model
+  rules, P3-d into Mixmo, now mostly merge step M4, P3-e export). Five questions for the user are open there.
+- [ ] **Texture painter** (user, 2026-11-14): a separate app first. Paints a model's texture, and could paint the
+  pooltoy's print mask (clear vinyl against printed ink, P3-m). Models pass to and from Mixmo as GLB.
+- [ ] **Sculptor** for our own models (user, 2026-11-14): a separate app first, for fine-tuning the built-in
+  characters' shapes, such as the sergal's body. Needs a mesh version of their body first (Stage 7's sculpted bodies,
+  L2). The user's ZBrush-style sculpting app is a possible start.
+- [ ] **C3 body types** (idea, 2026-11-11): horse, dog or big cat lower body, gaits and speeds worked out from leg
+  length and weight; dog trot / pace, double-suspension gallop; a speedometer and rear up (inspired by typescript.dev's
+  procedural horse). See "C3 body types" in the Characters track.
 - [ ] **C** ideas: gecko skeleton (walls and ceilings); colour-coded sergals; new creatures (snake, spider, bird,
   flying bird, bird humans, spider queen, mermaids).
 - [ ] Editable morphs: sliders for timing, height, lean, part lengths.
@@ -86,92 +151,56 @@ In progress / follow-ups:
 
 ### Known issues
 
+Bugs to fix next session (written 2026-11-11, both in the robot's Over). Update 2026-11-13: with the Flip button both
+now only happen if the speedometer threshold is set above the Kangaroo's speed (150) or the lying runs' (~190); at the
+default (100) the Kangaroo and every lying run play the handspring instead, which has neither problem.
+- [ ] **Kangaroo hop, Over: the body drops in one frame.** Robot, Kangaroo hop, press Over: on the status line's
+  frames 13 -> 14 of 26 of "Over: dropping onto all six" (half way through the switch) the whole body drops about 47
+  units in a single frame, and a frame or two later (frame 15) one joint dips about 9 below the ground. The user saw
+  it too. It is new with the planted drop: the file from before it has no such jump (an earlier note here said it was
+  there before, about 38; that was wrong, the 38 was a single limb moving).
+  - Cause (worked out, not yet fixed): the propped tail stops being a prop when `tailCurve` blends below 0.5, exactly
+    at that frame. As a prop it may reach 1.6x a leg's length; as a leg it gets the normal reach, but the planted drop
+    is still holding it on the prop's spot far behind him (`T.A`, held until 55% of the drop), so `reachLimit` crouches
+    the whole body at once to reach it.
+  - Fix to try: have the tail finish its step in under his hips before `tailCurve` reaches 0.5 (window about 0.15-0.45
+    in place of 0.55-0.92 in `DP.T`), or keep the wider reach (or give the limb slack in `lims`) until its step is
+    done. Then check the joint that dips at frame 15 is gone.
+  - How to see it: `python3 t/roo.py http://localhost:8765/Mixmo.html` (in mixmo-tests.zip) prints the frames where the
+    body moves more than 12 or a joint goes under 2; it should print nothing once fixed. `t/drop2.py` shows it as
+    "roo ... biggest move/frame 49.7, lowest joint -8.9".
+- [ ] **Over from a lying run still runs the six-leg gait.** Robot in Run on five (either tail up), Run on four or the
+  dog run, press Over: the planted drop is skipped (it is only used from upright animations), so he switches to Run on
+  all six and keeps running, every leg stepping, right into the rise; the red paws lift again by about 16 and the
+  rise has to catch moving paws. From Run on all six itself there is no drop at all and the rise starts from the
+  gallop (the red paws move up to 16 in its first half second).
+  - To do: a planted version for a robot that is already lying: coast to a stop, limbs that are up (a raised tail or
+    head end) come down onto their spots, paws on the ground stay or take one step, then the rise. The pieces exist
+    (`WALKOVER.pd`, `dropPlan`, `restAt`); `$("tF").onclick` refuses it today with `!LYING.has(mode)`, and from Run on
+    all six there is no switch to tie the coast to (`DROP_G` runs on `blendU`), so that case needs its own short timer.
+  - How to see it: `t/drop2.py` lines "run5b" and "run6" ("planted drop False").
+
+Other known issues:
+- [ ] GLB textures in the Claude app (found in the Pooltoy Water Lab, 2026-11-13): the app blocks `blob:` addresses
+  ("Couldn't load texture blob-request://..."), so Mixmo's GLB importer can't show a model's textures there. The lab's
+  fix (`glbImages`): decode each picture straight from its bytes with `createImageBitmap` (fetching a `data:` address
+  fails too, see `glb-texture-compat.md`). Mixmo's importer gets it in merge step M4. (A pooltoy's own GLB picker in
+  Mixmo already has the fix, being the lab's code.)
 - [ ] Robot Walk on three: one 10-unit hip-turn step left (its swap happens while the paw is planted).
-- [ ] Robot planted paw blocks sink about 2 units at the corners.
+- [ ] Robot planted paw blocks sink about 2 units at the corners. (The handspring plants its hands at 4.4 instead of 3.2 to avoid it; the gait and the old Over still sink.)
 - [ ] Head-up 4/5-leg runs, "Swap ends": the head is hidden after the swap (temporary; user will look into it).
 - [ ] Golden frames don't cover "Idle, third leg as a tail" or the regular sergal yet.
 - [ ] Planted paws slide during turns (about 1 unit per frame at worst, 90° buttons and game steering alike) and up
   to about 1.7 mid-switch between animations; full.py doesn't test turns or switches (found 2026-11-08, see "Three ways
   to use the app"). The foot-slide readout F5 (Foot planting track) would show it live.
+- [ ] Planted rise, small things: the last paw steps onto the walking footprints slide up to 0.4-0.9 a frame for a few
+  frames (the footprints themselves shift while his travel fades back in); on hills an arm passing close to a hilltop
+  can jump once (the floor guard works in 2° steps). The turn buttons and Spin do nothing during the 1.4 s of the rise
+  (a 180 with a skid pulled him off his planted paws); they work again as soon as he is up.
+- [ ] The gripping rise (from the other 2026-11-11 session: red paws hold the ground and step in towards the middle,
+  so they end up in a line) is still used when he rises from all six into another lying run, while reversed, on the
+  ceiling, while spinning or in the middle of a turn. The planted rise covers every other case.
 
-### Done
-
-- [x] Two characters (sergal, six-limbed robot), procedural gaits, mode blends, morphs (90/180/skid, Over, Ceiling,
-  Rise, Spin), IK footstep planning, terrain, robot skins and segments.
-- [x] Robot rules enforced: no squashed bones, no sliding paws, ceiling respects gravity.
-- [x] Lying 4/5/6-leg runs with swap-ends and turn-round 180s; robot dog run.
-- [x] Desktop support: side-by-side layout, Auto/Touch/Desktop switch, wheel zoom, pan, wheel over dropdowns.
-- [x] Stage 0 safety net (full.py, golden frames, rewind.py). Stage 1 characters as data (mostly).
-- [x] Stage 2 so far: shared footstep planner, leg solver, blending, body pipeline.
-- [x] Stage 4 started: three.js renderer from jsDelivr, 3D look panel (style, outlines, smooth limbs, real shadows,
-  ground).
-- [x] Sergal life cycle: grow the third leg, split the neck, pull apart; cycle order; inner-arm options; second idle;
-  hidden ungrown leg and live drag readout (2026-11-08).
-- [x] Scrubber shows 10 s on a phone, up to 30 s on desktop; exact step back/forward (2026-11-08).
-- [x] Rewind by replay (last 30 s, scrubber over history); keeps the chosen animation on iPhone (2026-11-08).
-- [x] Haptic tick on every button tap (iPhone label trick, Android vibrate); Haptic Lab. See "Haptic feedback" (Part 4).
-- [x] Spin off winds down to the next 90° direction instead of stopping at an odd angle (2026-11-08).
-- [x] Mode switch: Game / Animation player / Dev (started as a Dev on/off switch); advanced settings only in Dev
-  (2026-11-08).
-- [x] Game G-a to G-c (2026-11-08): steering with WASD (run), Shift or the arrows (walk); on a phone, drag in the
-  left half of the view for a joystick, circle it to spin, flick it back for a 180; robot forms (walk, in-between
-  dinosaur / kangaroo on Ctrl, run) and a T-pose emote; status line, timeline, pause / step and arrow-key stepping
-  when paused.
-- [x] C1 Regular sergal, first version (2026-11-09).
-- [x] M1 GLB importer: load, show and read the rig; Baller Fox and Female sergal presets (2026-11-09).
-- [x] Several imported models at once, each with its own settings (2026-11-09).
-- [x] Fix: the small Timing chart above the gait sliders stopped updating after a character or animation switch (the
-  slider panel is rebuilt, and the app kept drawing on the old chart). Found and fixed 2026-11-09.
-- [x] M2 Imported models copy his moves: Statue / Copies his moves, in his place or beside him as a dance partner
-  (2026-11-09).
-- [x] M3 Fox preset: Body preset Sergal / Fox on the regular sergal, leg lengths per preset (2026-11-11).
-- [x] Leg solver: the settings copy in `relStill` is made once per frame instead of ~60 times per leg (2026-11-10).
-- [x] Three-legged sergal, Run (upright): new default leg timings from the user (tail leg 0.76, left 0.15, right
-  0.51). Fix: leg and arm timings now blend the short way round the cycle when switching animations; before, walk or
-  idle (tail leg 0) to run (0.76) ran the tail leg back through most of a step cycle (2026-11-11).
-- [x] Three-legged sergal, Run (upright) heads (user's tuning at Happy, 2026-11-11): neck spread 22, head nod 2.5,
-  heads glance 25 (were 28 / 6 / 3). Tired keeps its old values (22 / 6 / 1); the regular sergal's run (and its Fox
-  preset) keeps 28 / 6 / 3.
-- [x] Playback speed 1x / 1/2 / 1/4 (user, 2026-11-11): buttons at the right of the status line (`#rateSeg`,
-  `PLAYRATE`). Slow motion for everything: the frame's time step is scaled, so motion, blends, turns, springs and the
-  game slow together; touch-gesture timings stay in real time. Not remembered (a reload is normal speed); doesn't cut
-  the rewind history. Checked: the cycle advances 0.41 / 0.20 / 0.10 per second in walk.
-- [x] Fix (user's report, 2026-11-11): pressing and holding the step buttons did nothing until release. Now a tap
-  steps one frame and a hold keeps stepping after 0.35 s, every 70 ms (`holdStep`); the release after a hold isn't an
-  extra step. Long-press selection / callout turned off on those buttons. Checked in 2D: a 1.2 s hold = 13 steps.
-  (In the cloud test browser, 3D is drawn in software at a few frames a second, which starves the repeat timer;
-  use 2D for timing tests there.)
-- [x] Fix (user's iPhone screenshots, 2026-11-11): Over on the robot, while rising onto the red end, the red paws
-  floated and flailed (rise frames ~13-31). Cause: the switch Run on all six -> Walk on three tilts the body back up
-  over 22 frames while the rise turns him over in 53, so for the first ~20 frames he tipped back towards the black end
-  and the red paws went up to 43 off the ground. Now the rise's turn (`riseAng` in `buildRobot`) makes up whatever
-  the switch hasn't: the tilt you see goes smoothly from lying to standing on the red end. Measured: the lowest red
-  paw stays within 7.5 of the ground through the rise (was 43). Poses outside the rise unchanged.
-- [x] Over, rise: all three red legs carry him (user, 2026-11-11: in the rise only one red paw was on the ground,
-  lifting the whole body while the other two stepped). Each red leg now follows a plan (`riseLegPlan`): steps onto
-  the ground where it is (0-15% of the rise), holds that spot, steps in towards the middle of the body as he comes up
-  (one leg after another, 42-62%), holds again, then steps off into the walk (80-100%). Steps are arcs; each leg is
-  bent to reach its spot with bone lengths kept (`reachChain`, FABRIK); the robot is lowered as far as the gripping
-  legs need (`RISEDY`); toes lie flat, pointing outwards; forward travel stops while they grip (`riseTravel` in
-  `perCycle`). Spots are kept on `FLIP.prints`. Measured: gripping paws move at most 0.07 a frame; paw blocks sink at
-  most ~4 (the known corner sink); no pop at the end. Tried first and dropped: one spot per leg for the whole rise
-  (by the end the spots were so far from his standing hips that he had to be lowered 70, then popped up).
-- [x] Fix (user, 2026-11-11: "press Over 3 times after a factory reset"): the 2nd and 3rd Over went wrong. (1) The
-  legs to plant were picked by paw colour, but the colours swap with every Over, so the 2nd Over planted the end being
-  lifted; now it is always his top end in the build frame (`L.end==="T"`). (2) A spot further from its hip than the
-  leg reaches dragged his hips to the ground; spots are now kept within 90% of the leg's length (sideways). (3) A leg
-  folded tight (hip almost over its paw: the neck limb) put a knee or hock up to 29 under the ground; joints below are
-  now lifted just above it and the leg re-bent from there (or the bend flipped). Checked with three Overs in a row from
-  a fresh start: nothing sinks more than the usual paw-corner ~2-3 at any point; poses outside Over unchanged.
-  Noticed, not changed: in the drop onto all six, the raised neck / arms swing down fast (up to ~20 a frame).
-- [x] Power saving switch (2D and 3D) and a cheaper gait chart / status line (2026-11-08).
-- [x] 2D debug picker "What's hiding it?" and camera readout; "3D debug, camera edition" (2026-11-08).
-- [x] 2D renderer: robot box body sorted properly against hips, tail and legs (back face no longer covered) (2026-11-08).
-- [x] "Start fresh" at the end of the editor: clears this app's saved settings and reloads as a first-time visit (2026-11-08).
-- [x] 3D look switches no longer freeze playback: every shader is prepared in the background when three.js loads
-  (2D keeps drawing until it's ready). Renderer switch now reads "3D (three.js) / 2D" (2026-11-08).
-- [x] 3D tubes built once, bent on the graphics chip: 3D drawing about twice as fast (2026-11-08).
-- [x] Fixes 2026-11-08: robot hip-turn pop, front legs stuck up in the dog run, gait chart redraw cost.
 
 ---
 
@@ -331,10 +360,10 @@ Clothes come later as outfits (body-only first); cheap cloth = spring bones.
   into the session (folder access was declined), so the real files are untested here.
 - Fix 2026-11-09 (user's screenshots: the Female sergal lay on her back, tail hanging into the floor): her Blender rig's
   rest pose lies down and her standing pose is a pose (Hips turned 90°; the armature object is turned -90° and scaled
-  100, left over from the Sketchfab import). Exported with "Use Rest Position" on, the GLB got the lying rest pose.
+  100). Exported with "Use Rest Position" on, the GLB got the lying rest pose.
   Re-exported with it off (same file); the GLB's hips are now turned upright. The Baller Fox's export was already
   upright. The app now warns when a recognised model lies down (hips-to-head not pointing up) and says to export with
-  "Use Rest Position" off. Rule from now on: export these Sketchfab-born rigs with "Use Rest Position" off.
+  "Use Rest Position" off.
 - Fix: the bone overlay fanned out lines from the feet: Blender's glTF importer leaves zero-size "..._end" tip bones,
   which here sit at the origin. The overlay is now the app's own lines (bone to parent), skipping "_end" bones.
 - The importer also shows in Game (user, 2026-11-09): choose / remove, where, size and the lying-down warning; the
@@ -403,15 +432,6 @@ Clothes come later as outfits (body-only first); cheap cloth = spring bones.
 - 3, next: running loosened up: hip roll and shoulder counter-twist, so the upper body isn't one block.
 - 4, next: the fox's longer, lighter run: a per-model stride setting (her legs are a little short for his run
   footprints, so her hips drop to reach them); first piece of her preset (M3).
-
-### Leg timings blend the short way (fix 2026-11-11, user's report)
-
-- User set new Run (upright) timings for the three-legged sergal (tail leg 0.76, left 0.15, right 0.51; now the
-  defaults) and saw the tail leg animate strangely when switching walk / idle to run and back: the switch blended
-  each setting in a straight line, so the tail leg's timing went 0 -> 0.76 through most of a cycle.
-- Timings (`ph...`, `uPhase`, `lPhase`; `PHASEK`) are positions round the cycle, so the blend in `frame` now takes
-  the shorter way (0 -> 0.76 is 0.24 back) and wraps into 0-1. Measured: the tail leg's timing moves 0.24 of a cycle
-  during each of walk / idle <-> run (was 0.76). Poses outside switches unchanged except the new run defaults.
 
 ### M3: Fox preset (done 2026-11-11)
 
@@ -503,11 +523,10 @@ over the Blender connection:
   three materials, each a colour texture packed in the .blend (2048, 512, 512 px). mat2 / mat3 have an alpha cut-out
   (Math nodes: transparent below 15% opacity), which is how Blender imports glTF "mask" transparency; the exporter
   writes it back. No rig, shape keys, modifiers or animation. About 30 units tall (30 m in glTF); the app scales on
-  import. Came from Sketchfab (originally glTF), so GLB is close to lossless.
+  import. Originally a glTF file, so GLB is close to lossless.
 - Export (File > Export > glTF 2.0): glTF Binary (.glb); Include: cameras and punctual lights off; +Y Up on; Mesh: UVs
   on, Normals on, Tangents off; Material: export, Images Automatic (PNG; not JPEG / WebP); Draco compression off
   (lossy, and needs a decoder); animation / shape keys / skinning: nothing to export.
-- To check before it goes in the app: the model's licence on its Sketchfab page (CC BY needs credit to the author).
 - Offered: run the export from Blender and verify it by loading the GLB back and comparing faces, UVs, normals,
   textures and transparency.
 
@@ -607,13 +626,48 @@ Summary (2026-11-09):
   (OC)"). First version 2026-11-09: Idle, Walk, Run (upright), Run on all fours; turns, spin and the game. Built on the
   sergal builder (see Stage 1). Follow-ups: the pull-apart hands over to him; his own look.
 - **C2** Centaur (next character after the models).
-- **C3** Sergal taur (below).
+- **C3** Sergal taur (below), with horse, dog or big cat body types (below).
 - Ideas: gecko skeleton (wall and ceiling climbing), new creatures, colour-coded sergals (below).
 
 ### C3: Sergal taur (idea, 2026-11-08, after the centaur plans)
 
 - A sergal upper body on a horse or dog body. Dragging his behind adds more legs, without limit.
 - Gaits: walks like a normal horse, a normal dog, and (with many legs) a centipede.
+
+### C3 body types: horse, dog or big cat, sized by weight and leg length (idea, 2026-11-11)
+
+The user's idea: the taur's lower body could be a dog or a (big) cat instead of a horse, and its animation, weight
+and speed should follow from how big / heavy that body is. To be designed when C3 starts.
+
+Gait sets to build (each a level of the animation, slowest first):
+- Horse, 5: stand, walk, trot, canter, gallop (some breeds add more, e.g. pace, the Icelandic tölt).
+- Dog, about 6: stand, walk, trot (its long-distance gait), pace (same-side legs together; tired or long-legged
+  dogs), canter, gallop (rotary; sighthounds add a double suspension, all four feet off the ground twice a stride,
+  once stretched and once bunched, the back flexing).
+- Cat, about 4-5: stand, walk (close to a pace, back paw lands in the front paw's print), short trot, bound / rotary
+  gallop with double suspension (cheetah-like, the spine doing much of the work); pounce / leap as its own action.
+
+Sizing rule (Froude number, Fr = speed² / (gravity × leg length)): animals of very different sizes change gait at
+about the same Fr, walk to trot at about 0.5, trot to gallop at about 2-3. So from a body's leg length the app can work
+out where its gaits switch, and its step rate goes roughly with 1 / √(leg length) (short legs patter faster).
+Weight sets posture and bounce: heavy = straight column legs, stiff back, long ground contact, relies on trot and canter;
+medium (dog) = springier legs, the back helps in the gallop; light (cat) = crouched legs, very bendy back, skips the
+middle gears and bounds.
+
+The taur twist: the sergal upper body sits on the front like a forward-leaning rider, so the front legs carry more.
+Horse copes (horses already carry about 60% up front); a dog body wants the shoulders more upright and favours the
+trot; a cat body's bendy-back bound fights the heavy torso, so it gallops more like a lion than a house cat (less
+flex, shorter time in the air).
+
+How it could work in the app: a body gets a leg length and a weight; from those the gait switch speeds, step rate,
+time on the ground, bounce and back flex are worked out, instead of tuning each by hand. The same rule could size an
+imported model's stride (M2 tuning item 4, the fox's heavy-looking run: her steps were too short and slow for her legs).
+
+Inspiration: "Horse" (https://www.typescript.dev), shared by the user 2026-11-11. A 100% procedural horse built from
+signed-distance fields and rigged automatically on page load, with five gaits (stand, walk, trot, canter, gallop; keys
+1-5), A / D steering, a speedometer in km/h, rear up (Space, or tap the horse), skeleton x-ray (X) and sound. Worth
+borrowing: the speedometer (shows how fast each gait is) and rear up. Its front page doesn't say how its footfall
+timing works.
 
 ### Creature ideas (2026-11-08)
 
@@ -690,7 +744,11 @@ Notes:
   Warping docs (stride / orientation / slope warping); van den Heuvel et al., "The Right Foot in the Wrong Place"
   (Half-Life: Alyx, SIGGRAPH 2021 talk); Holden et al., "Phase-Functioned Neural Networks" (SIGGRAPH 2017).
 
-## Pooltoys track (P) (ideas, 2026-11-08)
+## Pooltoys track (P) (ideas, 2026-11-08; P1 lab built 2026-11-11 and 2026-11-12)
+
+- **P1** Pooltoy water. The lab is built (below); the water inside Mixmo and the water particles are still to do.
+- **P2** Pooltoy characters (ring and no-ring, inflating, deflated, packing): ideas only, below. Deflating researched
+  2026-11-12 (not built): see "P2: deflating research" below and `pooltoy-deflate-research.md`.
 
 User's ideas:
 - Water or air inside? (open question) Both could exist as amounts: air sets how full and round the body is,
@@ -733,6 +791,162 @@ Look: transparent tinted vinyl, 50-80% opaque (user's idea):
   first so the far wall shows through the near one. Shows the water line and bubbles through the skin.
 - Tricky part: overlapping see-through parts (an arm in front of the body) can draw in the wrong order; needs care.
 - The material only changes the look; inflating works the same as for opaque vinyl.
+
+### P2: deflating research (2026-11-12, not built)
+
+The full write-up (material facts, air, water while crumpling, build plan, lab review, sources) is
+`pooltoy-deflate-research.md`. The short version:
+
+- Vinyl folds, it doesn't shrink: a deflating part gets flatter and wider (a tube pressed flat is 1.57x as wide), and
+  the spare skin wrinkles. Wrinkles are worst half-inflated.
+- Two phases: firm to slack in seconds with almost no change in size; slack to flat only when the air is pushed out.
+- A limb's strength is pressure x radius cubed; past it, it folds at one spot like a hinge and unfolds again. Thin
+  limbs flop first. Folds pinch the passages and trap air or water behind them.
+- Sealed air moves instead of squashing. Water sits lowest, holds the skin round below the water line, and with no air
+  above it there is no water line: a waterbed wobble.
+- Plan (approach A): no cloth simulation. Per container an amount of water and an amount of air; a flatness per part
+  (flattens across a seam direction, widens); the lab's water maths and per-pixel cut done in the part's un-squashed
+  space; limp joints as short point chains; openings that pinch; wrinkles as shading only. WebGL only: the user's
+  iPhone has no WebGPU (user, 2026-11-12). Replaced 2026-11-13 (user): WebGPU where the browser has it, WebGL as the
+  fallback and on a switch (P2-w).
+- To test first in the lab: an Air slider, a valve switch, "Press him", and deflate / pick up / re-inflate moves.
+- Decided (user, 2026-11-12): seams front and back, like a cookie. They follow the sides of his body (outside and
+  inside of arms and legs, under the armpits), with no seam round the waist like a belt (clothes may come later). So
+  every part flattens front to back and he deflates into a flat cut-out of himself. The tail and muzzle, which stick out
+  front and back, are left and right panels that fold over against the body.
+- Decided (user, 2026-11-12): deflated (popped, or all air gone, a little water trapped) he looks like a pile of
+  clothes. The flat cut-out is him laid out; dropped where he stood he comes down on himself in soft folds, with the
+  leftover water as small tight bulges in the lowest folds. Plan: limbs and a two- or three-segment body as point
+  chains that stack on the ground; a small cloth cage only for the deflated state if that doesn't read as a pile.
+- Decided (user, 2026-11-12): once popped or deflated, the player can summon a green garden hose (water) or a super
+  powerful bicycle air pump (air). A button lays him out flat first; without it he stays crumpled and is refilled from
+  the pile. The button can be undone (planned as a two-way switch, Crumpled / Laid flat, that brings back the same
+  pile). Air is what lets him stand again; water alone leaves him a full blob on the ground.
+- Open questions for the user: how heavy the water acts; whether a slack toy can walk; after a pop, does the hose or
+  pump also patch the hole, or does he leak until patched.
+- The two lab files had drifted apart (`pooltoy-water-lab.html` with Game mode, `pooltoy-water-lab-with-textures.html`
+  with the Improved physics). Merged 2026-11-12 into `pooltoy-water-lab.html`, with both fixes.
+
+### P2: build plan and progress (2026-11-12)
+
+The plan, with what is built and how it was checked, is `pooltoy-deflate-plan.md`. The short version:
+
+- Steps: P2-0 checks; P2-a amounts; P2-b one part flattens (Capsule, Flat slider); P2-c air, valves, "Press him";
+  P2-d openings pinch; P2-e limp joints; P2-f the pile, Pop, Crumpled / Laid flat; P2-g hose and pump; P2-h
+  wrinkles and the no-air look; P2-i landing splash and free fall; P2-j ground surfaces; P2-k overpressure;
+  P2-w WebGPU with a WebGL fallback and switch (2026-11-13).
+- Built 2026-11-12: **P2-0** (`lab.py`, the lab's kept test) and **P2-a**. The lab now measures any body's real
+  size (this toy: 112.4 L; before, overlapping balls were counted and it read 406 L, differently per part); water
+  keeps its real amount through a joint; the Water slider pours the difference once instead of topping up every
+  frame; no water is deleted; air, room and spilled water exist as amounts (sealed and firm for now); containers,
+  pour order and the two valves come from the body's description (`DESC`).
+- Removed from the lab 2026-11-12 (user asked): the Standard fake water and the "As before" physics. The water is
+  always the Researched one with what was called Improved. "Each limb its own / One shared" stays.
+- Decided (user, 2026-11-12): several pooltoy characters with different body shapes; water leaks out of holes like
+  air (an open valve, or a pop) and the spilled water is seen; the hose or pump patches a pop, and a Reset makes him
+  as good as new; two valves, the belly button and the mouth (inside the jaw on characters with a hinged jaw),
+  opened separately; the water acts light and cartoony (adjustable); a slack toy both can and cannot walk, on a
+  switch ("can" is roughly a god mode in the game), judged once it can be seen.
+- Ideas with their own steps (user, 2026-11-12):
+  - **P2-i** landing splash: landing from a jump or fall sends the water splashing vigorously, like a pebble thrown
+    into the middle of a pond (adjustable); jumping puts the water into free fall; an old / new switch to compare.
+  - **P2-j** ground surfaces: he is usually on grass; what he lands on changes the landing. Later.
+  - **P2-k** overpressure: at 100% air, filling him with water squeezes the air inside; how much pressure he holds
+    depends on his skin and seams. Planned as: pressure from the amounts, taut skin, a seam strength per character,
+    and what gives (valve plug, a hissing seam, a pop). Can start with P2-c; bursting needs P2-f.
+- iPhone (user, 2026-11-12, lab with P2-a): the Test run shows 58, usually 59 to 60 frames a second; pressing a move
+  button dips it to 55 for about a second (most likely Safari handling the tap; not confirmed).
+- Built 2026-11-13: **P2-b**, one part flattens. Look > Body > Capsule, then Deflate > Flat (0 round, 1 flat): he is
+  pressed front to back in his own directions and widened so the skin round him keeps its length (1.38x at 0.5,
+  1.58x fully flat); the water holds him open (with 45% water he stops at 0.72) and its level rises; the Water
+  slider only pours what fits; the air goes out and back as if a valve were open (stand-in until P2-c). Done in
+  the maths (two numbers per part: reach along the surface, volume shrink) and in the vertex shaders, with the
+  "inside this part?" check un-squashed. Flat 0: the Test runs and the pictures are identical to before. Greyed out
+  on the toy (P2-c flattens every part). To read on the iPhone: the frame rate at Flat 0, 0.5 and as flat as it goes.
+- Decided (user, 2026-11-13): **WebGPU** where the browser has it (the PC / Mac testing side), **WebGL** as the
+  fallback, and a switch to run WebGL on a PC. Planned as **P2-w**: three.js's WebGPU renderer doesn't run custom
+  GLSL shaders (they must be rewritten in TSL), so either one TSL drawer for both (risk: its WebGL 2 fallback may be
+  slower on the phone than today's) or today's WebGL drawer kept plus a WebGPU one (two copies of the shaders). A
+  short trial (P2-w0) would decide. Shelved by the user the same night: the lab stays on WebGL; next is P2-c. Also noted: Safari 26 (iOS 26) has WebGPU, so a phone on iOS 26 would pick it too
+  unless told otherwise (question for the user).
+
+### P3: textured and imported (GLB) pooltoys (plan, 2026-11-12; not built)
+
+Until now the roadmap only had this in pieces (the long-term goal's "transparent, rigged characters" and "simple
+inside shape that follows the bones"; water on Mixmo's own tube characters; GLB import in M1 to M3). Nothing joined
+them. The full write-up is `pooltoy-deflate-plan.md`, section 8. The short version:
+
+- The lab's toy is tubes and balls drawn from formulas; a GLB model is a textured, skinned mesh. The amounts, the
+  flatness numbers, joints, valves, limp limbs and the pile carry over. The lab's exact water drawing does not.
+- On a GLB model: see-through skin tinted by its own texture, with the print solid and the clear vinyl see-through
+  (texture alpha or a mask); a hidden inside shape of tubes and balls on its bones for the water amounts; water
+  drawn with the mesh itself (the "liquid in a bottle" trick, close but not exact where limbs overlap); flattening
+  by squashing each bone's part, so textures and painted details ride along with the skin; wrinkles as bumps on its
+  material; valves marked by name in the file (`valve_belly`, `valve_mouth`).
+- Cost on the iPhone is unknown (five draws of a 70,000-triangle model a picture); to be measured.
+- Order: P2-b as planned, then a short GLB trial (P3-0) before P2-c, so the tube-only shader work isn't built twice.
+- Decided (user, 2026-11-12): the deflated look is "a deflating balloon animal, only huge"; no cloth simulation.
+- Settled (user, 2026-11-12): "painted textures" are the printed and hand-painted designs on the skin; pooltoys will
+  be both tube-built and GLB, with GLB export from inside the app, so the rules are built once with two drawers
+  (tubes, mesh); textures don't mark see-through areas yet (future models will; needed from P3-a, not for the
+  trial). Test models for the trial: `baller_fox_body.glb` (3 pieces, 70k triangles, 111 bones with a jaw; the one
+  to start with) and `female_sergal_body.glb` (9 pieces with teeth, tongue, jewels and hair inside or on the head:
+  the harder test). Neither has any see-through information.
+
+### Into Mixmo (2026-11-14)
+
+The lab's code is now a marked **pooltoy block**, copied into `Mixmo.html` by `pt_sync.py` (three generated parts:
+scoped CSS, a `<template>` with his panel, and `function PT_make(HOST)`). On its own, the lab runs exactly as before; in
+Mixmo it is the **Pooltoy** character, drawn in Mixmo's own 3D scene and driven by Mixmo's controls. Edit the block only
+in the lab; `pt_sync.py --check` says whether Mixmo has the current one. Plan, steps and checks:
+`mixmo-pooltoy-merge-plan.md`.
+
+### P1: Pooltoy Water Lab (2026-11-11; second and third versions 2026-11-12)
+
+The full write-up (plan, what changed, numbers, limits, sources) is `pooltoy-water-research.md`. The short version:
+
+- What it is: its own single-file app, `pooltoy-water-lab.html` (artifact "Pooltoy Water Lab"), not part of Mixmo
+  yet. A see-through pooltoy (or a plain capsule) made of fat tubes and balls, with buttons for the test moves (Stop /
+  Walk / Run, turns, Spin, Jump, Drop, Flip), a "Test run" that plays them all, "Drag: shake him", slow motion, and a
+  readout (tilt, level, bowl, acceleration, how full each part is, frames per second). Built as a lab first, like the
+  Haptic Lab, because the water needs its own shader and a body that can jump, drop and flip.
+- Two versions on one toggle (user's decision, 2026-11-11), same body and moves:
+  - Standard fake: the usual game "wobble" (speed pumps a sine wobble that fades). Nothing special on stops, spins
+    or drops.
+  - Researched: the surface sits square to the gravity the water feels (gravity minus his acceleration) on a lightly
+    damped spring paced by the container's size; spinning and hard landings push it up the walls as a bowl; in the
+    air it is weightless.
+- User's review (2026-11-12): Researched is the one. The shared surface felt unnatural (limbs filling from nowhere),
+  so: each limb its own container, filling only when water could really get in.
+- Each limb its own container (built 2026-11-12): body, neck + head, each arm, each leg and the tail hold their own
+  water, each with its own level and its own surface spring (small limbs slosh faster). Water passes between a limb
+  and the body through the opening at its joint, only when it reaches the opening, running from the side where it
+  stands higher to the lower one (faster with more height, none while weightless). Seen: legs and tail level with
+  the body; arms stay empty until water reaches the shoulders; a sudden stop no longer fills the forearms; upside
+  down the legs drain through the body into the head and the arms fill; flipped back, water stays trapped in the
+  hanging arms until he is tipped again. The total amount stays exactly the same. A switch "Each limb its own / One
+  shared" keeps the first version for comparison.
+- Third version (2026-11-12, merged from two sessions the same day): a Physics switch Improved / As before on the
+  Researched water. Improved adds real waves on the body's surface (a 32 x 32 grid of water columns, passed to the
+  shader as a small texture), damping like real water (smaller and shallower parts settle sooner, big sloshes die
+  faster) and ripples where water comes through a joint. Also Game mode (Mode: Game / Lab), taken from Mixmo: WASD
+  run, Shift or the arrows walk, a floating joystick in the left half of the view on a phone, flick for an about-turn,
+  circle the stick for the secret Spin; Jump, Drop and Flip stay as buttons. Details in `pooltoy-water-research.md`
+  and `pooltoy-deflate-research.md` (section 6, the review of Improved).
+- Drawing, changed from the plan: not the Half-Life: Alyx vertex push (it can't show a bowl inside one tube and steps
+  when the water is level in an upright body) but a per-pixel cut on an inner copy of the body, with the surface
+  placed at its true depth. Uses a discard, which the plan wanted to avoid. The skin is drawn so overlapping
+  see-through parts come out in the right order.
+- Numbers (test browser, defaults): sudden stop from a run, the body's surface swings 53 degrees (34 with one shared
+  surface, 21 in the Standard fake); spin, the bowl rises about 8 at the wall; landing from a drop, about 11; standing
+  still it settles to 0.
+- Not checked yet: the frame rate on the user's iPhone (the test browser draws in software).
+- Limits: a step where a limb's surface meets the body's during a hard stop; each container is still one flat surface
+  (a bent arm fills as one); no stream is drawn through a joint; lowering the water amount drains the body first, so
+  trapped water in the arms stays.
+- Next for P1: the user's look on the iPhone; then the water in Mixmo (an inside test for Mixmo's bent tubes or
+  straight closed tubes for the water pass, the body's acceleration from the engine, containers from the character's
+  limb list, a "3D look" switch); later the water particles for rendering and Blender export.
 
 ## Make morphs editable (see the planner for its place)
 
@@ -785,6 +999,11 @@ mostly from the shared pieces.
 - Owns position, heading, gait blending, footstep planning, springs and morphs.
 
 ## Stage 4: renderer as a swappable layer (three.js) - STARTED 2026-11-07
+
+Decided (user, 2026-11-13): WebGPU where the browser has it (PC / Mac testing), WebGL as the fallback, and a switch
+to run WebGL on a PC. Shelved the same night (user): WebGL stays for now. three.js's `WebGPURenderer` doesn't run `ShaderMaterial` / GLSL or `onBeforeCompile` patches
+(Mixmo's `tubeMat` is one), so it means porting the custom shaders to TSL. Starts in the Pooltoy Water Lab (P2-w,
+`pooltoy-deflate-plan.md`); Mixmo afterwards.
 
 Done: three.js renderer next to the built-in one, switch "Renderer: 3D (three.js) / Built-in" at the end of the editor
 (default three.js, choice remembered). Loaded from jsDelivr (three@0.170.0 ES module, dynamic import); if it can't load,
@@ -883,6 +1102,11 @@ Plan:
 - Imported models: both rigged and non-rigged.
 - Engines: three.js now; Unreal and Godot later.
 - Built-in models stay in the app and are exportable.
+- Pooltoy water (user, 2026-11-12): the Researched version (effective gravity, springs, bowl), with each limb its own
+  container and water passing through the joints. The Standard fake was removed from the lab the same day (user).
+- Graphics (user, 2026-11-13): WebGPU where the browser has it, which is the PC / Mac testing side; WebGL as the
+  fallback; a switch to run WebGL on a PC. Open: once the iPhone is on iOS 26 (which has WebGPU), WebGPU or WebGL
+  there by default?
 
 ## Waiting for the go-ahead
 
@@ -896,329 +1120,24 @@ Plan:
 - Jump to the three.js prototype sooner, or tidy the structure first?
 - Should the sergal get the robot's abilities (flips, limb roles), or keep each character's moves exclusive?
 - Should old saved settings text keep loading after the data-format change?
+- (Answered 2026-11-14: the lab moves into Mixmo now, in steps; see the merge plan.)
 
 ---
 
-# Part 4: Log (finished work, dated)
 
-## Haptic feedback (how it works; gathered here 2026-11-09)
+# Part 4: Handoff
 
-A tick on every button tap: Android vibrates; iPhone Safari has no vibrate(), so the app uses a trick with an iOS
-switch control. Found with the Haptic Lab (2026-11-08).
+## Handoff (files and tests; started 2026-10-03, updated 2026-11-14)
 
-- Android: `navigator.vibrate(8)` on each button tap (12 ms at the hold-and-drag in the view).
-- iPhone, the trick: Safari's `<input type=checkbox switch>` is a real iOS toggle switch, and toggling it plays the
-  system haptic tick. The app keeps a hidden one (`#hapSw`, label `#hapLb`) and clicks its label from code on every
-  button tap.
-- Haptic Lab results (2026-11-08, iPhone Safari iOS 18.5; identical as artifact, local file and w3schools, so the frame
-  is not the blocker): clicking the LABEL of an iOS switch (`<input type=checkbox switch>`) buzzes, even when the switch
-  is invisible or off-screen, but only straight after a quick tap: in a click handler, or on pointerup/touchend of a
-  tap. Clicking the switch input itself does nothing. Finger-down, during a hold, and lifting after a 0.35 s hold all
-  give nothing. vibrate() doesn't exist on iPhone. So a hold gesture can never buzz on iPhone; tap-based controls can.
-  Side effect to avoid: the label click focuses the hidden switch and scrolls the page to it; keep the switch
-  position:fixed inside the viewport.
-- Every button tap in Gait Workshop now ticks (2026-11-08): a capture-phase click listener clicks the label of a hidden,
-  position:fixed iOS switch (`#hapLb`), then hands focus back; Android vibrates 8 ms instead. Sliders and dropdowns don't tick. No tick when the tap does nothing
-  (`tapDoesNothing`: disabled, a reset button already at its default, or a choice that is already selected).
-- Hold-and-drag in the view (split / squash the sergal): Android vibrates at the hold; iPhone can't tick there (tried
-  the hidden switch at the hold and at release: no tick on device), so everyone gets a visual cue instead: the view's
-  border flashes and stays highlighted while dragging.
-- Rewind: the hidden switch and its label are ignored by the branch check. Before that, the tick's label click counted
-  as "a change while rewound" and cut the history (iPhone: stepping back after choosing an animation forgot it).
-- Opt out: a button with `data-nohaptic` gives no tick ("Add a .glb file", since the system file picker gives its own
-  feedback; user, 2026-11-09).
-- Limits: tested on iOS 18.5 (the user's iPhone, 2026-11-09). Older iOS versions without the switch control get no
-  tick.
-- Not new (web search, 2026-11-09): WebKit added the switch's haptic in Dec 2023 (shipped in iOS 18); the label-click
-  trick has been used since late 2024 (Ionic feature request, the ios-haptics library, a web-haptics polyfill); WebKit
-  bug 285120 (fixed Jan 2025) made it need a real tap, which is what the Haptic Lab found.
-- Watch out: Apple reportedly patched the trick in iOS 26.5 (ios-haptics says it works on iOS 17.4 to 26.4): from
-  26.5 only a finger tapping the switch itself ticks, so clicking the label from code goes quiet. Not checked on a
-  device here. If the user moves to 26.5+: put an invisible switch over each button instead (native look, opacity 0,
-  hit area clipped to the button's shape with clip-path), pass the tap on to the button; one tick per tap only.
-  Reported working after the patch by project-fathom (github.com/m1ckc3s/project-fathom) and
-  haptics.kushagragolash.dev. Keep `data-nohaptic` and the no-tick rules.
-- Built 2026-11-09 (user: "do the invisible switch on button"), ready for iOS 26.5+ while still working on 18.x:
-  on iPhone / iPad every button carries an invisible native switch laid over it (`.hapOv`, added by `hapAdd`; a
-  watcher re-adds it to new buttons and to buttons whose text is replaced). The finger taps the switch, iOS ticks by
-  itself and the click bubbles on to the button. Taps that would do nothing (a disabled button, a choice already
-  chosen, a reset button at its default) go through the switch (pointer-events:none), so no tick; `data-nohaptic`
-  buttons get no switch. The label click stays as the backup and is skipped when a switch was hit, so 18.x never
-  ticks twice. Focus goes back to the button (keys keep working); the rewind check treats a switch as its button.
-  Desktop and Android: no switches (Android keeps vibrate).
-- Tested in an emulated iPhone 13: 154 of 155 buttons got a switch (the GLB picker opts out); play / pause, 90 turn,
-  renderer, Mode, step back / forward and the model cards all work with the tap landing on the switch, and no tap
-  used the backup as well; a choice already chosen got no switch hit; stepping back and forth doesn't cut the rewind
-  history (a first version did: a code comment swallowed a line of the rewind check; fixed); arrow keys still step.
-  The tick itself can only be checked on the user's iPhone.
+**For the next session (2026-11-14):** the pooltoy merge is at M3 (see "Plan at a glance"). Start by reading
+`mixmo-pooltoy-merge-plan.md` (sections 0-3 the plan, 8-11 what's built and how it was checked). Before changing the
+pooltoy, run the tests below (they all pass on the files handed over). Neither artifact has been republished with the
+merge yet.
 
-## What the editor does (summary)
-
-Done so far:
-
-- Three characters: the three-legged sergal, the regular sergal (one head, two legs, two arms, one tail; 2026-11-09)
-  and the six-limbed robot, each with their own modes.
-- Procedural gaits (loops), mode blends, and morphs (90° / 180° / skid, Over, Ceiling, Rise). Spin is a toggled loop, not a morph.
-- IK footstep planning, foothold search, thigh spring, head steadiness, terrain (hills, bumpy, steps).
-- Robot skins (boxes, sergal, dinosaur, kangaroo), body segments, spine flex.
-- Frame-by-frame stepping and scrubbing of loops and morphs, LOOP / MORPH status line, morph part markers.
-- Full Playwright test of every mode pair, turn and move, forwards and backwards.
-- Robot rules enforced (see "Robot rules" below): no squashed bones, no sliding paws, ceiling respects gravity.
-- Ceiling: the front (red-paw) end reaches up and grabs; the ends swap jobs, as in Over. Drop is the reverse.
-- Robot lying flat on 4, 5 or 6 legs (run6, run5b, run5f, run4, run4dog, run5head): the 180 has two choices in Robot look.
-  - Swap ends (default): he slows, stops and runs off with the other end leading (`DIR` = -1; `U6` turn). When moving fast
-    (travel over 100) he skids first, sitting back on the rear end like the upright skid 180. The body never turns.
-    A raised tail moves to the new back end during the turn (`LIMBSW`: tailUse and frontTail trade places), so run5b
-    stays "back tail up". Takes a little longer for a longer body.
-  - Swap ends, raised limbs stay put (variant, kept on purpose): same, but raised limbs stay at their own end, so it
-    becomes a look-alike of the opposite 5-leg run (run5b turns into a run5f-style gait).
-  - TEMPORARY (head-up modes run5head, run4dog, "Swap ends" option): a raised head can't move to the other end yet (only
-    the front middle limb can be a neck), so once the ends have swapped the head is hidden (`headHide` in `buildRobot`);
-    the raised neck stays. Swapping back shows it again. To be replaced by a proper method later (user will look into it).
-    The "raised limbs stay put" variant still shows the head.
-  - Turn round: the body swings round 180, slower than upright (1.8 cycles at body length 100, scaled by length 60-220%).
-  - Leaving these modes while reversed eases back to forwards during the mode blend.
-- Spin pivots round the middle of the body; long-bodied modes spin slower so planted paws can keep up.
-- Robot legs turn and tilt at the hip (not only swing), so a planted paw stays put while the body turns.
-- Interface switch (Auto / Touch / Desktop, remembered where storage works). Auto uses the main input: mouse or
-  trackpad (`pointer: fine`) gives Desktop, a finger gives Touch. Desktop = compact controls, and on windows at least
-  760px wide the 3D view sits left with the controls on the right (drag the divider; its position is kept separately
-  for each layout). Touch = the original phone layout.
-- Floor guard (robot): a lifted, tucked or half-planted limb that would dip into the ground swings up at the hip until
-  it clears (a turn, so bone lengths are kept). Fixed the front middle limb clipping while blending into the lying modes,
-  and the sergal-skin tail sinking 18-26 units into the floor in Walk on two. Planted paw blocks still sink about 2 units
-  at the corners (the block is wider than the paw's height); not fixed yet.
-- Spacebar always plays / pauses, even after clicking a button or dropdown (except while typing in a text box).
-- Every slider has a reset button (faded at default, red once changed); Bone check reads On / Off.
-- Desktop: the mouse wheel over a dropdown steps through its choices.
-- Desktop 3D view: wheel (or trackpad pinch) zooms toward the mouse; right-drag, middle-drag or Shift+drag pans;
-  left-drag orbits; double-click resets.
-- Robot look panel: "Bone stretch allowed" slider (0-30%, default 0%) and a "Bone check" debug button.
-
-## 2D debug picker (done 2026-11-08)
-
-- User's idea: tap a shape in the 2D view to track it; while you move the camera, the app tells you what's drawn on
-  top of it, so you know what's hiding it. For hunting draw-order bugs like the robot dog's back.
-- Panel "2D debug: what's hiding it?" after 3D look (shown with the 2D renderer): Pick On / Off, Clear, and a live
-  line, e.g. "Tracking: Body, box end face. Drawn 27 of 171; about 43% covered by: Back tail, box side face (20%);
-  Right leg, box side face (6%)." Also says when the shape faces away (not drawn) or is gone (character/mode changed).
-- How: every part is named as it's built (`PNAME` -> `nm` on each shape: "Left leg", "Body segment 2", "Neck and head
-  A", "Tail 1" ...). The 2D renderer records the draw order (`DRAWN`). A tap (no drag) picks the topmost shape under
-  the finger (`pickAt`); each frame `pickReport` finds it again, outlines it with a dashed red line, and tests sample
-  points spread over it against every shape drawn later. Golden frames unaffected (they don't read names).
-- The picker and other display-only switches (3D look, renderer, interface, Start fresh) no longer cut the rewind
-  history when pressed while rewound.
-- Camera readout (user's idea, 2026-11-08), in the 2D debug panel and in a new "3D debug, camera edition" panel
-  (shown with the 3D renderer): yaw, pitch, zoom, pan; the point looked at; camera position relative to him and in
-  the world; which way he faces; and which side he is seen from ("Seen from his back-right, from above"), checked
-  against which legs/head are nearest the camera for both characters. 3D adds the field of view (`camReport`).
-
-## 2D renderer: box body draw order (fix 2026-11-08)
-
-- Bug (user's screenshots, robot dog seen from behind, low camera): the body's back face was hidden under the hips
-  and tail roots. Cause: limbs are drawn whole, sorted by average depth; hips and tail start inside the body near its
-  back end, so they counted as nearer and covered the back face (in 3D the face hides their roots).
-- Fix (`render`): each box body segment is convex, so a piece on the outer side of one of the segment's visible faces
-  can't be hidden by it. Pieces are placed just before the first segment (far to near) that would hide them, others
-  after the body; limbs are still drawn whole within each slot. Body segments are marked with `bseg` in `buildRobot`.
-  Box skin only; the sergal and the tube skins (sergal, dinosaur, kangaroo) sort as before. Checked against the 3D view
-  (true depth) from behind, the side, above, below, upright, lying, 3 segments.
-
-## Start fresh (2026-11-08)
-
-- Fieldset at the end of the editor: "Reset to factory defaults", with an in-page "Sure?" (no browser dialogs).
-  Removes only this app's keys (`mixmo*`, `tripod*`) from local and session storage, since on w3schools the storage
-  is shared with the site, then reloads. Used to see the app as a first-time visitor (drawers, layout, choices).
-
-## Sergal: grow, split the neck, pull apart (2026-11-07, before the centaur)
-
-The life cycle (user's design): an ordinary two-legged sergal must grow a third leg before he can divide; dividing
-starts at the neck and works down to the hips; the result is two two-legged sergals.
-- "Grow the third leg" (0 = two-legged sergal, 1 = the usual three-legged one; idle only): the middle leg starts as a
-  stubby tail behind him, lengthens (first half), then swings down and plants as a leg (second half). His second pair
-  of arms and second tail grow in alongside it. A leg still growing doesn't hold the body up yet. (`GROW`/`GROWE`)
-- "Squash the two heads into one" (`HMERGE`): in the cycle, the neck splits after the leg has grown.
-- "Pull apart into two sergals" (idle only, needs the leg fully grown): unzips from the neck down: heads, shoulders and
-  arms separate first (`SPLt`), hips, legs and tails last (`SPLb`). Each half keeps its outer leg; a copy of the middle
-  leg swings round to become its inner leg; the upper arm stays outside, the lower arm moves to the inner side.
-- Cycle order switch: "Head splits first" (default: neck 0-0.3, grow 0.3-1.3, unzip 1.3-2) or "Leg grows first"
-  (grow 0-1, neck 1-1.3, unzip 1.3-2). `CYCORDER`, remembered.
-- Holding in the view no longer selects text or shows the iOS magnifier. Haptics at the hold: Android only; everyone
-  gets a visual cue (the view's border flashes and stays highlighted while dragging). See "Haptic feedback".
-- In the view: press, hold, drag. On the body the drag runs the whole cycle as one value (`setCycle`, 0-2);
-  right goes forward, left goes back. On the heads it only squashes the heads.
-- Growth order from merged: the second tail grows first (`GT2`, first 35%), then the third leg (`GLEG`).
-- "Inner arms when he divides" (`ARMOPT`, remembered): 1 Grow before (inner arms grow with the third leg, then move to
-  the inner side as he splits); 2 Grow after (no inner arms until the two are fully apart, then they grow);
-  3 Shoulder bridge (each half's inner arm reaches to the middle and joins the other's as they emerge; once apart it
-  snaps and becomes one arm each). In 2 and 3 the bodies finish separating at 80% of the pull, the last 20% (`ARMT`)
-  is for the inner arms. In 2 and 3 the merged sergal has only his two outer arms.
-- Second idle, "Idle, third leg as a tail" (`idleTail`): same settings as Idle, but he stands on two legs and holds
-  the third leg out behind as a full-length tail (`TAILE` eases it up/down when switching; the leg's own growth `GL`
-  is capped at 0.5 = full tail). Pulling apart is off in this idle (the leg isn't planted). Growing and squashing work.
-  Note: golden frames don't cover it yet (they build poses directly, without the easing).
-- Everything eases back to the normal sergal outside the two idles.
-- In a game: once fully split, the model would be swapped for two copies of an ordinary two-legged sergal.
-  Next: make that two-legged sergal its own character (walk, run, idle, turns) so the split can hand over to it.
-- Defaults draw exactly as before: golden frames unchanged.
-- Fixes 2026-11-08 (user's notes):
-  - "From a stubby tail" was not literal: an ungrown third leg is now completely hidden. It pops out as a small stub
-    over the first 8% of its growth, lengthens as a tail, then swings down and plants.
-  - Drag hint now reads "... Left: Merge them together!"
-  - While dragging, the hint shows the current stage live ("Now: two heads, third leg growing out as a tail 15%"),
-    because the new leg and second tail can be hidden behind him from some camera angles (`cycleStage`, `pullHint`).
-
-## Robot dog run (2026-11-08)
-
-- Run on four like a dog: straighter legs (knee 40, hock 34, thigh 20), less splay (6) and a lower paw lift (24) than
-  on six, so the planted legs are nearly straight and the swing no longer flips the shin out. Golden frames
-  re-recorded for this (only robot run4dog changed). The other 4/5-leg runs still use the six-leg settings.
-- Fix (2026-11-08): switching from an upright mode into the dog run left the front legs stuck in the air ("flapping"):
-  the leg solver starts from last frame's angles and got trapped with the paw pointing up. Now, if a planted paw ends
-  more than 6 units off its target, the solver retries from fresh starting poses and keeps the closest
-  (`solveFrom`/`miss` in `buildRobot`). Golden frames unchanged.
-
-## Robot hip-turn pop fix (2026-11-08)
-
-- Bug (old, also in earlier versions): in every upright robot gait each leg turned further and further inward at the
-  hip (31, 37, 46 deg) then flipped to 39 deg the other way in one step (a 22-27 unit jump; user saw it at frames
-  10-13 of Run upright). Cause: the solver has two hip turns that aim the leg at its paw and always took the smaller;
-  when they swapped, the leg snapped across.
-- Fix (`buildRobot`, hip yaw): still the smaller turn, but when the answer swaps by more than ~20 deg while the leg is in
-  the air, it glides there (max 0.12 rad per build) instead of snapping. Planted paws keep the exact answer so they
-  never slide. Tried and rejected: always following last frame's solution (legs drifted to the 69 deg limit and planted
-  paws slid in the 4/5-leg runs).
-- Result: biggest joint move per 1/96 cycle 4-6 units in run, run tail up, walk on two, dinosaur (was 22-27).
-  Walk on three still has one 10-unit step (was 23): its swap happens while the paw is planted.
-- Tests: full.py 0 failures (slide 0.036), golden unchanged.
-
-## Performance (2026-11-08)
-
-- Profiled per frame (phone-size browser, no graphics chip, so 3D numbers are on the high side): 3D drawing 3-4 ms
-  (65-80%), gait chart + status 0.4-0.8 ms, pose 0.15-0.5 ms, rewind record < 0.1 ms, restore 0.1-0.4 ms.
-- Gait chart now cached (`drawGaitOn`: bars drawn once into an offscreen picture keyed on character, size and leg
-  timings; each frame copies it and draws the playhead; skipped when folded away). Pixel-identical; about 0.1 ms/frame.
-- Done 2026-11-08: 3D tubes are built once. Before, the three.js renderer rebuilt every tube (thousands of points) in
-  JavaScript each frame and re-uploaded them. Now there is one tube segment (14 points round, 7 rings along) built at
-  start-up; every bone is a copy (instance) of it. Each frame sends only each bone's two ends, end directions, ring
-  frame, radii and colours (`r3seg`), and a small vertex-shader function (`tubeEval`, patched into the stock three.js
-  materials with `tubeMat`) bends the segment into place. Smooth limbs (`r3chain`): neighbouring segments share their
-  end points and directions (Hermite curve) and carry the ring frame along, so a limb is still one curved tube with no
-  twist. Capsules: straight segments plus end balls, as before. The outline is the same segments drawn fatter with
-  back faces; real shadows use a patched depth material. Same look in all 32 "3D look" combinations.
-- Result (same profiler): 3D drawing sergal 3.2-4.3 → 1.4-1.7 ms/frame, robot 3.0 → 2.0-2.3 ms/frame. What's left
-  per frame in JavaScript: the ground disc following the terrain, grid lines, balls, robot box-skin panels.
-- Fix 2026-11-08: pressing a "3D look" switch froze playback for a moment: three.js built new shaders on the spot
-  (15 across one round of toggles). Now `r3warm` prepares them all with `compileAsync` on two hidden copies of the
-  scene (sun casting shadows or not) right after three.js loads; the 3D view takes over only once that's done, and
-  2D keeps drawing until then. Left: turning Real shadows back on rebuilds two tiny shadow shaders (a small blip).
-- Not a "skinned mesh" in the Blender sense yet (that comes with GLB import/export, Stages 6-7), but the same idea:
-  the shape is built once and the bones move it.
-
-## Spin stops square on (fix 2026-11-08)
-
-- Bug (old, user's report): turning Spin off stopped him at whatever angle he'd reached. Now he keeps spinning until
-  he faces the next of the four main directions (a multiple of 90° in the world), then stops there (`SPIN.stopH`,
-  `spinEnd`). The button goes dark at once; pressing Spin again during the wind-down keeps spinning. A 90° / 180°
-  turn button still stops a spin at once (`toggleSpin(true)`). Works with rewind (the stop point is in the snapshot).
-- Follow-up (user broke it with quick taps of Spin / 90 / 180): a 90 / 180 turn pressed during a spin stopped the spin
-  at an odd angle and then turned 90 / 180 from there. Now every 90 / 180 turn aims for a main direction (exact 90 /
-  180 when already square; from an odd angle, the nearest main direction that way). Spin pressed while a turn is
-  playing is ignored (it used to make him jump when the turn ended). Robot lying with "Swap ends": that 180 doesn't
-  turn the body, so pressed during a spin it lets the spin wind down to a main direction first, then swaps
-  (`SPIN.then`). Stress test: 40 random quick tap sequences, all ended square on.
-- full.py's spin check updated to the new rule: after Spin off he must stop, square on, within 0-90° more turning,
-  then hold still. full.py: 0 failures, worst slide 0.036.
-
-## Player / Dev mode (2026-11-08)
-
-Superseded the same day: the Off / On switch below became "Mode: Game / Animation player / Dev" (`mixmoTier`; see
-"Three ways to use the app"). Below, "player mode" means today's Animation player and "Dev mode" means Dev.
-
-- User's idea: players explore the animations; the advanced settings that customise legs and gaits are for the author.
-  Switch "Dev mode: Off / On" near the bottom (above Start fresh), off by default, remembered (`mixmoDev`). Anything
-  with class `dev` is hidden unless `<html>` has `devmode`.
-- Player mode shows: character and animation menus, turn buttons, the 3D view (camera, hold-and-drag split/squash on
-  the sergal), timeline (play, step, scrubber, rewind), mood (Tired-Happy), terrain type, height and spacing, Robot look
-  (skins, shape, body sliders, colours, top limb, six-leg gait, 180 choice, leaving six legs), power saving, renderer,
-  3D look, and at the bottom Interface, Dev mode and Start fresh.
-- Dev only: "Switch: by frame/instant", bone stretch and Bone check, sergal Show parts (heads/arms/tails, cycle order,
-  inner arms, grow/split/squash sliders), terrain tuning (lean, thigh spring, head steadiness, feet follow ground),
-  where each leg joins, leg colours, footfall chart and blend time, Editing + the gait sliders, Save & load, 2D debug
-  picker, 3D camera debug.
-- Decided with the user: Robot look = player; Show parts = dev; mood, renderer and 3D look = player; Interface and
-  Start fresh at the bottom of player mode. My call (flagged to the user): terrain's tuning sliders went to dev.
-- Sergal editor: 109 visible controls in dev, 14 in player; robot 76 / 25.
-- Follow-up 2026-11-08 (user's notes):
-  - The dev-only sections are now gathered in one block, "Dev mode" (`#devArea`), directly above the Dev mode switch:
-    Show parts, where each leg joins, leg colours, footfall chart + blend time, Editing + sliders, Save & load, 2D
-    debug, 3D camera debug. Small dev items stay inside their own sections (bone stretch / Bone check in Robot look,
-    terrain tuning in Terrain, "Switch: by frame" by the timeline).
-  - Turning Dev mode on or off keeps the switch where it was on screen (finds whichever panel scrolls in the current
-    layout, adjusts it, and again two frames later after the chart has set its height); the options open above it.
-  - Gait chart not appearing after Dev on: the chart only learns it's visible a moment after the switch is pressed;
-    paused or with Power saving on, nothing redrew it after that. Now the size watcher redraws the chart itself and
-    counts as a change for Power saving; Dev mode also makes the chart re-check its size.
-
-## Power saving (2026-11-08)
-
-- User's idea: 2D as a power-saving mode for iPhone; also one for three.js. Switch "Power saving: Off / On" above
-  Renderer (remembered, `mixmoPower`). Works with both renderers:
-  - at most 30 frames a second (the loop skips every other screen refresh; motion uses the real time step);
-  - no redraw while the picture would come out the same (`powerSig`: shapes rounded to a quarter unit, camera, size,
-    renderer, any tap / key / drag / slider (`PDIRTY`)). Paused, it settles to 0 redraws within about a second;
-    dragging the camera or moving a slider while paused still redraws;
-  - (tried and reverted at the user's request: normal instead of double-sharp pixels; it made models blurry and
-    pixelated, so the view always draws at full sharpness);
-  - 3D: real shadows become soft spots while on (the saved 3D look is kept; no shader rebuild, they're prepared).
-- Measured (2D): 60 → 30 redraws a second while playing; 60 → 0 while paused.
-- Safari doesn't tell pages the battery level, so it's a manual switch.
-- Found on the way: the gait chart asked the page for its width and visibility every frame, right after the status
-  text changed, which forced a full page layout each time (twice: main and mini chart). Now remembered and updated by a
-  ResizeObserver; the status line, frame label and scrubber only write when their text / value changes (`setText`).
-  Gait chart + labels: about 0.24 → 0.02-0.06 ms a frame.
-- Fix: pressing Power saving (or any 3D look switch) when three.js hadn't loaded threw an error (`r3applyLook` read
-  the 3D materials before checking they exist).
-
-## Rewind by replay (done 2026-11-08)
-
-- Rewinding no longer simulates anything backwards: it restores frames that already played.
-- Every played frame is saved as a full snapshot (`hSnap`/`hRestore`): mode, blend, phase, position, heading, turn /
-  flip / spin / Over / swap-ends state, springs, head springs, leg-solver warm starts (`L.ik`, `L.yaw`), split / grow /
-  squash amounts, settings in use (`cur`, `from`). Last 30 s kept (`HMAX` 1800 frames).
-- Back / forward buttons (`hStep`) move about one gait frame (1/24 of a cycle) through the recording; forward at "now"
-  simulates one new frame. The scrubber runs over the whole history (left = 30 s ago, right = now; label "-1.2s"/"now").
-- Play while rewound replays the recording until "now", then carries on live.
-- A real change while rewound (any editor control, animation, turn, pull/squash drag) cuts the history there and
-  continues live from that frame (`hBranch`). Changing character clears the history.
-- While paused nothing new is recorded (only the newest frame is refreshed).
-- Fix found on the way: the main loop passed the live settings object to the builders, which adjust it in place (skid
-  lean, turn lift); it now builds from a copy.
-- Tests: `rewind.py` (rewound poses match what played within 0.05, step back/forward symmetry, replay reaches now,
-  branching). `full.py` now scrubs moves through the engine (`morphNow().set` / `scrubTo`), since the on-screen scrubber
-  is the history.
-- Fix (iPhone): stepping back after choosing an animation forgot it (the haptic tick cut the history; see "Haptic
-  feedback").
-- Scrubber window sized to fit (user's idea, 2026-11-08): about 20 px per second of recording, so 10 s on a phone
-  (scrubber ~210 px) up to the full 30 s on desktop (~690 px). The window ends at "now"; stepping or playing past either
-  end slides it along, and it stays put while you scrub inside it (`scrubWin`, `SW0`, width from a ResizeObserver).
-  Tooltip says how many seconds it covers. Scrubber step made finer (0.001).
-- "Switch: by frame / instant" checked under the history rules (user asked, 2026-11-08): it still works. By frame:
-  while paused, picking an animation waits, and each step forward moves the switch on (0 → 0.07 → 0.15 ...).
-  Instant: the switch plays out by itself over the blend time, even while paused. Fixed: stepping back after stepping
-  forward through a switch skipped its first frame (the moment it was picked); steps forward taken at "now" are now
-  remembered too (`NOWSTEPS`), so stepping back retraces them exactly. Saved steps are forgotten when playing on,
-  branching, clearing, or when old frames drop off the 30 s history.
-- Step buttons now retrace exactly: each step back remembers where it came from (`HSTEPS`), so back 5 then forward
-  5 always lands on the same frame (before, uneven spacing of saved frames could leave it one frame off).
-- Fix: the robot hip-yaw glide reads each leg's previous yaw, so snapshots now store the leg-solver state from
-  before the frame was built (`hPre`), keeping rewound robot poses exact.
-
----
-
-# Part 5: Handoff
-
-## Handoff (files and tests; started 2026-10-03, updated 2026-11-09)
+Merged 2026-11-13 (user asked): `roadmap-pooltoy-fork.md`, the Pooltoy Water Lab session's copy of this file. Taken
+from it: P2-b, the P3-0 GLB trial and its iPhone texture fix, the P2-c staged plan, the WebGPU decision (P2-w,
+shelved), and the lab's test and code notes; the `blob:` texture problem is also listed under Known issues for
+Mixmo's GLB importer. Everything else in it was already here, mostly in newer wording.
 
 Files:
 
@@ -1229,8 +1148,36 @@ Files:
 - Older artifacts, kept on purpose as snapshots of how far the project has come (user, 2026-11-11): "Sergal Gait
   Workshop", 2026-10-02 (https://claude.ai/artifact/NsCZzDaLy68zyfCFdxYH5E); the earlier "Gait Workshop" link
   (https://claude.ai/artifact/FSxktjPPr1fGG5WYYUD9W8) isn't reachable from the user's current account.
+- 2026-11-13: the user asked to publish to the "Gait Workshop" link (https://claude.ai/artifact/FSxktjPPr1fGG5WYYUD9W8),
+  and it worked from this account; that link (public) now carries the current build with the Flip / handspring work.
+  The "Mixmo" artifact (5EsTKhQTjt1cKm7gK9n1so) was not touched.
 - `Mixmo_edit.html`: standalone keyframe sketcher for the robot body and 6 legs (user has edited it).
-- `roadmap.md`: this file.
+- `pooltoy-water-lab.html`: the Pooltoy Water Lab (P1), its own single-file app. Published as the Claude artifact
+  "Pooltoy Water Lab" (2026-11-11, republished 2026-11-12): https://claude.ai/artifact/Gd4DTD2fktkdoWzAqxaAEx; published
+  as the whole file, republish to that URL after changes. Since 2026-11-12 it has both Game mode and the Improved
+  physics (merged); the artifact has not been republished with the merged file yet. Saved choices use keys starting
+  `pwlab`. For tests,
+  `window.LAB` exposes its state (`LAB.CO` = the containers) and `LAB.step(n)` (n steps of 1/240 s).
+- `pooltoy-water-research.md`: the pooltoy water plan, what was built and changed, results, limits, sources.
+- `pooltoy-water-lab-with-textures.html`: retired 2026-11-12. It was the lab with the Improved physics and the two
+  fixes, without Game mode; all of it is now in `pooltoy-water-lab.html`.
+- `pooltoy-deflate-research.md`: deflating research for P2 (2026-11-12): vinyl, air, water while crumpling, the build
+  plan, the review of the Improved physics, sources.
+- `pooltoy-deflate-plan.md`: the P2 build plan (steps P2-0 to P2-k), the user's decisions, and what is built so far
+  with its checks.
+- `lab.py`: the Pooltoy Water Lab's kept test, now in `mixmo-tests.zip`. `python3 lab.py pooltoy-water-lab.html`;
+  30 to 60 seconds; needs no three.js. **Note (2026-11-14):** the copy that survived is the P2-a version (20 checks:
+  no Flat checks and no `--glb`); the newer one (35 checks) was lost. It gained `--mixmo` (runs the block inside
+  `Mixmo.html`). The GLB water checks live in `glb_check.py` meanwhile.
+- `roadmap.md`: this file. `roadmap-done.md`: what was done (the Done list and the dated log; split off 2026-11-14).
+- `mixmo-pooltoy-merge-plan.md`: the plan for moving the lab into Mixmo (M0 to M7, B), the user's decisions, and what is
+  built so far with its checks.
+- `pooltoy-glb-plan.md` (P3-a to P3-e, five open questions), `glb-texture-compat.md` (what loads where in the chat
+  preview), `pooltoy-lab-handover.md` (the lab session's handover, 2026-11-14: what changed after P3-0, known bugs, the
+  state the water carries from frame to frame, where the block's rules end and its drawers begin).
+- `pt_sync.py`: copies the pooltoy block from `pooltoy-water-lab.html` into `Mixmo.html`; `--check` only checks.
+- `mixmo-tests.zip`: every test in one file (see "Test scripts" below and the README.md inside). Carry these three
+  between chats: `Mixmo.html`, `roadmap.md`, `mixmo-tests.zip`.
 
 Test scripts (they load `Mixmo.html` by default; run against `python3 -m http.server 8765` from the project folder):
 
@@ -1238,20 +1185,56 @@ Test scripts (they load `Mixmo.html` by default; run against `python3 -m http.se
   check (fails above 3%) and the planted-paw slide check (fails above 0.05). Must report 0 failures; prints the worst bone
   change and worst slide. This is the one to run after large code changes.
 - When to test: only after large code changes or refactors, not after small fixes (each test run takes 30-60 seconds).
-- `slide.py` / `bones.py`: standalone versions, only for a detailed per-mode printout when hunting a problem.
+- `slide.py` / `bones.py`: older standalone versions of checks that are now inside full.py (not in the zip).
   A paw counts as planted only at rest height (below 3.25), so the paw starting to lift is not counted as a slide.
-- `golden.py` / `golden2.py`: golden frames. Re-recorded 2026-10-03 after the floor guard (only change: robot sergal skin,
+- `golden.py` / `golden2.py`: golden frames (470 and 944 poses). both re-recorded 2026-11-13 (later) for the hips-on-body fix
+  and the leg solver keeping its best answer (golden 9 poses, golden2 19 + the three mid-Ceiling ones; all checked as
+  better, see "hips stay on the body" in `roadmap-done.md`). Before that golden2 re-recorded 2026-11-13 for the Ceiling stage 1
+  fix (only its three mid-Ceiling poses changed). Before that: re-recorded 2026-11-11 after the merge (sergal Run
+  retune; golden2's mid-rise pose). Before that: re-recorded 2026-10-03 after the floor guard (only change: robot sergal skin,
   2 segments, Walk on two, whose tail no longer sinks into the floor).
+- `t/handspring.py` (2026-11-13): the Flip / handspring checks (see "Robot Flip" in `roadmap-done.md`). full.py's Over check now
+  expects every mode, run6 included, to end in its own animation.
 - Keep the test scripts with the project files (an earlier set was lost when a session's scratch folder was cleared).
+- Pooltoy tests (2026-11-14, all in `mixmo-tests.zip`, folder `pooltoy/`; three.js r170 from disk: `npm i three@0.170.0`,
+  `THREE_DIR=node_modules/three`):
+  - `lab.py pooltoy-water-lab.html --against toy_run.json` and `lab.py Mixmo.html --mixmo --against toy_run.json`:
+    0 failures, and the Test run identical in the lab and inside Mixmo (difference 0, 417 pictures x 7 parts).
+  - `glb_check.py pooltoy-water-lab.html model.glb [--against glbrun_<model>.json]`: the GLB water checks (stand-in for
+    `lab.py --glb`), both models 0 failures. Needs `baller_fox_body.glb` / `female_sergal_body.glb` (not in the zip).
+  - `glb-water-tests/glb_tests.py`: textures load normally and with the chat preview's limits faked.
+  - `pt_mixmo.py Mixmo.html outdir [model.glb]`: the Pooltoy character live in Mixmo, 20 checks.
+  - `shots.py lab.html Mixmo.html outdir`: fixed pictures to compare pixel for pixel (`m0-shots/` holds the
+    baselines). Results 2026-11-14 on the handed-over files: all identical.
+  - Mixmo's own: `full.py` 0 failures, goldens 470 / 944 unchanged, `rewind.py` 0 differ.
+- The Pooltoy Water Lab's kept test is `lab.py` (2026-11-12): every test move with own limbs and with one shared
+  surface, a hard shake, the Capsule, and the amounts (water and air constant, the slider pours once). Since
+  2026-11-13 also the Capsule's Test run (for `--against`) and flattening (P2-b): 35 checks, 0 failures. With
+  `--glb model.glb` (needs the internet for three.js) it also loads that model and checks its water (P3-0): 8 more.
+- Picture checks for the lab (2026-11-13, no kept script yet): load the page with three.js, replace
+  `requestAnimationFrame` with one that only stores the callback, press Pause, step with `LAB.step`, call the stored
+  callback once, screenshot `#view`. Two copies of the lab drawn this way can be compared pixel for pixel. In the
+  cloud test browser the jsDelivr download needs Playwright's `proxy` set to `$HTTPS_PROXY`, and
+  `wait_for_function` needs `polling` set (its default waits on animation frames, which are switched off).
 
-Test notes (2026-11-11): the pose comparison (old file against new, every character, animation and terrain)
-must fill in `bobWave` when it builds from `P[mode]`; without it every position is NaN, which prints as null, and
-two NaN poses compare equal. An earlier comparison script had that flaw; redone with real numbers on 2026-11-11,
-same results (the leg solver fix and the Sergal preset change no poses). A pose with NaN shows as [null,null,null].
- jsDelivr is blocked in Claude's cloud workspace; tests there install three@0.170.0 with npm
+Artifact not republished (2026-11-11): the "Mixmo" artifact shows a build from before the merge and the planted rise.
+The user said to hold publishing until they ask (2026-11-11). The link above couldn't be opened by the publishing
+tool in that session; the older "Gait Workshop" link could (it is shared publicly, and kept as a snapshot).
+`Mixmo.html` is the current build.
+
+Test notes (2026-11-11, later the same day): jsDelivr was reachable from Claude's cloud workspace this time, so three.js
+loaded in the test browser as it is. The project's test scripts weren't in that session at first; the user attached full.py, golden.py,
+golden2.py, golden.json, golden2.json and rewind.py afterwards (slide.py / bones.py are merged into full.py). They are
+now packed as one file, `mixmo-tests.zip` (5 MB; see its README.md): attach it with Mixmo.html and roadmap.md when
+moving to a new chat. Golden baselines re-recorded 2026-11-11 after the merge (sergal Run retune, gripping rise).
+
+Test notes (2026-11-11): jsDelivr is blocked in Claude's cloud workspace; tests there install three@0.170.0 with npm
 and serve it in place of the jsDelivr URLs (Playwright route). With two models loaded, drawing in software is very
 slow, so model tests pose the models without drawing (call `mdlPlace` instead of `render`). Build poses from `cur`,
 not `P[mode]` directly: `bobWave` is filled in by the main loop and is missing otherwise (NaN body).
+
+Results 2026-11-11 (merged file): full.py 0 failures, worst bone change 0.00%, worst planted-paw slide 0.036; golden
+470 / 944 poses, 0 changed after re-recording; rewind.py clean.
 
 Results 2026-10-03: full.py 0 failures; worst bone change 0.00%; worst planted-paw slide 0.036 (same worst slide
 after the spin fix, 2026-11-08). full.py and the golden frames cover the three-legged sergal and the robot only.
@@ -1264,12 +1247,44 @@ Where things live in the code:
   (ends/rise and the ceiling grab), then the bone rule (`BONETOL`, `BONEBAD`, `BONESHOW`), then drawing.
 - Spin: `toggleSpin` / `turnStep` (`SPIN = {p0, h0, len, ts, pz, W}`, `SPINSTEP` sets how far a paw is carried per stride).
 - Flips: `startFlip` (Drop swaps ends at the start), `flipStep` (Ceiling swaps ends on landing).
+- Planted rise (2026-11-11): `startFlip` records it in `FLIP` (`nu`, paw spots `A`, knee directions `h`, the stool's
+  centre `C`, timing `s0` / `s1` / `bt` / `T`); timing helpers `risePh`, `riseTau`, `riseK`, `riseS`, `riseZT`, constants
+  `RZ_T` / `RZ_T0` / `RZ_T1`; `flipStep` moves him forward; in `buildRobot` the block "planted rise onto the front end"
+  (`rzLeg`, `stool`, `swingBones`, `clearFloor`, step and hand-over times in `WIN`). `ROBCH`: the pose as drawn.
 - Debug globals: `ROBFEET`, `SEGDBG`, `LASTMID`, `LASTHIPS`.
 - Sergal: `buildRig` (grow / split / squash via `GROWE`, `SPLITE`, `HMERGE`); the regular sergal is `buildSergal2`
   around it, with `LEGS2` / `DEF2` / `META2`. Body presets (M3): `SERGAL2_PRESETS`, `PRESET2`, `setPreset2`,
   `withLegs2` (swaps the leg lengths `L1` / `L2` / `L3` and `TOE` in while he is built), `DEF2F` / `PS2F` (fox gait),
   `preset2Params`, `camAim2`. Models: `mdlBase` (scale from the preset), `mdlFootTip` (ball of the foot). Characters: the `CHARACTERS` registry, `charDef()`.
 - Game: `gameInput`, `gameStep`, joystick `STICK` / `#stickZone`, robot forms `FORMS`. Mode tiers: `TIER`, `devUI`.
+- Gripping rise (2026-11-11, the fallback rise): `riseLegPlan`, `riseGrip`, `riseTravel`, `riseAng`, `reachChain`
+  (pass the real bone lengths when the chain has been nudged), `RISEDY` / `RISEW`.
+- Planted drop (2026-11-11): `$("tF").onclick` sets `WALKOVER.pd`; `dropOn`, `DROP_G`, the coast in `walkoverStep`; in
+  `buildRobot`: `restAt`, `DP` (targets `DP.T`, stool centre `DP.C`), `dropPlan`, and the height of a landing limb
+  right after `P0`.
+- Playback speed: `#rateSeg`, `PLAYRATE`. Hold-to-step: `holdStep`. Timings that wrap round the cycle: `PHASEK`.
+- Pooltoy Water Lab (`pooltoy-water-lab.html`, not Mixmo): `buildToy` (parts with a container index `m`, openings
+  `Po`), `stepBody` (moves and the acceleration the water feels), `swing` (one surface's spring), `waterStep`,
+  `solve` / `volAt` (levels), `flows` (water through the joints), `levels` (once a frame), `r3init` / `draw` (the
+  water and skin passes). Improved physics: `improved`, `DAMP0` / `depthF` (damping), `WV` / `waveStep` / `waveBump` /
+  `waveFrame` (the wave grid and its texture), `TN` (balls per tube, counted once from the resting body). Amounts
+  (P2-a): `DESC` (a body's containers, pour order, valves), `setContainers`, `measure` (real size of each part),
+  `pour`, `amounts`, `ROOM` / `AIR` / `SPILL`; for tests `LAB.amounts()`. Flattening (P2-b): `DESC.*.flat` (which
+  containers flatten), `flatWS` / `FLW` / `SMIN` (widening and thickness), `setFlat`, `flatMax` (the water holds him
+  open), `fillMax`, `flatStep` (once a frame), `curRoom`, `sqz` and `FLX` / `FLZ` (his directions, from `pose`),
+  `liftTable`; in the shaders `SQZ_GLSL` and `UNSQ_GLSL`; per-instance `fx` / `fz`. GLB model (P3-0): `glbLoad`,
+  `glbBake` (rest pose, containers, the inside shape `inside` with skin points `X`, per-vertex `axp` / `ft` / `fe`),
+  `glbMeshes` / `glbDraw` (`MESH_VS`, `MSKIN_FS`, `IN_ANY`, uniforms `GLBU`), `glbParts`, Mixmo's `MPRESETS` /
+  `mdlRig` / `mdlGuess` / `boneKey`; `DESC.glb` is made at load; `GLBM` for tests. Game mode:
+  `game`, `gameInput`, `gameStep`, `STICK` / `#stickZone`, `stickSpinStep`, `modeUI`.
 - History: `hSnap` / `hRestore` / `hStep` / `hBranch`; `hLimbs()` lists every leg whose solver state is saved.
+- Pooltoy in Mixmo (2026-11-14): the generated parts are marked `POOLTOY CSS / MARKUP / SCRIPT` (never edit them; edit
+  the lab). In the lab the block is between `// POOLTOY BLOCK begin / end`; its `// LAB ONLY` parts (move buttons,
+  camera, divider, Start fresh, Game mode, rig matcher) are left out of Mixmo. The block's host setting `H` (`prefix`,
+  `ownLoop`, `flag`, `three`, `place`); for a host `LAB.tick` / `draw` / `show` / `testStart` / `testStop`. Mixmo's side:
+  `PTH` (`L` the block, `on`, `place`), `ptMake`, `ptShow`, `ptUI`, `ptFollow` (Mixmo's `POS` / `HEAD` follow him),
+  `ptMode` (his menu), `ptTurn`, `ptSpin`, `ptFlip`, `ptGameStep` (the lab's steering with Mixmo's input),
+  `CHARACTERS.pooltoy`, `MODES_PT`, `PT_P`, `PT_ONCE`, `PT_SOLO`; `#ptPanel` / `#ptView` hold his panel and readout. The
+  renderer has `stencil:true` for his skin.
 
 Next up: see "Plan at a glance" at the top of this file.
