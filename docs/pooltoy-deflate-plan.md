@@ -1,5 +1,12 @@
 # Pooltoy deflating (P2): build plan, next steps (2026-11-12, updated 2026-11-13)
 
+> **Status notes (added 2026-12-04, when the docs moved to GitHub):**
+> - Section 7's "the Pooltoy Water Lab artifact has not been republished" is out of date: it was published as version
+>   `1794531419-40b0` (see `pooltoy-lab-handover.md`).
+> - The "x 5 passes" readout (section 8, P3-0) is now **6 passes**. Fixes made after P3-0 are in
+>   `pooltoy-lab-handover.md` section 1; the rest of P3 is in `pooltoy-glb-plan.md`.
+> - The lab merge into Mixmo is planned and partly built (M0 to M3) in `mixmo-pooltoy-merge-plan.md`.
+
 Status: **P2-0 and P2-a built 2026-11-12, P2-b built 2026-11-13 (section 7); the rest is a plan.** New 2026-11-13:
 WebGPU with a WebGL fallback and a switch (user's decision), planned as P2-w, then shelved by the user the same
 night: the lab stays on WebGL. **P3-0, the GLB trial, built 2026-11-13** (section 8); the iPhone frame rate is the

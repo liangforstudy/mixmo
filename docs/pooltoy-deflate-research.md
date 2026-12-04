@@ -1,5 +1,9 @@
 # Pooltoy deflating (P2): research, review of the water lab, and a build plan (2026-11-12)
 
+> **Out of date in places (added 2026-12-04):** the "WebGL only" line (5b) is replaced by P2-w in
+> `pooltoy-deflate-plan.md` (shelved); the "two lab files need merging" line (section 6) was done 2026-11-12; and
+> 5b rule 6, "looks darker by itself", doesn't hold in the lab's drawing (plan, finding 4).
+
 Status: **research only, nothing of the deflating is built yet.** Two small fixes were made to
 `pooltoy-water-lab-with-textures.html` on the way (section 6). Companion to `pooltoy-water-research.md` (P1).
 

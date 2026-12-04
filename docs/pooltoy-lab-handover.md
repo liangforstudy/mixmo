@@ -48,7 +48,7 @@ body 8%, head 0%, arms 0%, tail 29%, legs 96%.
 
 ## 2. Known bugs, and things noticed but not fixed
 
-- **The readout says "69,954 tri x 5 passes"**; it is six now (both the full readout and "FPS only").
+- **The readout says "69,954 tri x 5 passes"**; it is six now (both the full readout and "FPS only"). *(Fixed in the merge, M1: `mixmo-pooltoy-merge-plan.md` section 9.)*
 - **Rooms and levels on a GLB model come from the hidden tubes, not the mesh.** The tubes are thinner than the
   model, so a leg reads 96% full while it looks nearly full to the hip. Plan: P3-a (`pooltoy-glb-plan.md`).
 - **Where one part's wall is in front of another's**, the surface uses the old tube check, so the old trimming
