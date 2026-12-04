@@ -4,7 +4,7 @@ Status: **lab built 2026-11-11, second version 2026-11-12, third version ("Impro
 
 User's review 2026-11-12: **Researched is the one** ("Researched one definitely"). Asked for the shared surface to go: each limb its own container, filling only when water could really get in. Built the same day (section 2c). Then asked for more realistic water physics on top of Researched, keeping iPhone performance: built as "Improved" (section 2d), with an "As before" switch. **Not yet seen by the user on the iPhone.**
 
-`roadmap.md` was updated on 2026-11-12 (P1 in progress, a "P1: Pooltoy Water Lab" section in the Pooltoys track). It does not mention the Improved physics yet.
+`../roadmap.md` was updated on 2026-11-12 (P1 in progress, a "P1: Pooltoy Water Lab" section in the Pooltoys track). It does not mention the Improved physics yet.
 
 ## 0. Two versions, one toggle (decided 2026-11-11; built)
 - **Standard fake**: the common game-dev version (section 1). The baseline.

@@ -35,7 +35,7 @@ Contents: Plan at a glance; Part 1 Tracks (G, M, C, A, F, P); Part 2 Stages 0-9;
 Part 4 Handoff (files, tests, where code lives).
 
 Split 2026-11-14 (user asked): this file is the roadmap, what's next and how things work. **What was done** (the
-"Done" list and the dated log of finished work, formerly Part 4) is in `roadmap-done.md`. When something is finished,
+"Done" list and the dated log of finished work, formerly Part 4) is in `docs/roadmap-done.md`. When something is finished,
 add a dated entry there and keep only its current state here.
 
 ---
@@ -62,7 +62,7 @@ How things are labelled (tidied 2026-11-09, because "step 2" meant four differen
 
 In progress / follow-ups:
 - **Pooltoy merge into Mixmo** (2026-11-14, user's decision): the Pooltoy Water Lab goes into Mixmo, the lab stays as
-  the test bench. Plan and progress: `mixmo-pooltoy-merge-plan.md`. Built: **M0** baselines, **M1** the pooltoy block
+  the test bench. Plan and progress: `docs/mixmo-pooltoy-merge-plan.md`. Built: **M0** baselines, **M1** the pooltoy block
   (`pt_sync.py` copies it from the lab into Mixmo), **M2** drawn in Mixmo's own 3D scene, **M3** "Pooltoy" in the
   character menu, driven by Mixmo's top bar and Game mode. Next, in either order: **M4** a Normal / Pooltoy toggle on
   each imported model card (and the `blob:` texture fix for Mixmo's importer), **M4b** the tube pooltoy as a side
@@ -70,7 +70,7 @@ In progress / follow-ups:
   **M7** rewind for pooltoys; later **B** water as a 3D look on Mixmo's own characters (after P3-c). Rule from now on:
   the pooltoy block is edited only in the lab, then copied with `pt_sync.py`. To read on the user's iPhone: the frame
   rate with the Pooltoy character in Mixmo (Test run), and with the fox as his body.
-- **Robot Ceiling** (2026-11-13, see "Robot Ceiling" in `roadmap-done.md`): user's plan: gecko-style up (he jumps and whichever feet
+- **Robot Ceiling** (2026-11-13, see "Robot Ceiling" in `docs/roadmap-done.md`): user's plan: gecko-style up (he jumps and whichever feet
   are nearest the ceiling grab it), two ways down (a cat-style drop, turning over in the air to land on his feet, and a
   swing down), and the ceiling only grabbable within his jumping reach. Stage 1 (no snaps) done and published; also
   done: the Dinosaur / Kangaroo drop onto all fours or all six, with or without a belly-down roll (user's request), and
@@ -78,7 +78,7 @@ In progress / follow-ups:
   float down stays as a third choice, user 2026-11-13); then the body / legs fix (hips stay on the body; lying runs turn
   end over end, or roll belly-up on a toggle); stage 4 (camera follows his height, Ceiling queue, turns wait during
   the move). Left of stage 4: the user's phone check.
-- **Robot Flip** (2026-11-13, see "Robot Flip: old Over (slow) / front handspring (fast)" in `roadmap-done.md`): the Over button is
+- **Robot Flip** (2026-11-13, see "Robot Flip: old Over (slow) / front handspring (fast)" in `docs/roadmap-done.md`): the Over button is
   now **Flip**, taps queue, and a speedometer picks the move: slow = the old Over (unchanged), fast or lying =
   a new front handspring that lands on the other end and stays in the same animation. Stages 0-D done and published;
   stage E (3D renderer and creature skins on the hands, imported models, phone performance) still to do. Golden
@@ -86,7 +86,7 @@ In progress / follow-ups:
 - **P1** Pooltoy water: built as its own lab, "Pooltoy Water Lab" (2026-11-11 / 12); since 2026-11-14 it is also in
   Mixmo as the Pooltoy character (merge M3, above). Not done: the water as a "3D look" on Mixmo's own characters
   (merge step B), water particles for rendering and Blender export. Details: Pooltoys track (P1),
-  `pooltoy-water-research.md`, `mixmo-pooltoy-merge-plan.md`.
+  `docs/pooltoy-water-research.md`, `docs/mixmo-pooltoy-merge-plan.md`.
 - **M3** done 2026-11-11 (first version): Body preset Sergal / Fox on the regular sergal, with per-preset leg lengths.
   To review on the user's side: does the fox's run look lighter now? Not done: M2 tuning item 3 (hip roll and
   shoulder counter-twist), a plantigrade preset for fox_015, run on all fours.
@@ -748,7 +748,7 @@ Notes:
 
 - **P1** Pooltoy water. The lab is built (below); the water inside Mixmo and the water particles are still to do.
 - **P2** Pooltoy characters (ring and no-ring, inflating, deflated, packing): ideas only, below. Deflating researched
-  2026-11-12 (not built): see "P2: deflating research" below and `pooltoy-deflate-research.md`.
+  2026-11-12 (not built): see "P2: deflating research" below and `docs/pooltoy-deflate-research.md`.
 
 User's ideas:
 - Water or air inside? (open question) Both could exist as amounts: air sets how full and round the body is,
@@ -795,7 +795,7 @@ Look: transparent tinted vinyl, 50-80% opaque (user's idea):
 ### P2: deflating research (2026-11-12, not built)
 
 The full write-up (material facts, air, water while crumpling, build plan, lab review, sources) is
-`pooltoy-deflate-research.md`. The short version:
+`docs/pooltoy-deflate-research.md`. The short version:
 
 - Vinyl folds, it doesn't shrink: a deflating part gets flatter and wider (a tube pressed flat is 1.57x as wide), and
   the spare skin wrinkles. Wrinkles are worst half-inflated.
@@ -899,11 +899,11 @@ The lab's code is now a marked **pooltoy block**, copied into `Mixmo.html` by `p
 scoped CSS, a `<template>` with his panel, and `function PT_make(HOST)`). On its own, the lab runs exactly as before; in
 Mixmo it is the **Pooltoy** character, drawn in Mixmo's own 3D scene and driven by Mixmo's controls. Edit the block only
 in the lab; `pt_sync.py --check` says whether Mixmo has the current one. Plan, steps and checks:
-`mixmo-pooltoy-merge-plan.md`.
+`docs/mixmo-pooltoy-merge-plan.md`.
 
 ### P1: Pooltoy Water Lab (2026-11-11; second and third versions 2026-11-12)
 
-The full write-up (plan, what changed, numbers, limits, sources) is `pooltoy-water-research.md`. The short version:
+The full write-up (plan, what changed, numbers, limits, sources) is `docs/pooltoy-water-research.md`. The short version:
 
 - What it is: its own single-file app, `pooltoy-water-lab.html` (artifact "Pooltoy Water Lab"), not part of Mixmo
   yet. A see-through pooltoy (or a plain capsule) made of fat tubes and balls, with buttons for the test moves (Stop /
@@ -931,8 +931,8 @@ The full write-up (plan, what changed, numbers, limits, sources) is `pooltoy-wat
   shader as a small texture), damping like real water (smaller and shallower parts settle sooner, big sloshes die
   faster) and ripples where water comes through a joint. Also Game mode (Mode: Game / Lab), taken from Mixmo: WASD
   run, Shift or the arrows walk, a floating joystick in the left half of the view on a phone, flick for an about-turn,
-  circle the stick for the secret Spin; Jump, Drop and Flip stay as buttons. Details in `pooltoy-water-research.md`
-  and `pooltoy-deflate-research.md` (section 6, the review of Improved).
+  circle the stick for the secret Spin; Jump, Drop and Flip stay as buttons. Details in `docs/pooltoy-water-research.md`
+  and `docs/pooltoy-deflate-research.md` (section 6, the review of Improved).
 - Drawing, changed from the plan: not the Half-Life: Alyx vertex push (it can't show a bowl inside one tube and steps
   when the water is level in an upright body) but a per-pixel cut on an inner copy of the body, with the surface
   placed at its true depth. Uses a discard, which the plan wanted to avoid. The skin is drawn so overlapping
@@ -1130,7 +1130,7 @@ Plan:
 ## Handoff (files and tests; started 2026-10-03, updated 2026-11-14)
 
 **For the next session (2026-11-14):** the pooltoy merge is at M3 (see "Plan at a glance"). Start by reading
-`mixmo-pooltoy-merge-plan.md` (sections 0-3 the plan, 8-11 what's built and how it was checked). Before changing the
+`docs/mixmo-pooltoy-merge-plan.md` (sections 0-3 the plan, 8-11 what's built and how it was checked). Before changing the
 pooltoy, run the tests below (they all pass on the files handed over). Neither artifact has been republished with the
 merge yet.
 
@@ -1158,10 +1158,10 @@ Files:
   physics (merged); the artifact has not been republished with the merged file yet. Saved choices use keys starting
   `pwlab`. For tests,
   `window.LAB` exposes its state (`LAB.CO` = the containers) and `LAB.step(n)` (n steps of 1/240 s).
-- `pooltoy-water-research.md`: the pooltoy water plan, what was built and changed, results, limits, sources.
+- `docs/pooltoy-water-research.md`: the pooltoy water plan, what was built and changed, results, limits, sources.
 - `pooltoy-water-lab-with-textures.html`: retired 2026-11-12. It was the lab with the Improved physics and the two
   fixes, without Game mode; all of it is now in `pooltoy-water-lab.html`.
-- `pooltoy-deflate-research.md`: deflating research for P2 (2026-11-12): vinyl, air, water while crumpling, the build
+- `docs/pooltoy-deflate-research.md`: deflating research for P2 (2026-11-12): vinyl, air, water while crumpling, the build
   plan, the review of the Improved physics, sources.
 - `pooltoy-deflate-plan.md`: the P2 build plan (steps P2-0 to P2-k), the user's decisions, and what is built so far
   with its checks.
@@ -1169,8 +1169,8 @@ Files:
   30 to 60 seconds; needs no three.js. **Note (2026-11-14):** the copy that survived is the P2-a version (20 checks:
   no Flat checks and no `--glb`); the newer one (35 checks) was lost. It gained `--mixmo` (runs the block inside
   `Mixmo.html`). The GLB water checks live in `glb_check.py` meanwhile.
-- `roadmap.md`: this file. `roadmap-done.md`: what was done (the Done list and the dated log; split off 2026-11-14).
-- `mixmo-pooltoy-merge-plan.md`: the plan for moving the lab into Mixmo (M0 to M7, B), the user's decisions, and what is
+- `roadmap.md`: this file. `docs/roadmap-done.md`: what was done (the Done list and the dated log; split off 2026-11-14).
+- `docs/mixmo-pooltoy-merge-plan.md`: the plan for moving the lab into Mixmo (M0 to M7, B), the user's decisions, and what is
   built so far with its checks.
 - `pooltoy-glb-plan.md` (P3-a to P3-e, five open questions), `glb-texture-compat.md` (what loads where in the chat
   preview), `pooltoy-lab-handover.md` (the lab session's handover, 2026-11-14: what changed after P3-0, known bugs, the
@@ -1189,11 +1189,11 @@ Test scripts (they load `Mixmo.html` by default; run against `python3 -m http.se
   A paw counts as planted only at rest height (below 3.25), so the paw starting to lift is not counted as a slide.
 - `golden.py` / `golden2.py`: golden frames (470 and 944 poses). both re-recorded 2026-11-13 (later) for the hips-on-body fix
   and the leg solver keeping its best answer (golden 9 poses, golden2 19 + the three mid-Ceiling ones; all checked as
-  better, see "hips stay on the body" in `roadmap-done.md`). Before that golden2 re-recorded 2026-11-13 for the Ceiling stage 1
+  better, see "hips stay on the body" in `docs/roadmap-done.md`). Before that golden2 re-recorded 2026-11-13 for the Ceiling stage 1
   fix (only its three mid-Ceiling poses changed). Before that: re-recorded 2026-11-11 after the merge (sergal Run
   retune; golden2's mid-rise pose). Before that: re-recorded 2026-10-03 after the floor guard (only change: robot sergal skin,
   2 segments, Walk on two, whose tail no longer sinks into the floor).
-- `t/handspring.py` (2026-11-13): the Flip / handspring checks (see "Robot Flip" in `roadmap-done.md`). full.py's Over check now
+- `t/handspring.py` (2026-11-13): the Flip / handspring checks (see "Robot Flip" in `docs/roadmap-done.md`). full.py's Over check now
   expects every mode, run6 included, to end in its own animation.
 - Keep the test scripts with the project files (an earlier set was lost when a session's scratch folder was cleared).
 - Pooltoy tests (2026-11-14, all in `mixmo-tests.zip`, folder `pooltoy/`; three.js r170 from disk: `npm i three@0.170.0`,

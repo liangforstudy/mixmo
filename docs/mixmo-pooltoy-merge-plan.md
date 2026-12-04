@@ -226,7 +226,7 @@ a Test run; `lab.py` unchanged on the lab.
   which to run after what.
 - **iPhone:** fps with the Pooltoy character in Mixmo against the lab on its own (toy, Capsule at Flat 1), and the fox
   as a pooltoy beside the sergal. If Mixmo is slower, the first suspects are the extra scene and Mixmo's shadows.
-- Publish the "Mixmo" artifact; republish the "Pooltoy Water Lab" (with M1's changes); update `roadmap.md` (and the
+- Publish the "Mixmo" artifact; republish the "Pooltoy Water Lab" (with M1's changes); update `../roadmap.md` (and the
   handover's lines in its section 7).
 
 ### M7: rewind and scrubbing for pooltoys (medium; later)
@@ -445,5 +445,5 @@ Next: M4, GLB models as pooltoys (a toggle on each model card), or M4b, the pool
 
 This session stopped after M3 (user's call). Everything above passes on the files handed over. Next: M4 or M4b (user
 to pick), then M5, M6, M7, B. The kept tests are in `mixmo-tests.zip`, folder `pooltoy/`. Neither artifact ("Mixmo",
-"Pooltoy Water Lab") has been republished with the merge. The roadmap is now two files: `roadmap.md` (what's next,
+"Pooltoy Water Lab") has been republished with the merge. The roadmap is now two files: `../roadmap.md` (what's next,
 how things work) and `roadmap-done.md` (what was done).

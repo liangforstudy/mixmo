@@ -1,6 +1,6 @@
 # Mixmo: what was done
 
-The record of finished work, split off from `roadmap.md` on 2026-11-14 (user asked), to keep track of what was built,
+The record of finished work, split off from `../roadmap.md` on 2026-11-14 (user asked), to keep track of what was built,
 when, and in which files. The roadmap keeps what's next and how things work now.
 
 Contents: Done (the short list); Log (finished work, dated, newest first).
