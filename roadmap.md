@@ -1064,7 +1064,11 @@ Steps:
   Graphics chip: 60 fps up to 10,000, still 38 fps at 100,000 (the most the test tries). Processor: 60 up to 10,000,
   falls off fast after. So the goal "10,000 on the chip at 60" is met. The heat test ran on the processor by mistake (a
   tie at 10,000 went to the first method tried; ties now go to the chip): 10,000 -> 8,000 at 9 s, then 60 fps to the end.
-  A heat test on the chip is still to run. Suggested goal (Claude; the user hasn't said): 10,000 on the
+  **Second full run** (2026-12-07 15:41 UTC, view 730 x 406 px, smaller than the first run's 636): chip 60 fps up to
+  30,000 (15,000: 60, 20,000: 59, 30,000: 58, 40,000: 52, 50,000: 43, 100,000: 39); processor the same as before (60 up to
+  10,000, 26 at 30,000). Heat test on the chip, aiming for 60: 30,000 -> 24,000 (27 s) -> 19,200 (36 s), then 59 fps to the
+  end of the 3 minutes (worst 54). So about **20,000 on the chip holds 60 fps for minutes** on the iPhone 15; the start
+  figure depends on view size, so a smaller view isn't a fair comparison with the first run. PW-1 / PW-2 closed. Suggested goal (Claude; the user hasn't said): 10,000 on the
   chip at 60 fps, which leaves room for the sergal and a second pooltoy. Private browsing and battery are unlikely causes
   (the same run reached 60 fps first); the user may still compare in a normal tab, plugged in.
 - [ ] **PW-6** Power saving (user's idea, 2026-12-07, after PW-2's 40 fps bug). A switch **Power: Full / Saver**, remembered.
