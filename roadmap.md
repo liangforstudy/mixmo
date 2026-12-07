@@ -1096,6 +1096,12 @@ Steps:
   splash (pond waits for PF-2); S5 switch, Mixmo, `splashy.py`, iPhone.
   **Built 2026-12-08: S1 to S3 and the switch** (Water: Now / Splashy, Splash strength). Details and counts in the plan.
   Next: the iPhone by eye and the 1-minute test with Splashy on; then S4 (puddle splash) and the rest of S5.
+- [x] **PW-4a** Real's look (user, 2026-12-08: "they kinda look like sand", "the water leaking out"), lab only. Smooth, see-through,
+  glossy; every pixel kept inside his skin with the inside picture; loose particles are small drops; flattened parts
+  (flippers, deflating) are flat in the inside picture too (`pwFlat`, in the block, so Splashy has it). One switch, Water:
+  Now / Splashy / Real, at the top of the lab. The user keeps all the kinds side by side for now. Not yet: the
+  iPhone's frame rate with the new look; seen edge-on, the surface's outlines are still a little blocky; by the graphics
+  chip the water stands about 2 cm higher than Now's; changing his water while Real is on needs Real switched again.
 - [ ] **PW-4** Real, scaling itself down. In busy scenes particles "mysteriously disappear" while the water level stays (user):
   the level comes from his litres, not the count. (default) The deepest go first, with today's water filling in behind
   them; a few at a time as the frame rate drops, back from underneath when it recovers; brought back just before flips and

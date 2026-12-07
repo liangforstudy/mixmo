@@ -36,5 +36,13 @@ with sync_playwright() as p:
     while pg.evaluate("many(40)"):pass
     t=pg.input_value('#pwText');ok('the best numbers','Graphics chip: 60 fps 3,000, 30 fps 5,000' in t and 'Processor: 60 fps 2,000, 30 fps 4,000' in t)
     ok('heat test steps down','started 3,000, ended 2,400' in t);ok('normal water back',pg.evaluate(vis)==v0);ok('no errors',not logs and 'Problem' not in t,logs[:2])
+    # one switch: Now / Splashy / Real
+    st="()=>[LAB.pw.PW.on,LAB.S.wsim,[...document.querySelectorAll('#wsimSeg .on')].map(b=>b.dataset.v).join(),document.querySelector('#wReal').hidden]"
+    cl=lambda v:pg.evaluate("v=>{document.querySelector('#wsimSeg [data-v='+v+']').click();LAB.step(4);LAB.draw()}",v)
+    for v,want in [('real',[True,'now','real',False]),('splashy',[False,'splashy','splashy',True]),('real',[True,'splashy','real',False]),('now',[False,'now','now',True])]:
+        cl(v);r=pg.evaluate(st);ok('switch to '+v,r==want,r)
+    ok('normal water back after Real',pg.evaluate(vis)==v0)
+    cl('real');pg.evaluate("LAB.setShape('flamingo');for(let i=0;i<3;i++){LAB.step(4);LAB.draw()}");ok('another body: Real goes on in it',pg.evaluate("LAB.pw.PW.on&&LAB.pw.PW.shape")=='flamingo')
+    ok('no errors from the switch',not logs,logs[:2])
     print(t) if bad else None;print(bad,'failures');b.close()
 sys.exit(bad>0)

@@ -89,6 +89,13 @@ html.game:not(.fine) #stickZone{display:block}
 <h1>Pooltoy Water Lab</h1>
 <p class="sub">Water inside a see-through pooltoy. Press <b>Test run</b> to play every test move in a row, or set <b>Drag</b> to "shake him" and throw him about with a finger.</p>
 
+<fieldset id="wBox"><legend>Water</legend>
+<div id="wHost"></div>
+<p class="sub">Now: a tilting surface with waves. Splashy: the same, plus drops thrown off by landings and flips. Real: all of it is particles.</p>
+<div id="wReal" hidden><div class="row"><span class="lbl">Worked out by</span><div class="seg" id="pwSeg"><button data-v="gpu">Graphics</button><button data-v="cpu">Processor</button></div></div>
+<div class="sl"><label for="pwN">Particles</label><span class="val" id="pwNv"></span><input type="range" id="pwN" min="0" max="10" step="1" style="grid-column:1/3"></div></div>
+</fieldset>
+
 <fieldset id="pwBox"><legend>Particle water test</legend>
 <div class="row"><button id="pwGo" style="flex:1">Start the iPhone test</button></div>
 <div class="row"><button id="pwFix" style="flex:1">Find the 40 fps cost (1 minute)</button></div>
@@ -96,8 +103,6 @@ html.game:not(.fine) #stickZone{display:block}
 <p class="sub">How many real water particles can this phone run? The test tries more and more of them inside him, first with the processor, then with the graphics chip, and then runs 3 minutes to see whether the phone slows down when hot. About 5 minutes. Turn Low Power Mode off, and keep this page open.</p>
 <div id="pwOut" hidden><textarea id="pwText" readonly aria-label="Test result" style="width:100%;font:16px/1.35 ui-monospace,Menlo,Consolas,monospace;border:2px solid var(--ink);border-radius:10px;padding:8px"></textarea>
 <div class="row"><button id="pwCopy" style="flex:1">Copy the result</button></div></div>
-<div class="row"><span class="lbl">Try it</span><div class="seg" id="pwSeg"><button data-v="off">Off</button><button data-v="cpu">Processor</button><button data-v="gpu">Graphics</button></div></div>
-<div class="sl"><label for="pwN">Particles</label><span class="val" id="pwNv"></span><input type="range" id="pwN" min="0" max="10" step="1" style="grid-column:1/3"></div>
 </fieldset>
 
 <!-- POOLTOY PANEL begin -->
@@ -1109,20 +1114,30 @@ const pwLoc=(x,y,z)=>{const p=[x-PW.o[0],y-PW.o[1],z-PW.o[2]];return PW.Mi.map(r
 // only over the cells they reach, skipping the square root where the cell is already deeper inside another ball.
 function pwInside(first){const A=CS[NC].a,n=CS[NC].n,q=new Array(n);
  for(let i=0;i<n;i++){const p=pwLoc(A[i*4],A[i*4+1],A[i*4+2]);p.push(A[i*4+3],BALLM[i]|0);q[i]=p}
- if(first){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const b of q)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],b[k]-b[3]-10);hi[k]=Math.max(hi[k],b[k]+b[3]+10)}
+ PW.E=pwFlat();
+ if(first){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const b of q)for(let k=0;k<3;k++){const r=pwReach(b)+2;lo[k]=Math.min(lo[k],b[k]-r);hi[k]=Math.max(hi[k],b[k]+r)}
   PW.O=lo;PW.dim=sub(hi,lo).map(v=>Math.ceil(v/PWC.HS)*PWC.HS);PW.sn=PW.dim.map(v=>Math.round(v/PWC.HS));PW.sd=new Uint8Array(PW.sn[0]*PW.sn[1]*PW.sn[2]);PW.sid=new Uint8Array(PW.sd.length);PW.bq=null;PW.slab=0;PW.ver=(PW.ver||0)+1}
  const sn=PW.sn,[X,Y,Z]=sn,old=PW.bq;PW.bl=q;
- if(!old||old.length!==n||first){PW.sd.fill(0);for(const b of q)pwStamp(b,[0,0,0],[X-1,Y-1,Z-1]);PW.bq=q;PW.slab=0;PW.sdNew=true;return true}
+ if(!old||old.length!==n||first){PW.sd.fill(0);for(const b of q)pwStamp(b,[0,0,0],[X-1,Y-1,Z-1]);PW.bq=q;PW.Eq=PW.E;PW.slab=0;PW.sdNew=true;return true}
  if(PW.slab===0){let moved=false;const M=PWC.MOVE;for(let i=0;i<n&&!moved;i++){const a=old[i],b=q[i];moved=Math.abs(a[0]-b[0])>M||Math.abs(a[1]-b[1])>M||Math.abs(a[2]-b[2])>M||Math.abs(a[3]-b[3])>M}
-  if(!moved)return false;PW.bq=q}
+  for(let m=0;m<NC&&!moved;m++){const a=PW.Eq&&PW.Eq[m],b=PW.E[m];moved=!a!==!b||!!(a&&b&&(Math.abs(a.w-b.w)>0.03||Math.abs(a.s-b.s)>0.03||dot(a.t,b.t)<0.999))}
+  if(!moved)return false;PW.bq=q;PW.Eq=PW.E}
  const S=PWC.SLABS,k=PW.slab,z0=Math.floor(k*Z/S),z1=Math.floor((k+1)*Z/S)-1;PW.slab=(k+1)%S;
  PW.sd.fill(0,z0*X*Y,(z1+1)*X*Y);const lo=[0,0,z0],hi=[X-1,Y-1,z1];
  for(const b of q){const e=pwBox(b);if(e[2][1]<z0||e[2][0]>z1)continue;pwStamp(b,lo,hi)}
  PW.sdNew=true;return true}
+// parts drawn flat (the flippers always, others when he loses air): the directions each is wide (a) and thin (t) in, in his
+// own frame, and by how much (w, s). Without this the water filled the round tubes and stuck out above and below them.
+function pwFlat(){const R=PW.c.map(norm),E=[];for(let m=0;m<NC;m++){const C=CO[m];E[m]=C.fw===1&&C.fs===1?null:{a:norm(R.map(r=>dot(r,C.ax||FLX))),t:norm(R.map(r=>dot(r,C.az||FLZ))),w:C.fw,s:C.fs}}return E}
+const pwReach=b=>{const e=PW.E[b[4]|0];return b[3]*(e?Math.max(1,e.w,e.s):1)+PWC.PAD};
+function pwStampFlat(b,E,lo,hi){const [X,Y]=PW.sn,H4=PWC.HS,sd=PW.sd,m=b[4]|0,O=PW.O,r=b[3],e=pwBox(b),{a,t,w,s}=E,P=PWC.PAD,mid=r*Math.min(1,w,s);
+ for(let k=Math.max(lo[2],e[2][0]);k<=Math.min(hi[2],e[2][1]);k++){const z=O[2]+(k+0.5)*H4-b[2];for(let j=Math.max(lo[1],e[1][0]);j<=Math.min(hi[1],e[1][1]);j++){const y=O[1]+(j+0.5)*H4-b[1];
+  for(let i=Math.max(lo[0],e[0][0]);i<=Math.min(hi[0],e[0][1]);i++){const x=O[0]+(i+0.5)*H4-b[0],u=x*a[0]+y*a[1]+z*a[2],v=x*t[0]+y*t[1]+z*t[2],q=Math.max(0,x*x+y*y+z*z-u*u-v*v),U=u/w,V=v/s;
+   const l=Math.sqrt(U*U+V*V+q),g=Math.sqrt(U*U/(w*w)+V*V/(s*s)+q),d=(l<1e-3?mid:Math.min(mid,(r-l)*l/g))+P,c=(k*Y+j)*X+i;if(d>0&&d*10>sd[c]){sd[c]=Math.min(255,d*10);PW.sid[c]=m}}}}}
 // the cells a ball reaches (with the padding), as [lo, hi] per axis
-function pwBox(b){const R=b[3]+PWC.PAD,H4=PWC.HS,O=PW.O;return [0,1,2].map(k=>[Math.ceil((b[k]-R-O[k])/H4-0.5),Math.floor((b[k]+R-O[k])/H4-0.5)])}
+function pwBox(b){const R=pwReach(b),H4=PWC.HS,O=PW.O;return [0,1,2].map(k=>[Math.ceil((b[k]-R-O[k])/H4-0.5),Math.floor((b[k]+R-O[k])/H4-0.5)])}
 // one ball into the picture, inside the cells lo..hi; only the cells within its reach (a round chord a row, not the box)
-function pwStamp(b,lo,hi){const [X,Y]=PW.sn,H4=PWC.HS,sd=PW.sd,sid=PW.sid,m=b[4]|0,O=PW.O,R=b[3]+PWC.PAD,R2=R*R,e=pwBox(b),b0=b[0]-O[0];
+function pwStamp(b,lo,hi){const E=PW.E[b[4]|0];if(E){pwStampFlat(b,E,lo,hi);return}const [X,Y]=PW.sn,H4=PWC.HS,sd=PW.sd,sid=PW.sid,m=b[4]|0,O=PW.O,R=b[3]+PWC.PAD,R2=R*R,e=pwBox(b),b0=b[0]-O[0];
  const z0=Math.max(lo[2],e[2][0]),z1=Math.min(hi[2],e[2][1]),y0=Math.max(lo[1],e[1][0]),y1=Math.min(hi[1],e[1][1]);
  for(let k=z0;k<=z1;k++){const z=O[2]+(k+0.5)*H4-b[2];for(let j=y0;j<=y1;j++){const y=O[1]+(j+0.5)*H4-b[1],yz=y*y+z*z;if(yz>R2)continue;const cx=Math.sqrt(R2-yz);
    const i0=Math.max(lo[0],Math.ceil((b0-cx)/H4-0.5)),i1=Math.min(hi[0],Math.floor((b0+cx)/H4-0.5));let w=(k*Y+j)*X+i0;
@@ -2050,12 +2065,12 @@ LAB.game={STICK,GKEYS,gameInput,gameStep,modeUI,get REV(){return REV},get STICKS
 // =====================================================================
 function pwStart(kind,N){pwStop();if(!R3.ok||!TOY||R3.host||S.shape==="glb")return false;
  pwFrame(0);PW.wl=PW.wl.map(()=>0);PW.al=[0,0,0];pwInside(true);const V=Math.max(1000,waterNow());
- PW.V=V;PW.N=N;PW.kind=kind;PW.shape=S.shape;PW.h=Math.min(5,Math.cbrt(5*V/N));PW.n=PW.dim.map(v=>Math.ceil(v/PW.h));PW.rho=N*PW.h**3/V;PW.sp=Math.cbrt(V/N);PW.r=0.3*PW.sp;
+ PW.V=V;PW.N=N;PW.kind=kind;PW.shape=S.shape;PW.h=Math.min(5,Math.cbrt(5*V/N));PW.n=PW.dim.map(v=>Math.ceil(v/PW.h));PW.rho=N*PW.h**3/V;PW.sp=Math.cbrt(V/N);PW.r=0.1*PW.sp;
  // start: evenly spaced points inside him, the lowest first
  const s=PW.sp,P=[];let sd=1;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
  for(let z=s/2;z<PW.dim[2];z+=s)for(let y=s/2;y<PW.dim[1];y+=s)for(let x=s/2;x<PW.dim[0];x+=s){const p=[x+(rnd()-0.5)*s*0.6,y+(rnd()-0.5)*s*0.6,z+(rnd()-0.5)*s*0.6];if(pwSd(...p)>PW.r*0.6)P.push(p)}
  P.sort((a,b)=>dot(PW.f,b)-dot(PW.f,a));const n0=Math.max(1,Math.min(N,P.length));
- PW.p=new Float32Array(N*4);PW.v=new Float32Array(N*4);for(let i=0;i<N;i++){const p=P[i%n0];for(let k=0;k<3;k++)PW.p[i*4+k]=p[k]+(i<n0?0:(rnd()-0.5)*s)}
+ PW.p=new Float32Array(N*4);PW.v=new Float32Array(N*4);for(let i=0;i<N;i++){const p=P[i%n0];for(let k=0;k<3;k++)PW.p[i*4+k]=p[k]+(i<n0?0:(rnd()-0.5)*s);PW.p[i*4+3]=1}
  PW.p0=PW.p.slice();PW.j=0;
  pwDrawMake();(kind==="gpu"?pwG:pwC).make();PW.on=true;pwWater(false);return true}
 function pwStop(){if(!PW.on)return;PW.on=false;(PW.kind==="gpu"?pwG:pwC).free();if(PW.d){PW.d.comp.visible=false;PW.d.pt.dispose()}pwWater(true)}
@@ -2088,6 +2103,7 @@ const pwC={
   for(let c=0;c<T;c++)if(!cF[c])cP[c]=0;
   // the volume: cells with too many particles in push out
   const K=PWC.K*h/dt;
+  for(let i=0;i<N;i++){const q=i*4;p[q+3]=(cR[(p[q+2]*ih|0)*XY+(p[q+1]*ih|0)*X+(p[q]*ih|0)]-0.35)/PW.rho}
   for(let i=0;i<nf;i++){const c=cL[i];cR[c]=Math.min(1,Math.max(0,cR[c]/PW.rho-1))*K}
   for(let it=0;it<PWC.IT;it++)for(let i=0;i<nf;i++){const c=cL[i],a=1-cS[c-1],b=1-cS[c+1],d=1-cS[c-X],e=1-cS[c+X],g=1-cS[c-XY],l=1-cS[c+XY],m=a+b+d+e+g+l;if(!m)continue;
     const D=cU[0][c+1]-cU[0][c]+cU[1][c+X]-cU[1][c]+cU[2][c+XY]-cU[2][c]-cR[c],q=-D/m*1.6;
@@ -2150,32 +2166,51 @@ void main(){ivec3 c=cell(gl_FragCoord.xy);a=vec4(0.);if(c.z>=n.z||c.x<1||c.y<1||
  vec3 u=texelFetch(tU,q,0).xyz-p+vec3(texelFetch(tQ,q-ivec2(1,0),0).x,texelFetch(tQ,q-ivec2(0,1),0).x,texelFetch(tQ,at(c-ivec3(0,0,1)),0).x);
  a=vec4(u*vec3(solid(c-ivec3(1,0,0))?0.:1.,solid(c-ivec3(0,1,0))?0.:1.,solid(c-ivec3(0,0,1))?0.:1.),0.);}`,
  // grid -> particles, move, keep inside
- move:`uniform sampler2D tP,tV,tO,tU,t0;uniform vec2 size;uniform float dt,rad;layout(location=0) out vec4 a;layout(location=1) out vec4 b;
+ move:`uniform sampler2D tP,tV,tO,tU,t0;uniform sampler2D tA;uniform vec2 size;uniform float dt,rad,rho;layout(location=0) out vec4 a;layout(location=1) out vec4 b;
 vec3 lay(sampler2D t,vec2 q,int z){return texture(t,(vec2(float(z%cols),float(z/cols))*vec2(n.xy)+clamp(q,vec2(.5),vec2(n.xy)-.5))/size).xyz;}
 vec3 get(sampler2D t,vec3 p){float z=clamp(p.z-.5,0.,float(n.z)-1.001),zw=clamp(p.z,0.,float(n.z)-1.001);int k=int(z),kw=int(zw);
  return vec3(mix(lay(t,p.xy+vec2(.5,0.),k).x,lay(t,p.xy+vec2(.5,0.),k+1).x,z-float(k)),mix(lay(t,p.xy+vec2(0.,.5),k).y,lay(t,p.xy+vec2(0.,.5),k+1).y,z-float(k)),mix(lay(t,p.xy,kw).z,lay(t,p.xy,kw+1).z,zw-float(kw)));}
 void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec3 x=texelFetch(tP,q,0).xyz,v=texelFetch(tV,q,0).xyz,g=x/h,u=get(tU,g);v=u+${PWC.FLIP}*(v-get(tO,g));x+=u*dt;
  float d=sd(x);if(d<rad){vec3 N=vec3(sd(x+vec3(2,0,0))-sd(x-vec3(2,0,0)),sd(x+vec3(0,2,0))-sd(x-vec3(0,2,0)),sd(x+vec3(0,0,2))-sd(x-vec3(0,0,2)));float l=length(N);
   if(l<.05){if(d<-1.){x=texelFetch(t0,q,0).xyz;v=vec3(0.);}}else{N/=l;x+=N*min(rad-d,6.);v-=N*min(0.,dot(v,N));}}
- float s=length(v);if(s>600.)v*=600./s;a=vec4(clamp(x,vec3(h*1.1),dim-h*1.1),1.);b=vec4(v,0.);}`,
- // ---- drawing: the particles as balls, nearest kept; smoothed twice; then one picture of water placed inside him
- ballV:`uniform sampler2D tP;uniform mat4 M,uV,uPr;uniform float rad,H,D0;out vec2 vz;
-void main(){ivec2 q=ivec2(gl_VertexID%${PWC.TW},gl_VertexID/${PWC.TW});vec4 p=uV*(M*vec4(texelFetch(tP,q,0).xyz,1.));gl_Position=uPr*p;gl_PointSize=max(1.,rad*uPr[1][1]*H/-p.z);vz=vec2(-p.z-D0,rad);}`,
- ball:`in vec2 vz;out vec4 a;void main(){vec2 c=gl_PointCoord*2.-1.;float r=dot(c,c);if(r>1.)discard;a=vec4(vz.x-vz.y*sqrt(1.-r));}`,
+ float s=length(v);if(s>600.)v*=600./s;a=vec4(clamp(x,vec3(h*1.1),dim-h*1.1),(texelFetch(tA,at(ivec3(floor(g))),0).w-.35)/rho);b=vec4(v,0.);}`,
+ // ---- drawing. Intended look (user, 2026-12-08: "they kinda look like sand"): one smooth, see-through, glossy sheet of water.
+ // 1. the particles as balls in a small picture: x = the nearest one, y = how much water (minus, so one blend does both);
+ //    crowded ones merge, loose ones are small drops stretched along their flight. 2. both smoothed. 3. a tiny picture of
+ //    how thick the water is. 4. at full size: the edge from y, then each pixel moved back to just inside his skin (the
+ //    inside picture), so against a wall the water is exactly as smooth as the wall and never shows outside him.
+ ballV:`uniform sampler2D tP,tV;uniform mat4 M,uV,uPr;uniform float rad,H,D0,hasV;out vec3 vz;out vec3 vd;
+void main(){ivec2 q=ivec2(gl_VertexID%${PWC.TW},gl_VertexID/${PWC.TW});vec4 x=texelFetch(tP,q,0),p=uV*(M*vec4(x.xyz,1.));gl_Position=uPr*p;float k=mix(.36,1.,smoothstep(.0,.22,x.w)),r=rad*k,st=1.;vec2 d=vec2(1.,0.);
+ if(hasV>.5&&k<.9){vec3 v=(uV*(M*vec4(texelFetch(tV,q,0).xyz,0.))).xyz;float l=length(v.xy);if(l>1.){d=v.xy/l;st=1.+min(1.6,l/160.);}}
+ gl_PointSize=max(1.,r*st*uPr[1][1]*H/-p.z);vz=vec3(-p.z-D0,r,1./(k*k));vd=vec3(d,st);}`,
+ ball:`in vec3 vz;in vec3 vd;uniform float thick;out vec4 a;void main(){vec2 c=gl_PointCoord*2.-1.;c.y=-c.y;c=vec2(dot(c,vd.xy),dot(c,vec2(-vd.y,vd.x))*vd.z);float r=dot(c,c);if(r>1.)discard;float s=sqrt(1.-r);
+ a=thick>0.?vec4(2.*vz.y*s*thick):vec4(vz.x-vz.y*s,-(1.-r)*vz.z,0.,0.);}`,
  blur:`uniform sampler2D tQ;uniform ivec2 dir;uniform float sig;out vec4 a;
-void main(){ivec2 q=ivec2(gl_FragCoord.xy);float c=texelFetch(tQ,q,0).x;a=vec4(c);if(c>900.)return;float s=0.,k=0.;
- for(int i=-4;i<=4;i++){float d=texelFetch(tQ,q+dir*i,0).x;if(d>900.)continue;float e=(d-c)/sig,w=exp(-float(i*i)*.09-e*e);s+=d*w;k+=w;}a=vec4(s/k);}`,
+void main(){ivec2 q=ivec2(gl_FragCoord.xy),mx=textureSize(tQ,0)-1;float c=texelFetch(tQ,q,0).x,s=0.,k=0.,y=0.,ky=0.;
+ for(int i=-4;i<=4;i++){vec2 t=texelFetch(tQ,clamp(q+dir*i,ivec2(0),mx),0).xy;float g=exp(-float(i*i)*.09);y+=t.y*g;ky+=g;if(t.x>900.)continue;float e=c<900.?(t.x-c)/sig:0.,w=g*exp(-e*e);s+=t.x*w;k+=w;}
+ a=vec4(k>0.?s/k:1000.,y/ky,0.,0.);}`,
  compV:`in vec3 position;out vec2 uv;void main(){uv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`,
- comp:`uniform sampler2D tQ;uniform mat4 uPr,uV;uniform vec3 uL,uShallow,uDeep,uSurf;uniform float D0;uniform mat4 uVi;in vec2 uv;out vec4 a;
-// the small picture, smoothed between its pixels without mixing in the empty ones; y: how much of it is water
-vec2 zt(vec2 q){q-=.5;ivec2 i=ivec2(floor(q));vec2 f=q-vec2(i);float s=0.,k=0.;for(int j=0;j<4;j++){ivec2 o=ivec2(j&1,j>>1);float z=texelFetch(tQ,i+o,0).x,w=(o.x>0?f.x:1.-f.x)*(o.y>0?f.y:1.-f.y);if(z<900.&&z!=0.){s+=z*w;k+=w;}}return vec2(s/max(k,1e-4),k);}
+ comp:`uniform sampler2D tQ,tT;uniform mat4 uPr,uVi,uBox;uniform vec3 uL,uShallow,uDeep,uSurf,uUp;uniform float D0,rad,uOpac;in vec2 uv;out vec4 a;
+// the small picture between its pixels, without mixing in the empty ones, or near water with far water: x = distance, y = how much water
+vec2 zt(vec2 q){q-=.5;ivec2 i=ivec2(floor(q)),mx=textureSize(tQ,0)-1;vec2 f=q-vec2(i);float s=0.,k=0.,y=0.,c=texelFetch(tQ,clamp(ivec2(floor(q+.5)),ivec2(0),mx),0).x;for(int j=0;j<4;j++){ivec2 o=ivec2(j&1,j>>1);vec2 t=texelFetch(tQ,clamp(i+o,ivec2(0),mx),0).xy;float w=(o.x>0?f.x:1.-f.x)*(o.y>0?f.y:1.-f.y);y-=t.y*w;if(t.x<900.&&(c>900.||abs(t.x-c)<rad*1.5)){s+=t.x*w;k+=w;}}return vec2(k>0.?s/k:1000.,y);}
 vec3 pos(vec2 q,vec2 s,float z){z+=D0;vec2 d=q/s*2.-1.;return vec3(d.x/uPr[0][0]*z,d.y/uPr[1][1]*z,-z);}
-void main(){vec2 s=vec2(textureSize(tQ,0)),q=uv*s;vec2 z=zt(q);if(z.y<.5)discard;vec2 X=vec2(1,0),Y=vec2(0,1),x1=zt(q+X),x0=zt(q-X),y1=zt(q+Y),y0=zt(q-Y);
- float ax=x1.y<.1?1e4:x1.x-z.x,bx=x0.y<.1?1e4:z.x-x0.x,ay=y1.y<.1?1e4:y1.x-z.x,by=y0.y<.1?1e4:z.x-y0.x;float gx=abs(ax)<abs(bx)?ax:bx,gy=abs(ay)<abs(by)?ay:by;if(abs(gx)>9e3)gx=0.;if(abs(gy)>9e3)gy=0.;
- vec3 p=pos(q,s,z.x),N=normalize(cross(pos(q+X,s,z.x+gx)-p,pos(q+Y,s,z.x+gy)-p));vec3 Nw=normalize(mat3(uVi)*N),Vw=normalize(mat3(uVi)*-p);if(dot(Nw,Vw)<0.)Nw=-Nw;
- float up=smoothstep(.45,.95,Nw.y),lam=max(dot(Nw,uL),0.),sp=pow(max(dot(Nw,normalize(uL+Vw)),0.),50.);
- vec3 col=mix(mix(uDeep,uShallow,.5+.5*lam),uSurf*(.8+.2*lam),up)+sp*.3;
- vec4 cp=uPr*vec4(p,1.);gl_FragDepth=clamp(cp.z/cp.w*.5+.5,0.,1.);a=vec4(col,1.);}`};
+float ins(vec3 p){return sd((uBox*vec4(p,1.)).xyz);}
+void main(){vec2 s=vec2(textureSize(tQ,0)),q=uv*s;vec2 z=zt(q);float cov=clamp((z.y-.22)/max(fwidth(z.y),1e-3)+.5,0.,1.);if(cov<=0.||z.x>900.)discard;
+ vec2 X=vec2(1,0),Y=vec2(0,1);float x1=zt(q+X).x,x0=zt(q-X).x,y1=zt(q+Y).x,y0=zt(q-Y).x;
+ float ax=x1>900.?1e4:x1-z.x,bx=x0>900.?1e4:z.x-x0,ay=y1>900.?1e4:y1-z.x,by=y0>900.?1e4:z.x-y0,gx=abs(ax)<abs(bx)?ax:bx,gy=abs(ay)<abs(by)?ay:by;if(abs(gx)>9e3)gx=0.;if(abs(gy)>9e3)gy=0.;
+ vec3 p=pos(q,s,z.x),N=normalize(cross(pos(q+X,s,z.x+gx)-p,pos(q+Y,s,z.x+gy)-p)),dir=normalize(p);
+ // to just inside the skin
+ vec3 p0=p-dir*rad*.35;float t=0.,d=ins(p0),d0=d,lim=rad*3.+6.;for(int i=0;i<9&&d<0.;i++){t+=max(-d,.25);if(t>lim)break;d=ins(p0+dir*t);}if(d<-.3)discard;p=p0+dir*t;
+ float wall=1.-smoothstep(-.2,.9,d0);
+ vec3 Nw=normalize(mat3(uVi)*N),Vw=normalize(mat3(uVi)*-dir);if(dot(Nw,Vw)<0.)Nw=-Nw;float nu=dot(Nw,uUp);Nw=normalize(mix(Nw,uUp,.6*clamp(nu,0.,1.)));
+ if(wall>.01){mat3 b=mat3(uBox);vec3 x=(uBox*vec4(p,1.)).xyz;vec3 g=vec3(sd(x-vec3(2.5,0,0))-sd(x+vec3(2.5,0,0)),sd(x-vec3(0,2.5,0))-sd(x+vec3(0,2.5,0)),sd(x-vec3(0,0,2.5))-sd(x+vec3(0,0,2.5)));if(dot(g,g)>1e-4)Nw=normalize(mix(Nw,mat3(uVi)*normalize(g*b),wall));}
+ float th=max(texture(tT,uv).x,1.),lam=max(dot(Nw,uL),0.),top=(1.-wall)*smoothstep(.25,.75,nu),sp=pow(max(dot(Nw,normalize(uL+Vw)),0.),90.),fr=pow(1.-max(dot(Nw,Vw),0.),3.);
+ vec3 body=mix(uShallow*1.06,uDeep,1.-exp(-th/34.))*(.68+.32*lam);
+ vec3 col=mix(body,mix(body,uSurf*(.7+.28*lam),.5)+fr*.1,top)+sp*(.12+.45*top);
+ float jump=max(max(x1>900.?0.:abs(x1-z.x),x0>900.?0.:abs(x0-z.x)),max(y1>900.?0.:abs(y1-z.x),y0>900.?0.:abs(y0-z.x)));
+ float line=(1.-smoothstep(rad*.7,rad*1.5,jump))*(1.-wall)*(1.-smoothstep(.6,2.2,ins(p)));col=mix(col,uSurf*1.12,line*.75);   // the bright line where it meets a wall
+ vec4 cp=uPr*vec4(p,1.);gl_FragDepth=clamp(cp.z/cp.w*.5+.5,0.,1.);
+ a=vec4(col,cov*max(mix(.5,.93,1.-exp(-th/13.)),line*.85)*uOpac);}`};
 // small helpers for drawing off screen with three.js
 function pwMat(vs,fs,u,o){const T=R3.T;return new T.RawShaderMaterial(Object.assign({glslVersion:T.GLSL3,vertexShader:PW_HEAD+vs,fragmentShader:PW_HEAD+fs,uniforms:u,depthTest:false,depthWrite:false},o))}
 function pwPass(m,t,points){const q=PW.q,rd=R3.rd;if(points){q.pts.material=m;q.pg.setDrawRange(0,points)}q.pts.visible=!!points;q.quad.visible=!points;if(!points)q.quad.material=m;rd.setRenderTarget(t);rd.render(q.sc,q.cam)}
@@ -2194,7 +2229,7 @@ const pwG={
   const ADD={transparent:true,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor},NO={blending:T.NoBlending};
   g.m={splat:pwMat(PW_FS.splatV,PW_FS.splat,{...c(),tP:t(),tV:t()},ADD),force:pwMat(PW_VS,PW_FS.force,{...c(),tA:t(g.A.textures[0]),tB:t(g.A.textures[1]),f:v3(),wl:v3(),al:v3(),mid:v3()},NO),
    div:pwMat(PW_VS,PW_FS.div,{...c(),tA:t(g.A.textures[0]),tB:t(g.A.textures[1]),tU:t(g.F.textures[1]),rho:t(PW.rho),K:t(0)},NO),pres:pwMat(PW_VS,PW_FS.pres,{...c(),tD:t(g.D.texture),tQ:t()},NO),
-   proj:pwMat(PW_VS,PW_FS.proj,{...c(),tU:t(g.F.textures[1]),tQ:t()},NO),move:pwMat(PW_VS,PW_FS.move,{...c(),tP:t(),tV:t(),tO:t(g.F.textures[0]),tU:t(g.U.texture),t0:t(g.p0),rad:t(PW.r)},NO)};
+   proj:pwMat(PW_VS,PW_FS.proj,{...c(),tU:t(g.F.textures[1]),tQ:t()},NO),move:pwMat(PW_VS,PW_FS.move,{...c(),tP:t(),tV:t(),tO:t(g.F.textures[0]),tU:t(g.U.texture),t0:t(g.p0),rad:t(PW.r),tA:t(g.A.textures[0]),rho:t(PW.rho)},NO)};
   PW.g=g;const rd0=rd.getRenderTarget(),cc=new T.Color();rd.getClearColor(cc);const ca=rd.getClearAlpha();rd.setClearColor(0,0);for(const q of g.P){rd.setRenderTarget(q);rd.clear(true,false,false)}rd.setRenderTarget(rd0);rd.setClearColor(cc,ca)},
  free(){const g=PW.g;if(!g)return;for(const q of [...g.part,g.A,g.F,g.D,...g.P,g.U,g.p0,g.v0,g.ts])q.dispose();for(const k in g.m)g.m[k].dispose();PW.g=null},
  run(dt){const g=PW.g,m=g.m,T=R3.T,rd=R3.rd,s=dt/PWC.SUB;if(PWX.upload&&PW.sdNew){g.ts.needsUpdate=true;PW.sdNew=false}
@@ -2208,29 +2243,35 @@ const pwG={
    m.proj.uniforms.tQ.value=g.P[g.pi].texture;pwPass(m.proj,g.U);
    g.cur=g.cur===0?1:0;pwPass(m.move,g.part[g.cur])}
   rd.setRenderTarget(null);rd.autoClear=ac;rd.setClearColor(cc,ca);return g.part[g.cur].textures[0]}};
-function pwDrawMake(){const T=R3.T;pwQuad();if(!PW.d){const t=()=>({value:null}),f=()=>({value:0}),m4=()=>({value:new T.Matrix4()}),U=R3.U;
-  const d=PW.d={rt:null,M:new T.Matrix4()};
-  d.ball=pwMat(PW_FS.ballV,PW_FS.ball,{tP:t(),M:m4(),uV:m4(),uPr:m4(),rad:f(),H:f(),D0:f()},{transparent:true,blending:T.CustomBlending,blendEquation:T.MinEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor});
+function pwDrawMake(){const T=R3.T;pwQuad();if(!PW.d){const t=()=>({value:null}),f=()=>({value:0}),m4=()=>({value:new T.Matrix4()}),U=R3.U,BL={transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor};
+  const d=PW.d={rt:null,M:new T.Matrix4(),B:new T.Matrix4()},bu={tP:t(),tV:t(),hasV:f(),M:m4(),uV:m4(),uPr:m4(),rad:f(),D0:f()};
+  d.ball=pwMat(PW_FS.ballV,PW_FS.ball,{...bu,H:f(),thick:f()},{...BL,blendEquation:T.MinEquation});d.thick=pwMat(PW_FS.ballV,PW_FS.ball,{...bu,H:f(),thick:f()},{...BL,blendEquation:T.AddEquation});
   d.blur=pwMat(PW_VS,PW_FS.blur,{tQ:t(),dir:{value:new T.Vector2()},sig:f()},{blending:T.NoBlending});
-  const cm=pwMat(PW_FS.compV,PW_FS.comp,{tQ:t(),uPr:m4(),uV:m4(),uVi:m4(),D0:f(),uL:U.uL,uShallow:U.uShallow,uDeep:U.uDeep,uSurf:U.uSurf},{transparent:true,blending:T.NoBlending,depthTest:true,depthWrite:true});
-  d.comp=new T.Mesh(PW.q.g,cm);d.comp.frustumCulled=false;d.comp.renderOrder=15;R3.sc.add(d.comp)}
- PW.d.pt=pwPart(PW.p)}
+  const cm=pwMat(PW_FS.compV,PW_FS.comp,{tQ:t(),tT:t(),tS:t(),dim:{value:new T.Vector3()},uPr:m4(),uVi:m4(),uBox:m4(),D0:f(),rad:f(),uUp:{value:new T.Vector3(0,1,0)},uOpac:U.uWA,uL:U.uL,uShallow:U.uShallow,uDeep:U.uDeep,uSurf:U.uSurf},{transparent:true,blending:T.NormalBlending,depthTest:true,depthWrite:true});
+  d.cm1=cm;d.cmZ=cm.clone();d.cmZ.fragmentShader=cm.fragmentShader.replace(/gl_FragDepth=[^;]*;/,"");d.cmZ.depthTest=d.cmZ.depthWrite=false;d.cmZ.uniforms=cm.uniforms;d.comp=new T.Mesh(PW.q.g,cm);d.comp.frustumCulled=false;d.comp.renderOrder=15;R3.sc.add(d.comp)}
+ if(PW.d.ts){PW.d.ts.dispose();PW.d.ts=null}PW.d.pt=pwPart(PW.p)}
+// his inside picture for the drawing: the graphics chip's own copy, or one made here when the processor does the work
+function pwTs(){if(PW.g)return PW.g.ts;const T=R3.T,d=PW.d;if(!d.ts){const t=d.ts=new T.Data3DTexture(PW.sd,...PW.sn);t.format=T.RedFormat;t.type=T.UnsignedByteType;t.minFilter=t.magFilter=T.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;PW.sdNew=false}
+ if(PW.sdNew){d.ts.needsUpdate=true;PW.sdNew=false}return d.ts}
 function pwDraw(tex){const T=R3.T,rd=R3.rd,d=PW.d,cm=R3.cm,sz=rd.getDrawingBufferSize(new T.Vector2()),w=Math.max(2,sz.x>>PWX.res),h=Math.max(2,sz.y>>PWX.res);
- if(!d.rt||d.w!==w||d.hh!==h){if(d.rt)d.rt.forEach(r=>r.dispose());d.w=w;d.hh=h;d.rt=[0,1].map(()=>new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:false,generateMipmaps:false}))}
- const c=PW.c,O=PW.O,o=add(PW.o,[0,1,2].map(i=>c[0][i]*O[0]+c[1][i]*O[1]+c[2][i]*O[2])),D0=cm.position.length(),u=d.ball.uniforms,rad=0.85*PW.sp;
+ if(!d.rt||d.w!==w||d.hh!==h){if(d.rt)[...d.rt,d.rtT].forEach(r=>r.dispose());d.w=w;d.hh=h;const mk=(w,h,f)=>new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,format:T.RGBAFormat,minFilter:f,magFilter:f,depthBuffer:false,generateMipmaps:false});d.rt=[0,1].map(()=>mk(w,h,T.NearestFilter));d.rtT=mk(Math.max(2,w>>2),Math.max(2,h>>2),T.LinearFilter)}
+ cm.updateMatrixWorld();
+ const c=PW.c,O=PW.O,o=add(PW.o,[0,1,2].map(i=>c[0][i]*O[0]+c[1][i]*O[1]+c[2][i]*O[2])),D0=cm.position.length(),rad=1.05*PW.sp;
  d.M.set(c[0][0],c[1][0],c[2][0],o[0],c[0][1],c[1][1],c[2][1],o[1],c[0][2],c[1][2],c[2][2],o[2],0,0,0,1);
- u.tP.value=tex;u.M.value.copy(d.M);u.uV.value.copy(cm.matrixWorldInverse);u.uPr.value.copy(cm.projectionMatrix);u.rad.value=rad;u.H.value=h;u.D0.value=D0;
+ const g=PW.g,tv=g&&g.cur>=0?g.part[g.cur].textures[1]:null,u=d.ball.uniforms;
+ u.tP.value=tex;u.tV.value=tv||tex;u.hasV.value=tv?1:0;u.M.value.copy(d.M);u.uV.value.copy(cm.matrixWorldInverse);u.uPr.value.copy(cm.projectionMatrix);u.rad.value=rad;u.D0.value=D0;u.H.value=h;d.thick.uniforms.H.value=d.rtT.height;d.thick.uniforms.thick.value=1/(4/3*Math.PI*1.05**3);
  const cc=new T.Color();rd.getClearColor(cc);const ca=rd.getClearAlpha(),ac=rd.autoClear;rd.autoClear=false;rd.setClearColor(0,0);
+ rd.setRenderTarget(d.rtT);rd.clear(true,false,false);pwPass(d.thick,d.rtT,PW.N);
  // three.js keeps clear colours within 0..1, so the empty value (1000) is cleared by hand
- rd.setRenderTarget(d.rt[0]);const gl=rd.getContext();gl.clearBufferfv(gl.COLOR,0,[1000,1000,1000,1000]);pwPass(d.ball,d.rt[0],PW.N);
- const b=d.blur.uniforms;b.sig.value=2*rad;const px=Math.max(1,Math.round(rad*cm.projectionMatrix.elements[5]*h/D0/4));let cur=0;
- for(let i=0;i<(PWX.blur?4:0);i++){const k=px*(i<2?1:0.5)|0||1;b.dir.value.set(i%2?0:k,i%2?k:0);b.tQ.value=d.rt[cur].texture;cur^=1;pwPass(d.blur,d.rt[cur])}
+ rd.setRenderTarget(d.rt[0]);const gl=rd.getContext();gl.clearBufferfv(gl.COLOR,0,[1000,0,0,0]);pwPass(d.ball,d.rt[0],PW.N);
+ const b=d.blur.uniforms;b.sig.value=2.5*rad;const px=clamp(rad*cm.projectionMatrix.elements[5]*h/D0/4,1,14);let cur=0;
+ for(let i=0;i<(PWX.blur?6:0);i++){const k=Math.max(1,Math.round(px*[1,0.6,0.3][i>>1]));b.dir.value.set(i%2?0:k,i%2?k:0);b.tQ.value=d.rt[cur].texture;cur^=1;pwPass(d.blur,d.rt[cur])}
  rd.setRenderTarget(null);rd.autoClear=ac;rd.setClearColor(cc,ca);
- const q=d.comp.material.uniforms;q.tQ.value=d.rt[cur].texture;q.uPr.value.copy(cm.projectionMatrix);q.uV.value.copy(cm.matrixWorldInverse);q.uVi.value.copy(cm.matrixWorld);q.D0.value=D0;d.comp.visible=!!PWX.comp;
- if(!d.cmZ){d.cm1=d.comp.material;d.cmZ=d.cm1.clone();d.cmZ.fragmentShader=d.cm1.fragmentShader.replace(/gl_FragDepth=[^;]*;/,"");d.cmZ.depthTest=d.cmZ.depthWrite=false;d.cmZ.uniforms=q}
+ const q=d.cm1.uniforms;q.tQ.value=d.rt[cur].texture;q.tT.value=d.rtT.texture;q.tS.value=pwTs();q.dim.value.set(...PW.dim);q.uPr.value.copy(cm.projectionMatrix);q.uVi.value.copy(cm.matrixWorld);q.D0.value=D0;q.rad.value=rad;
+ q.uBox.value.copy(d.B.multiplyMatrices(cm.matrixWorldInverse,d.M).invert());q.uUp.value.set(B.acc[0],G+B.acc[1],B.acc[2]);if(q.uUp.value.length()<G*0.2)q.uUp.value.set(0,1,0);q.uUp.value.normalize();d.comp.visible=!!PWX.comp;
  d.comp.material=PWX.depth?d.cm1:d.cmZ}
 // once a frame, just before the picture: pass 0 for no movement
-function pwTick(dt){if(!PW.on)return;if(S.shape!==PW.shape){pwPlay("off");return}
+function pwTick(dt){if(!PW.on)return;if(S.shape!==PW.shape){if(PT.run||PF.run||S.shape==="glb")pwPlay("off");else pwPlay(PW.kind);return}   // another body: start again in it
  const t0=performance.now();pwFrame(dt);if(PWX.inside)pwInside(false);const tex=(dt>0||!PW.tex)&&(PWX.sim||!PW.tex)?(PW.kind==="gpu"?pwG:pwC).run(dt||1/60):PW.tex;PW.tex=tex;if(PWX.draw)pwDraw(tex);else if(PW.d)PW.d.comp.visible=false;PW.ms+=(performance.now()-t0-PW.ms)*0.1}
 PW.prev=0;PRE_DRAW=()=>{const now=performance.now(),dt=Math.min(1/30,Math.max(0.004,(now-PW.prev)/1000));PW.prev=now;
  try{pwTestTick(now);pwFixTick(now);if(PW.on)pwTick(paused?0:dt)}catch(e){console.error(e);const k=PW.kind,n=PW.N;try{pwStop()}catch(_){}pwFailed(k,n,e)}};
@@ -2332,12 +2373,19 @@ function pfEnd(msg,stop){const R=PF.run;if(!R)return;PF.run=null;pfSet({});pwSto
  $("bot").scrollTop=Math.max(0,$("pwBox").offsetTop-$("bot").offsetTop)}
 $("pwFix").onclick=()=>PF.run?pfEnd("",true):pwFixStart();
 // ---------- playing with them ----------
-function pwSeg(v){$("pwSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===v))}
-function pwPlay(v){pwSeg(v);if(v==="off"){pwStop();return}if(PF.run)pfEnd("",true);if(PT.run)pwFinish("",true);const n=PWPL[+$("pwN").value];pwSeg(v);if(!pwStart(v,n))pwSeg("off");else pwSay(pwFmt(n)+" particles, "+PWN[v].toLowerCase()+".")}
+// One switch (user, 2026-12-08): Water: Now / Splashy / Real, in a Water section of its own at the top of the lab. The row is
+// the panel's own Now / Splashy (so Mixmo keeps that), moved up, with Real added. Real is never remembered: it starts off.
+PW.how="gpu";{const seg=$("wsimSeg"),b=document.createElement("button");b.dataset.v="real";b.textContent="Real";seg.appendChild(b);$("wHost").append(seg.parentNode,$("slSplash"));
+ seg.querySelectorAll("button").forEach(x=>{const f=x.onclick;x.onclick=()=>{if(x.dataset.v==="real"){pwPlay(PW.how);return}if(f)f();pwPlay("off")}})}
+// shows what is on: v = "off", "gpu" or "cpu"
+function pwSeg(v){const on=v!=="off";$("wsimSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===(on?"real":S.wsim)));$("pwSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===PW.how));
+ $("wReal").hidden=!on;$("slSplash").hidden=on||S.wsim!=="splashy"}
+function pwPlay(v){if(v==="off"){if(!PT.run&&!PF.run||!PW.on){pwStop();pwSeg("off")}else if(PT.run)pwFinish("",true);else pfEnd("",true);return}
+ if(PF.run)pfEnd("",true);if(PT.run)pwFinish("",true);PW.how=v;const n=PWPL[+$("pwN").value];if(pwStart(v,n))pwSeg(v);else{pwSeg("off");pwSay("Real water needs one of his built-in bodies, not a GLB model.")}}
 const PWPL=[500,...PWL.slice(0,-2)];
-$("pwN").max=PWPL.length-1;$("pwN").value=PWPL.indexOf(5000);const pwNT=()=>$("pwNv").textContent=pwFmt(PWPL[+$("pwN").value]);pwNT();
+$("pwN").max=PWPL.length-1;$("pwN").value=PWPL.indexOf(10000);const pwNT=()=>$("pwNv").textContent=pwFmt(PWPL[+$("pwN").value]);pwNT();
 $("pwN").oninput=pwNT;$("pwN").onchange=()=>{if(PW.on&&!PT.run)pwPlay(PW.kind)};
-$("pwSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>pwPlay(b.dataset.v));pwSeg("off");
+$("pwSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>pwPlay(b.dataset.v));pwSeg("off");pwNT();
 $("cv").addEventListener("webglcontextlost",()=>{if(PT.run){PT.run.err="the graphics chip gave up at "+pwFmt(PT.run.N||0);pwFinish("The graphics chip gave up. The result so far is below.")}});
 // the page crashed or was closed in the middle of a test: show what it had
 try{const o=JSON.parse(localStorage.getItem(PWKEY)||"null");if(o&&o.res){pwKeep(null);PW.crash=()=>{pwShowOut(pwReport(o,true));pwSay("The last test didn't finish (the page crashed or was closed). What it found is below.")};setTimeout(()=>PW.crash(),1500)}}catch(e){}
