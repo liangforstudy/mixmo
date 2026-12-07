@@ -23,6 +23,9 @@ async def main():
             check(r['glide']>40,k+": let go at a run, glides %.0f cm"%r['glide'])
             check(r['vm']=='ground' and r['flip']==[False,0,'ground'],k+": a big drop and a somersault both end on his belly")
             check(r['lost']<1e-6 and not r['nan'],k+": no water lost; hills are fine (height %.1f)"%r['gy'])
+            r=await pg.evaluate("""()=>{const L=PTH.L,f=L.S.fill,run=n=>{for(let i=0;i<n;i++)L.step(4)},o={};run(60);o.dry=L.CO[7].V+L.CO[8].V;L.S.fill=1;run(60);const a=L.amounts().parts;o.full=[a[7].water/a[7].room,a[8].water/a[8].room];
+              L.S.fill=0.8;run(60);L.B.roll=0;const w=L.amounts().water;L.flip();let mx=0,mn=9e9;for(let i=0;i<200;i++){L.step(4);const v=L.CO[7].V;mx=Math.max(mx,v);mn=Math.min(mn,v)}o.flow=mx-mn;o.lost=Math.abs(L.amounts().water-w);L.S.fill=0;run(60);L.S.fill=f;run(120);return o}""")
+            check(min(r['full'])>0.9 and r['flow']>1 and r['lost']<1e-3,k+": the handles fill, and water runs in and out of them (%s)"%r)
             seen=await pg.evaluate("async()=>{const s=new Set(),t=performance.now();PTH.L.EY.t=0;while(performance.now()-t<9000){s.add(PTH.L.EY.now);await new Promise(r=>setTimeout(r,15))}return [...s]}")
             check(0 in seen and (2 in seen or 1 in seen),k+": blinks %s"%seen)
         r=await pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),L=PTH.L,o={},B=v=>document.querySelector('#ptPanel #pt_eyeSeg button[data-v="'+v+'"]');
@@ -35,8 +38,10 @@ async def main():
         r=await pg.evaluate("async()=>{dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));await new Promise(r=>setTimeout(r,2500));const s=PTH.L.B.speed;dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));return s}")
         check(r>20,"Game mode: W moves him (%.0f)"%r)
         await pg.select_option('#charSel','pooltoy'); await pg.wait_for_timeout(500)
+        check(await pg.evaluate("document.querySelector('#view').closest('.ptk:not(body)').classList.contains('ptl')"),"the pool look is on for the Pooltoy")
         check(await pg.evaluate("PTH.L.S.shape")=='toy',"Pooltoy brings back the first pooltoy")
-        await pg.select_option('#charSel','sergal2'); await pg.wait_for_timeout(500)
+        await pg.select_option('#charSel','sergal2'); await pg.wait_for_timeout(2500)
+        check(await pg.evaluate("!document.querySelector('#view').closest('.ptk:not(body)').classList.contains('ptl')"),"and off again for the sergal")
         check(await pg.evaluate("!PTH.on&&prims.length>0"),"back to the sergal")
         check(not errs,"no page errors %s"%errs[:1]); await b.close()
     print("\n%d failures"%len(fails));sys.exit(1 if fails else 0)

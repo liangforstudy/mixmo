@@ -91,6 +91,7 @@ html.game:not(.fine) #stickZone{display:block}
 <fieldset><legend>Look</legend>
 <div class="row"><span class="lbl">Body</span></div><div class="row"><div class="seg five" id="shapeSeg"><button data-v="toy">Pooltoy</button><button data-v="unicorn">Unicorn</button><button data-v="flamingo">Flamingo</button><button data-v="capsule">Capsule</button><button data-v="glb" disabled>GLB</button></div></div>
 <div id="floatBox"><div class="row"><span class="lbl">Floor</span><div class="seg" id="floorSeg"><button data-v="smooth">Smooth</button><button data-v="grass">Grass</button><button data-v="rocks">Rocks</button></div></div>
+<div class="row" id="sideRow"><span class="lbl">Sides</span><div class="seg" id="sideSeg"><button data-v="handles">Handles</button><button data-v="wings">Wings</button></div></div>
 <p class="sub">Swim rings push with their flippers like a sea lion, then glide on their bellies: fast on a smooth floor, slower on grass, slowest over rocks (which never burst them).</p></div>
 <div id="glbBox"><div class="row"><button id="glbPick" style="flex:1">Choose a .glb file</button><button id="glbDel" style="flex:0 0 auto;color:var(--warn)" hidden>Remove the model</button></div>
 <input type="file" id="glbFile" accept=".glb,model/gltf-binary" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1" aria-hidden="true">
@@ -163,7 +164,7 @@ const $=id=>document.getElementById(H.prefix+id);
 const KEY="pwlabSettings";
 const DEF={shape:"toy",fill:0.45,alpha:0.4,skin:"#ff9d3c",accent:"#fff1d0",water:"#1fb0ff",readout:"on",mode:"lab",
  zeta:0.1,slosh:0.4,climb:3,surge:3,limbs:"own",flow:2,wave:1,flat:0,wa:1,
- floor:"smooth",eyes:"auto",light:39,u_skin:"#fff4fd",u_accent:"#ffa6d8",f_skin:"#ff6fb0",f_accent:"#ff4d94"};
+ floor:"smooth",sides:"handles",eyes:"auto",light:39,u_skin:"#fff4fd",u_accent:"#ffa6d8",f_skin:"#ff6fb0",f_accent:"#ff4d94"};
 // each float keeps its own eyes (the Eyes section): size, height, roundness, iris, lashes, line, highlight, colours
 const EYEDEF={eSize:1,eH:2.6,eR:0.5,eI:1,eL:1,eW:1,eHl:1,eDz:2,iris:"#45a9d6",iris2:"#0049bf"};
 for(const c of ["u_","f_"])for(const k in EYEDEF)DEF[c+k]=EYEDEF[k];
@@ -198,9 +199,9 @@ const DESC={capsule:{names:["body"],first:[0],order:[0],rows:[[["body",0]]],valv
   valves:[{name:"belly button",m:0,p:[0,62,21]},{name:"mouth",m:1,p:[0,105,40]}]}};
 // the floats: base = a part that is flat by shape (its width and thickness, as factors), pal = colours 2 and up,
 // wr = the wave grid's half width, d2 = the bowl's reach squared (both big enough for the ring)
-for(const [k,pal] of [["unicorn",["#ffc62e","#ff8fc8","#86cfff","#bf98ff"]],["flamingo",["#2c2430","#fff0e2"]]])
- DESC[k]={names:["ring","neck","flipper FL","flipper FR","flipper BL","flipper BR","tail"],first:[0,2,3,4,5,6,1],order:[0,2,3,4,5,6,1],
-  rows:[[["ring",0],["neck",1]],[["flippers",2,3,4,5]],[["tail",6]]],valves:[{name:"ring valve",m:0,p:[0,34,-42]}],
+for(const [k,pal] of [["unicorn",["#ffc62e","#ff8fc8","#86cfff","#bf98ff","#ffffff"]],["flamingo",["#2c2430","#fff0e2"]]])
+ DESC[k]={names:["ring","neck","flipper FL","flipper FR","flipper BL","flipper BR","tail","handle L","handle R"],first:[0,2,3,4,5,6,7,8,1],order:[0,2,3,4,5,6,7,8,1],
+  rows:[[["ring",0],["neck",1]],[["flippers",2,3,4,5]],[["tail",6],["handles",7,8]]],valves:[{name:"ring valve",m:0,p:[0,34,-42]}],
   base:{2:[1.45,0.42],3:[1.45,0.42],4:[1.45,0.42],5:[1.45,0.42]},pal,wr:66,d2:3600};
 const desc=()=>DESC[S.shape]||DESC.toy;
 let GLBM=null;   // a GLB model, once one is loaded (P3-0)
@@ -269,7 +270,7 @@ const upNow=()=>HC+(isF()?Math.max(0,liftAt(B.pitch)-B.y):liftAt(B.pitch))+B.bob
 // and push, then the belly glides. Smooth floor is fast, grass slower, rocks slowest; nothing but something sharp may
 // ever burst them, so rough ground and falls only slow or bounce them. Eyes are flat drawings (no bumps) that swap
 // from one drawing to another, as 3DS-era games do.
-// Parts / containers: 0 ring, 1 neck and head, 2-3 front flippers (left, right), 4-5 hind flippers, 6 tail.
+// Parts / containers: 0 ring, 1 neck and head, 2-3 front flippers (left, right), 4-5 hind flippers, 6 tail, 7-8 handles.
 // =====================================================================
 const isF=()=>S.shape==="unicorn"||S.shape==="flamingo";
 const RINGR=42,RINGT=17,FLIPL=49;   // ring: middle radius, tube radius; a front flipper's length
@@ -305,7 +306,12 @@ function buildFloat(kind){const T=[],Bl=[],Po=[],AX=[],uni=kind==="unicorn";
   for(let i=n;i>0;i--){const d=norm(sub(P[i],P[i-1])),b=norm(cross(d,[1,0,0]));ball(sub(P[i],mul(b,NR[i]*-0.8*(b[2]>0?-1:1))),6.8,3+(n-i+2)%3,1)}}   // the mane, down the back of the neck
  else{const c=at(0,2,2);ball(c,12,0,1);hd={c,s,u,f,r:12,yaw:1.08,up:0.28,w:0.47};
   chain([at(0,0,8),at(0,-1,18)],[7.6,6],3,1);chain([at(0,-1,18),at(0,-5,24),at(0,-13,27)],[6.1,5,2.2],2,1);   // the hooked beak
-  for(const k of [1,-1])chain([[k*47,31,14],[k*53,35,-8],[k*50,39,-32]],[10,10.5,4],1,0)}   // little wings on the ring
+  if(S.sides==="wings")for(const k of [1,-1])chain([[k*47,31,14],[k*53,35,-8],[k*50,39,-32]],[10,10.5,4],1,0)}   // little wings on the ring, if chosen instead of the handles
+ // the handles: a hollow loop on each side of the ring, open to it at both ends, so water and air run through. The
+ // flamingo can have its wings instead (Sides)
+ if(uni||S.sides!=="wings")for(const k of [1,-1]){const m=k>0?7:8,hc=uni?6:1,Q=[];
+  for(let i=0;i<=8;i++){const a=i/8*Math.PI;Q.push([k*(44+9*Math.sin(a)),30+17*Math.pow(Math.sin(a),0.7),17*Math.cos(a)])}
+  chain(Q,Q.map(()=>4.8),hc,m,0);Bl[Bl.length-1].m=0;Bl[Bl.length-1].c=0;Po.push({a:0,b:m,p:Q[8],r:4.8-SKIN})}
  // the tail
  const tw=FP.tail;
  if(uni)chain([0,1,2,3,4,5].map(i=>[Math.sin(tw*i*0.35)*i*9,[26,36,42,40,32,24][i],-RINGR-[6,12,21,31,38,42][i]]),[8,8.5,9,8.5,7,3.5],[3,4,5],6,0);
@@ -1322,9 +1328,9 @@ $("glbDel").onclick=()=>glbRemove();
 $("glbFile").onchange=async()=>{const f=$("glbFile").files[0];if(!f)return;$("glbPick").disabled=true;try{await glbLoad(await f.arrayBuffer(),f.name)}finally{$("glbPick").disabled=false}};
 // the floats have colours of their own (u_ unicorn, f_ flamingo)
 function ck(k){return k!=="water"&&isF()?S.shape[0]+"_"+k:k}
-function shapeUI(){$("floatBox").hidden=$("fsEyes").hidden=!isF();$("cIris").value=eyeS("iris");$("cIris2").value=eyeS("iris2");for(const k in EYEDEF)slSync(k);
+function shapeUI(){$("floatBox").hidden=$("fsEyes").hidden=!isF();$("sideRow").hidden=S.shape!=="flamingo";$("cIris").value=eyeS("iris");$("cIris2").value=eyeS("iris2");for(const k in EYEDEF)slSync(k);
  for(const [id,k] of [["cSkin","skin"],["cAccent","accent"]])$(id).value=S[ck(k)];$("cAccent").parentNode.firstChild.nodeValue=isF()?"Flippers":"Paws"}
-segInit("floorSeg","floor");segInit("eyeSeg","eyes");
+segInit("floorSeg","floor");segInit("sideSeg","sides",()=>{buildLift();B.init=false;waveClear()});segInit("eyeSeg","eyes");
 segInit("shapeSeg","shape",()=>{shapeUI();if(H.onShape)H.onShape(S.shape);buildLift();B.init=false;waveClear();if(typeof flatUI==="function")flatUI()});
 segInit("roSeg","readout");
 const SL={};   // the slider inputs by setting, so code can move a thumb (a limit was reached)
