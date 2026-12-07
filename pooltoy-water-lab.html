@@ -394,7 +394,7 @@ function eyeTick(dt){if(!isF())return;
 //   outline, open at the bottom; two tapering lashes at the back corner;
 // - the iris: a smaller arch against the front edge, with a darker colour below a U-shaped line; no pupil;
 // - the highlight: a tilted, outlined oval on the iris that moves towards the light;
-// - Dizzy: a five-cornered spiral, 72 degrees a step and closing in.
+// - Dizzy: a spiral of straight lines, five-sided outside (72 degrees a step), becoming a triangle inside (120).
 // Forward is x = -1 on both sides of his head (the right eye is mirrored). uE picks the drawing (EYES).
 const EYE_VS=`attribute float side;uniform vec3 uD[2];uniform vec3 uTu[2];uniform vec3 uTv[2];uniform vec3 uSc;uniform vec3 uH[2];uniform vec4 uP;varying vec2 vE;varying vec3 vH;
 void main(){int k=side>0.?0:1;vec2 e=vec2(mix(-1.2,2.3,uv.x),mix(-.35,uP.x+.2,uv.y));vE=e;vH=uH[k];
@@ -409,7 +409,9 @@ float oval(vec2 p,vec2 r){vec2 q=p/r;float l=max(length(q),1e-4);return (l-1.)*l
 float seg(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));}
 float lash1(vec2 p,float y0,float up){float L=.55*uLash;if(L<.01)return 1.;float t=p.x/L,f=y0+up*uLash*t*t;return max(max(abs(p.y-f)/sqrt(1.+4.*up*up*t*t/.3)-.045*uP.w*(1.-clamp(t,0.,1.)),-p.x),p.x-L);}
 void lashes(vec2 b){paint(INK,aa(min(lash1(vE-b,.03,.22),lash1(vE-b-vec2(.05,0.),-.09,.1))));}
-vec2 corner(int k,float H){float u=float(k)/9.,a=uSpin-1.36+1.25664*float(k);return vec2(0.,.45*H)+vec2(1.,H/2.6)*(.28+.56*(1.-pow(u,1.6)))*vec2(cos(a),sin(a));}
+// Dizzy's corners (turn in degrees, distance from the middle)
+const vec2 CN[10]=vec2[10](vec2(0.,.86),vec2(72.,.86),vec2(144.,.85),vec2(216.,.83),vec2(288.,.79),vec2(360.,.64),vec2(456.,.52),vec2(576.,.48),vec2(696.,.45),vec2(816.,.2));
+vec2 corner(int k,float H){float a=uSpin-1.36+radians(CN[k].x);return vec2(0.,.45*H)+vec2(1.,H/2.6)*CN[k].y*vec2(cos(a),sin(a));}
 void main(){vec2 p=vE;float H=uP.x,rd=uP.y,is=uP.z,hw=.036*uP.w,hs=H/2.6,yb=.0775*(1.-p.x);
  float d=arch(vec2(p.x+.07*clamp((p.y-H*(1.-rd))/max(H*rd,.01),0.,1.),p.y),1.,H,rd);
  if(uE==2){float f=.15+.55*p.x*p.x;paint(INK,aa(max(abs(p.y-f)/sqrt(1.+1.21*p.x*p.x)-hw*1.8,abs(p.x)-.93)));lashes(vec2(.91,.6));}
