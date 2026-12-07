@@ -150,6 +150,11 @@ In progress / follow-ups:
   handling pooltoys" in the Pooltoys track.
 - [x] **PF-3b** The crumpled pile (2026-12-07): empty, a cloth sheet cut from his own outline crumples into a pile; Crumpled /
   Laid flat; God mode (the pile wriggles, inches along, spins). Printed eyes show through from behind. Code: `crBake`, `crStep`, `crDraw`.
+- [x] **PF-3c** Softer hand-over to the pile (user, 2026-12-08: he suddenly crumpled himself). "Flattest when empty"
+  (`S.flE`, default 0.5 = half way to shrink-wrapped) in the pile settings: his flatness is stretched so he reaches it
+  just as the leaking stops (`LK_END`, 3.5%), and the pile is laid out from his outline at that flatness (`crKey`).
+  The sheet fades in over 2.2 s (`CR_IN`, was 0.9). `leaks.py`: the "lies flat" check now tests half flat by default
+  and shrink-wrapped at 1.
 - [ ] **PF-3** Leaks and popping. Decided (user, 2026-12-07; replaces older notes where they differ):
   - All pooltoys are alive. Only sharp things (spikes, being popped) burst them; never falls or rough ground.
   - Overfilled: swells, highlights shine on the glossy skin, then a seam hisses as a warning.
