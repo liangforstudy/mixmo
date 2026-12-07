@@ -1067,6 +1067,12 @@ Steps:
   A heat test on the chip is still to run. Suggested goal (Claude; the user hasn't said): 10,000 on the
   chip at 60 fps, which leaves room for the sergal and a second pooltoy. Private browsing and battery are unlikely causes
   (the same run reached 60 fps first); the user may still compare in a normal tab, plugged in.
+- [ ] **PW-6** Power saving (user's idea, 2026-12-07, after PW-2's 40 fps bug). A switch **Power: Full / Saver**, remembered.
+  The old 40 fps was extra work, not saving, so Saver does less on purpose instead: a steady 30 fps (draw every second
+  screen refresh, so the maths, particles and drawing all halve); fewer particles (e.g. 3,000 instead of 10,000, the way
+  PW-4 scales down); and no drawing at all once he and the water have settled (as Mixmo skips unchanged frames). Lower
+  resolution is optional: quarter size made no difference on the iPhone in PW-2 (step L). The readout says "Saver" so it
+  isn't taken for a slowdown. Done when: Saver holds 30 fps steadily, and the 1-minute and full tests note which mode ran.
 - [ ] **PW-3** Splashy, in the block (so also in Mixmo), and the splash when he lands in a puddle or the pond.
 - [ ] **PW-4** Real, scaling itself down. In busy scenes particles "mysteriously disappear" while the water level stays (user):
   the level comes from his litres, not the count. (default) The deepest go first, with today's water filling in behind
