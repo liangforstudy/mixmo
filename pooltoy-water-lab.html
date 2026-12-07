@@ -1880,12 +1880,12 @@ LAB.game={STICK,GKEYS,gameInput,gameStep,modeUI,get REV(){return REV},get STICKS
 // The water is FLIP: particles carry the water, a grid (PW.h a cell) makes it keep its volume. Both methods run the
 // same steps, twice a frame: particles -> grid, forces, walls, pressure, grid -> particles, move, keep inside.
 // It all happens in his own turning frame (so his walls stand still, apart from his limbs), with the forces that frame
-// adds. His inside is a small 3D picture of "how far inside the skin" (PW.sd), made from his balls every frame.
+// adds. His inside is a small 3D picture of "how far inside the skin" (PW.sd), made from his balls (again only where they moved).
 // The normal water is hidden, not removed: it goes on underneath and comes back when the particles are switched off.
 // =====================================================================
 const PW={on:false,kind:"gpu",N:5000,M:null,wl:[0,0,0],al:[0,0,0],f:null,ms:0,t:0,q:null};
 const PWX={inside:1,upload:1,sim:1,draw:1,blur:1,comp:1,depth:1,res:1};   // PW-2: parts the 1-minute test switches off
-const PWC={HS:4,PAD:8,SUB:2,IT:16,FLIP:0.96,TW:512,K:0.3,CAP:100000};   // HS: the inside picture's cell; PAD: how far outside it is known; SUB, IT: steps a frame, pressure rounds a step
+const PWC={MOVE:0.25,SLABS:3,HS:4,PAD:8,SUB:2,IT:16,FLIP:0.96,TW:512,K:0.3,CAP:100000};   // HS: the inside picture's cell; PAD: how far outside it is known; SUB, IT: steps a frame, pressure rounds a step
 // his own frame: M takes his own points to the view's, Mi the other way, R is M without the squash
 function pwFrame(dt){const o=XF([0,0,0]),c=[[1,0,0],[0,1,0],[0,0,1]].map(v=>sub(XF(v),o)),d=dot(c[0],cross(c[1],c[2]))||1;
  PW.o=o;PW.c=c;PW.Mi=[mul(cross(c[1],c[2]),1/d),mul(cross(c[2],c[0]),1/d),mul(cross(c[0],c[1]),1/d)];const R=c.map(norm),loc=v=>R.map(r=>dot(r,v));
@@ -1893,14 +1893,29 @@ function pwFrame(dt){const o=XF([0,0,0]),c=[[1,0,0],[0,1,0],[0,0,1]].map(v=>sub(
  for(let i=0;i<3;i++){const a=dt>0?clamp((w[i]-PW.wl[i])/dt,-60,60):0;PW.al[i]+=(a-PW.al[i])*k}
  PW.wl=w;PW.f=g}
 const pwLoc=(x,y,z)=>{const p=[x-PW.o[0],y-PW.o[1],z-PW.o[2]];return PW.Mi.map(r=>dot(r,p))};
-function pwInside(first){const A=CS[NC].a,n=CS[NC].n,q=PW.bl||(PW.bl=[]);q.length=n;
+// PW-2: the picture was made whole every frame, 15 ms on the iPhone. Now: not at all while no ball has moved; otherwise
+// a third of it a frame (slices across his length, PWC.SLABS), so every part is at most 2 frames old. Balls are drawn
+// only over the cells they reach, skipping the square root where the cell is already deeper inside another ball.
+function pwInside(first){const A=CS[NC].a,n=CS[NC].n,q=new Array(n);
  for(let i=0;i<n;i++){const p=pwLoc(A[i*4],A[i*4+1],A[i*4+2]);p.push(A[i*4+3]);q[i]=p}
  if(first){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const b of q)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],b[k]-b[3]-10);hi[k]=Math.max(hi[k],b[k]+b[3]+10)}
-  PW.O=lo;PW.dim=sub(hi,lo).map(v=>Math.ceil(v/PWC.HS)*PWC.HS);PW.sn=PW.dim.map(v=>Math.round(v/PWC.HS));PW.sd=new Uint8Array(PW.sn[0]*PW.sn[1]*PW.sn[2])}
- const [X,Y,Z]=PW.sn,H4=PWC.HS,pad=PWC.PAD,sd=PW.sd;sd.fill(0);
- for(const b of q){const R=b[3]+pad,e=[0,1,2].map(k=>[Math.max(0,Math.ceil((b[k]-R-PW.O[k])/H4-0.5)),Math.min(PW.sn[k]-1,Math.floor((b[k]+R-PW.O[k])/H4-0.5))]);
-  for(let k=e[2][0];k<=e[2][1];k++){const z=PW.O[2]+(k+0.5)*H4-b[2];for(let j=e[1][0];j<=e[1][1];j++){const y=PW.O[1]+(j+0.5)*H4-b[1],yz=y*y+z*z;if(yz>R*R)continue;let w=(k*Y+j)*X+e[0][0];
-    for(let i=e[0][0];i<=e[0][1];i++,w++){const x=PW.O[0]+(i+0.5)*H4-b[0],v=(R-Math.sqrt(x*x+yz))*10;if(v>sd[w])sd[w]=v>255?255:v}}}}}
+  PW.O=lo;PW.dim=sub(hi,lo).map(v=>Math.ceil(v/PWC.HS)*PWC.HS);PW.sn=PW.dim.map(v=>Math.round(v/PWC.HS));PW.sd=new Uint8Array(PW.sn[0]*PW.sn[1]*PW.sn[2]);PW.bq=null;PW.slab=0}
+ const sn=PW.sn,[X,Y,Z]=sn,old=PW.bq;PW.bl=q;
+ if(!old||old.length!==n||first){PW.sd.fill(0);for(const b of q)pwStamp(b,[0,0,0],[X-1,Y-1,Z-1]);PW.bq=q;PW.slab=0;PW.sdNew=true;return true}
+ if(PW.slab===0){let moved=false;const M=PWC.MOVE;for(let i=0;i<n&&!moved;i++){const a=old[i],b=q[i];moved=Math.abs(a[0]-b[0])>M||Math.abs(a[1]-b[1])>M||Math.abs(a[2]-b[2])>M||Math.abs(a[3]-b[3])>M}
+  if(!moved)return false;PW.bq=q}
+ const S=PWC.SLABS,k=PW.slab,z0=Math.floor(k*Z/S),z1=Math.floor((k+1)*Z/S)-1;PW.slab=(k+1)%S;
+ PW.sd.fill(0,z0*X*Y,(z1+1)*X*Y);const lo=[0,0,z0],hi=[X-1,Y-1,z1];
+ for(const b of q){const e=pwBox(b);if(e[2][1]<z0||e[2][0]>z1)continue;pwStamp(b,lo,hi)}
+ PW.sdNew=true;return true}
+// the cells a ball reaches (with the padding), as [lo, hi] per axis
+function pwBox(b){const R=b[3]+PWC.PAD,H4=PWC.HS,O=PW.O;return [0,1,2].map(k=>[Math.ceil((b[k]-R-O[k])/H4-0.5),Math.floor((b[k]+R-O[k])/H4-0.5)])}
+// one ball into the picture, inside the cells lo..hi; only the cells within its reach (a round chord a row, not the box)
+function pwStamp(b,lo,hi){const [X,Y]=PW.sn,H4=PWC.HS,sd=PW.sd,O=PW.O,R=b[3]+PWC.PAD,R2=R*R,e=pwBox(b),b0=b[0]-O[0];
+ const z0=Math.max(lo[2],e[2][0]),z1=Math.min(hi[2],e[2][1]),y0=Math.max(lo[1],e[1][0]),y1=Math.min(hi[1],e[1][1]);
+ for(let k=z0;k<=z1;k++){const z=O[2]+(k+0.5)*H4-b[2];for(let j=y0;j<=y1;j++){const y=O[1]+(j+0.5)*H4-b[1],yz=y*y+z*z;if(yz>R2)continue;const cx=Math.sqrt(R2-yz);
+   const i0=Math.max(lo[0],Math.ceil((b0-cx)/H4-0.5)),i1=Math.min(hi[0],Math.floor((b0+cx)/H4-0.5));let w=(k*Y+j)*X+i0;
+   for(let i=i0;i<=i1;i++,w++){const t=R-sd[w]*0.1;if(t<=0)continue;const x=(i+0.5)*H4-b0,d2=x*x+yz;if(d2>=t*t)continue;const v=(R-Math.sqrt(d2))*10;sd[w]=v>255?255:v}}}}
 // how far inside the skin a point of the box is (box units: cm from its corner); below 0 = outside
 function pwSd(x,y,z){const [X,Y,Z]=PW.sn,s=PW.sd;x=clamp(x/PWC.HS-0.5,0,X-1.001);y=clamp(y/PWC.HS-0.5,0,Y-1.001);z=clamp(z/PWC.HS-0.5,0,Z-1.001);
  const i=x|0,j=y|0,k=z|0,w=(k*Y+j)*X+i,XY=X*Y;x-=i;y-=j;z-=k;
@@ -2055,7 +2070,7 @@ const pwG={
    proj:pwMat(PW_VS,PW_FS.proj,{...c(),tU:t(g.F.textures[1]),tQ:t()},NO),move:pwMat(PW_VS,PW_FS.move,{...c(),tP:t(),tV:t(),tO:t(g.F.textures[0]),tU:t(g.U.texture),t0:t(g.p0),rad:t(PW.r)},NO)};
   PW.g=g;const rd0=rd.getRenderTarget(),cc=new T.Color();rd.getClearColor(cc);const ca=rd.getClearAlpha();rd.setClearColor(0,0);for(const q of g.P){rd.setRenderTarget(q);rd.clear(true,false,false)}rd.setRenderTarget(rd0);rd.setClearColor(cc,ca)},
  free(){const g=PW.g;if(!g)return;for(const q of [...g.part,g.A,g.F,g.D,...g.P,g.U,g.p0,g.v0,g.ts])q.dispose();for(const k in g.m)g.m[k].dispose();PW.g=null},
- run(dt){const g=PW.g,m=g.m,T=R3.T,rd=R3.rd,s=dt/PWC.SUB;if(PWX.upload)g.ts.needsUpdate=true;
+ run(dt){const g=PW.g,m=g.m,T=R3.T,rd=R3.rd,s=dt/PWC.SUB;if(PWX.upload&&PW.sdNew){g.ts.needsUpdate=true;PW.sdNew=false}
   const cc=new T.Color();rd.getClearColor(cc);const ca=rd.getClearAlpha(),ac=rd.autoClear;rd.autoClear=false;rd.setClearColor(0,0);
   m.force.uniforms.f.value.set(...PW.f);m.force.uniforms.wl.value.set(...PW.wl);m.force.uniforms.al.value.set(...PW.al);m.force.uniforms.mid.value.set(-PW.O[0],HC-PW.O[1],-PW.O[2]);
   for(const k in m)m[k].uniforms.dt.value=s;m.div.uniforms.K.value=PWC.K*PW.h/s;

@@ -31,6 +31,16 @@ with sync_playwright() as p:
     ok('normal water back',pg.evaluate(vis)==v0)
     # every step's switches actually draw without errors (depth-less picture, quarter size)
     pg.evaluate("()=>{LAB.pw.pwStart('gpu',1000);for(const o of [{depth:0},{res:2},{blur:0},{comp:0},{draw:0}]){Object.assign(LAB.pw.PWX,o);for(let i=0;i<5;i++){LAB.step(4);LAB.draw()}}Object.assign(LAB.pw.PWX,{depth:1,res:1,blur:1,comp:1,draw:1});LAB.pw.pwStop()}")
+    # the inside picture, made a slice a frame and not at all while nothing moves: once he holds still it is exactly the
+    # picture made whole, and after that it is not made again
+    r=pg.evaluate("""()=>{const L=LAB.pw,P=L.PW;L.pwStart('cpu',1000);const acts=[()=>LAB.setSpeed(175),()=>LAB.setSpeed(0),()=>LAB.jump(1),()=>{LAB.B.spin=true},()=>{LAB.B.spin=false;LAB.turn(1)}];
+      const full=()=>{const keep=[P.sd.slice(),P.bq,P.slab];P.bq=null;L.pwInside(false);const w=P.sd.slice();P.sd.set(keep[0]);P.bq=keep[1];P.slab=keep[2];return w};
+      let worst=0,out=[];for(let f=0;f<200;f++){if(f%40===0)acts[f/40|0]();LAB.step(4);L.pwFrame(1/60);L.pwInside(false);
+        if(f%50===49){for(let i=0;i<2*L.PWC.SLABS+1;i++)L.pwInside(false);const w=full();let d=0;for(let i=0;i<w.length;i++)d=Math.max(d,Math.abs(w[i]-P.sd[i]));out.push(d);let again=0;for(let i=0;i<5;i++)again+=L.pwInside(false)?1:0;out.push(again)}}
+      LAB.B.spin=false;L.pwStop();return out}""")
+    print('  held still after moves: [difference to whole, made again] x4 =',r)
+    ok('held still: same as the picture made whole',all(r[i]==0 for i in range(0,len(r),2)))
+    ok('held still: not made again',all(r[i]==0 for i in range(1,len(r),2)))
     ok('no errors',not logs,logs[:3])
     print(bad,'failures');b.close()
 sys.exit(bad>0)

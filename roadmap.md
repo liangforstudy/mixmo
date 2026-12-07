@@ -1038,7 +1038,14 @@ Steps:
   Built 2026-12-07: "Find the 40 fps cost (1 minute)" in the lab's Particle water box (`PWX` switches, `pwFixStart`).
   13 steps of about 4.6 s at 1,000 particles on the chip: none, all on, then one part off each (inside picture, its
   upload, simulation frozen / 1 step / 4 pressure rounds, no drawing, no smoothing, no final picture, no depth, quarter
-  size, all three off). Test: `tests/pooltoy/pw2.py`. Waiting for the iPhone result. Suggested goal (Claude; the user hasn't said): 10,000 on the
+  size, all three off). Test: `tests/pooltoy/pw2.py`.
+  **Result** (iPhone 15, 2026-12-07): all on 45 fps, particle code 15.1 ms; without the inside picture (C) 60 fps, 0.7 ms;
+  nothing else mattered (sim frozen 46, no drawing 46, quarter size 42). The cost was `pwInside`, made whole in JS every frame.
+  **Fix** (2026-12-07): not made at all while no ball has moved; otherwise a third a frame (`PWC.SLABS`, slices along z),
+  each ball only over the cells it reaches, the square root skipped where a deeper ball already covers the cell; uploaded to
+  the chip only when changed (`PW.sdNew`). Test browser: 2.8 ms -> 0.35-0.44 ms. Held still it equals the whole picture
+  exactly (pw2.py). Note: the unicorn's neck, tail and head sway even standing still, so it keeps working while he idles.
+  Waiting for the iPhone re-run (goal: B at 60). Suggested goal (Claude; the user hasn't said): 10,000 on the
   chip at 60 fps, which leaves room for the sergal and a second pooltoy. Private browsing and battery are unlikely causes
   (the same run reached 60 fps first); the user may still compare in a normal tab, plugged in.
 - [ ] **PW-3** Splashy, in the block (so also in Mixmo), and the splash when he lands in a puddle or the pond.
