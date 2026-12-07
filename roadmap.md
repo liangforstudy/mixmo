@@ -1080,7 +1080,9 @@ Steps:
 - [ ] **PW-3** Splashy, in the block (so also in Mixmo), and the splash when he lands in a puddle or the pond.
   Planned 2026-12-07: `docs/pw3-splashy-plan.md`. S1 drops thrown from the surface (where the wave grid moves up fast),
   bouncing off the skin (`pwSd`) and rippling back in; S2 the pebble and free fall (P2-i, folded in); S3 drawing; S4 puddle
-  splash (pond waits for PF-2); S5 switch, Mixmo, `splashy.py`, iPhone. Four questions for the user in the plan.
+  splash (pond waits for PF-2); S5 switch, Mixmo, `splashy.py`, iPhone.
+  **Built 2026-12-08: S1 to S3 and the switch** (Water: Now / Splashy, Splash strength). Details and counts in the plan.
+  Next: the iPhone by eye and the 1-minute test with Splashy on; then S4 (puddle splash) and the rest of S5.
 - [ ] **PW-4** Real, scaling itself down. In busy scenes particles "mysteriously disappear" while the water level stays (user):
   the level comes from his litres, not the count. (default) The deepest go first, with today's water filling in behind
   them; a few at a time as the frame rate drops, back from underneath when it recovers; brought back just before flips and

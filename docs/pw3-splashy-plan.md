@@ -1,4 +1,4 @@
-# PW-3: Splashy (plan, 2026-12-07; not built)
+# PW-3: Splashy (plan, 2026-12-07; S1 to S3 built 2026-12-08)
 
 Roadmap: Pooltoys track, "PW: a second water sim". The switch **Water: Now / Splashy / Real**. Splashy is today's water
 (tilting surface with waves) plus drops that are thrown off it and fall back in. It is the cheap middle setting, and
@@ -72,7 +72,33 @@ what PW-4's Real falls back to when it has scaled itself down to nothing.
 Done when: Hop, Jump and Drop give clearly different splashes; shaking him splashes; drops run down the walls and
 ripple the surface; Now is unchanged; same frame rate as Now on the iPhone; it works the same in Mixmo.
 
-## Questions for you
+## Decided (user, 2026-12-08)
+
+1. Drops slide down the inside of the vinyl (soft, most of their speed lost). 2. Default amount: a few on a hop, lots
+on a Drop. 3. Drawn only, not taken out of the level. 4. The pebble and the drawing first (S1 to S3), then S4 and S5.
+
+## Built (2026-12-08): S1 to S3, and the switch
+
+- **Water: Now / Splashy** and **Splash strength** (0 to 2) in the Water section, remembered (`S.wsim`, `S.splash`).
+  Now is the default and unchanged (`lab.py`: 0 failures).
+- His own frame and inside picture (`PW`, `pwFrame`, `pwInside`, `pwSd`, from the particle test) moved into the block;
+  the picture also records each cell's container (`PW.sid`, from `BALLM`, filled in `ballsFrom`).
+- `SP` / `SPC` / `sp...` (before the Test run code): `spStep` (end of `levels`), `spPebble`, `spEmit`, `spDraw` (in
+  `draw`). Drops leave cells whose column went up faster than 120 cm/s since the last frame (`WV.ex`, recorded before the
+  wave height limit stops it: that is what sprays). The pebble also throws a crown: about 200 x ((landing speed - 150) /
+  500)^2 drops round the middle (all round the ring on a float, which has no water in the middle).
+- In Splashy the landing's rings in from the walls are at 35%, waves in the air die out slowly instead of fast, and the
+  middle domes up a little while weightless (`SPC.DOME`).
+- Drawing: one `InstancedMesh` of small balls at render order 16 (after the water, before the near wall), stretched up to
+  3x along their speed.
+- Test browser counts (made per move): toy jump 132, Drop 241, flips about 46; unicorn jump 155, Drop 683 (up to 400 alive),
+  flips about 300; Capsule jump 152, Drop 248; walking and running 0 on all three.
+- Kept test `tests/pooltoy/splashy.py` (as above, plus drops inside the skin and all back once he is still).
+- Mixmo has it through `pt_sync.py` (floats.py, leaks.py: 0 failures; pt_mixmo.py: its one failure, "2D renderer", was
+  there before this change). Not looked at in Mixmo by eye yet.
+- Not yet: limbs throw no drops (no wave grid; only the body splashes); the iPhone check; S4 (puddle); a readout line.
+
+## Questions for you (answered above)
 
 1. Drops that run down the inside of the vinyl (soft bounce, as above), or drops that bounce off the walls?
 2. How much splash by default: a few drops on a hop, lots on a Drop (my guess), or always lively?
