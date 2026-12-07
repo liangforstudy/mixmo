@@ -92,6 +92,7 @@ html.game:not(.fine) #stickZone{display:block}
 <div class="row"><span class="lbl">Body</span></div><div class="row"><div class="seg five" id="shapeSeg"><button data-v="toy">Pooltoy</button><button data-v="unicorn">Unicorn</button><button data-v="flamingo">Flamingo</button><button data-v="capsule">Capsule</button><button data-v="glb" disabled>GLB</button></div></div>
 <div id="floatBox"><div class="row"><span class="lbl">Floor</span><div class="seg" id="floorSeg"><button data-v="smooth">Smooth</button><button data-v="grass">Grass</button><button data-v="rocks">Rocks</button></div></div>
 <div class="row"><span class="lbl">Eyes</span><div class="seg five" id="eyeSeg"><button data-v="auto">Auto</button><button data-v="happy">Happy</button><button data-v="wide">Wow</button><button data-v="dizzy">Dizzy</button><button data-v="strained">Strain</button></div></div>
+<div class="crow"><label>Eye colour<input type="color" id="cIris"></label></div>
 <p class="sub">Swim rings push with their flippers like a sea lion, then glide on their bellies: fast on a smooth floor, slower on grass, slowest over rocks (which never burst them).</p></div>
 <div id="glbBox"><div class="row"><button id="glbPick" style="flex:1">Choose a .glb file</button><button id="glbDel" style="flex:0 0 auto;color:var(--warn)" hidden>Remove the model</button></div>
 <input type="file" id="glbFile" accept=".glb,model/gltf-binary" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1" aria-hidden="true">
@@ -157,7 +158,7 @@ const $=id=>document.getElementById(H.prefix+id);
 const KEY="pwlabSettings";
 const DEF={shape:"toy",fill:0.45,alpha:0.4,skin:"#ff9d3c",accent:"#fff1d0",water:"#1fb0ff",readout:"on",mode:"lab",
  zeta:0.1,slosh:0.4,climb:3,surge:3,limbs:"own",flow:2,wave:1,flat:0,wa:1,
- floor:"smooth",eyes:"auto",light:39,u_skin:"#fff4fd",u_accent:"#ffa6d8",f_skin:"#ff6fb0",f_accent:"#ff4d94"};
+ floor:"smooth",eyes:"auto",light:39,iris:"#45a9d6",u_skin:"#fff4fd",u_accent:"#ffa6d8",f_skin:"#ff6fb0",f_accent:"#ff4d94"};
 const S={...DEF};
 try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object")for(const k in DEF)if(typeof o[k]===typeof DEF[k])S[k]=o[k]}catch(e){}
 if(S.mode!=="game")S.mode="lab";
@@ -397,8 +398,8 @@ function eyeSheet(mask){const Z=224,c=document.createElement("canvas");c.width=Z
    if(nm==="dizzy"){g.beginPath();for(let k=0;k<=80;k++){const a=k*0.2,r=k*2.6;g.lineTo(290+Math.cos(a)*r*0.85,500+Math.sin(a)*r)}g.stroke()}
    else{if(nm==="wide"||nm==="strained"){g.translate(235,560);g.scale(0.62,0.62);g.translate(-190,-560);g.lineWidth=lw/0.62}
     const small=nm==="wide"||nm==="strained";
-    if(small){g.save();const e=new Path2D();e.ellipse(215,570,165,225,0,0,7);g.clip(e);g.fillStyle=mask?"#fff":"#2adfff";g.fill(e);if(!mask){g.fillStyle="#0049bf";g.fill(P(EYEP.cres+EYEP.cresF))}line(EYEP.cres);g.restore();g.stroke(e)}
-    else{g.fillStyle=mask?"#fff":"#2adfff";const ip=P(EYEP.iris+EYEP.irisF);g.fill(ip);g.save();g.clip(ip);if(!mask){g.fillStyle="#0049bf"}else g.fillStyle="#000";g.fill(P(EYEP.cres+EYEP.cresF));line(EYEP.cres);g.restore();line(EYEP.iris)}}
+    if(small){g.save();const e=new Path2D();e.ellipse(215,570,165,225,0,0,7);g.clip(e);g.fillStyle=mask?"#fff":S.iris;g.fill(e);if(!mask){g.fillStyle="#0049bf";g.fill(P(EYEP.cres+EYEP.cresF))}line(EYEP.cres);g.restore();g.stroke(e)}
+    else{g.fillStyle=mask?"#fff":S.iris;const ip=P(EYEP.iris+EYEP.irisF);g.fill(ip);g.save();g.clip(ip);if(!mask){g.fillStyle="#0049bf"}else g.fillStyle="#000";g.fill(P(EYEP.cres+EYEP.cresF));line(EYEP.cres);g.restore();line(EYEP.iris)}}
    g.restore();line(EYEP.line);lash(0,0);
    g.restore();if(edge){g.lineWidth=30;line(edge)}}
   g.restore()});return c}
@@ -1321,6 +1322,7 @@ sliders("slR",[["zeta","Damping (low = sloshes for longer)",0.05,0.6,0.01],["slo
 segInit("limbSeg","limbs",()=>{waveClear();flatUI()});flatUI();
 sliders("slLook",[["light","Light comes from (degrees round him)",0,360,1],["alpha","Skin opacity",0.15,0.9,0.01],["wa","Water opacity (1 = solid)",0.2,1,0.01]]);
 for(const [id,k] of [["cSkin","skin"],["cAccent","accent"],["cWater","water"]]){$(id).value=S[ck(k)];$(id).oninput=()=>{S[ck(k)]=$(id).value;save()}}
+$("cIris").value=S.iris;$("cIris").oninput=()=>{S.iris=$("cIris").value;save();for(const k in EY.mesh){const t=EY.mesh[k].material.uniforms.uMap.value;t.image=eyeSheet(false);t.needsUpdate=true}};
 shapeUI();
 // LAB ONLY begin: the lab's own move buttons, pause and speed, camera and "shake him", divider, slider taps, Start fresh
 // and Game mode (Mixmo has its own of each)
