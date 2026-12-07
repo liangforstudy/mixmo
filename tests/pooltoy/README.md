@@ -12,7 +12,7 @@ disk: `npm i three@0.170.0`, then run with `THREE_DIR=node_modules/three` (defau
 - `glb-water-tests/glb_tests.py lab.html model.glb --three node_modules/three`: textures, normally and with the chat
   preview's limits faked.
 - `pt_mixmo.py Mixmo.html outdir [model.glb]`: the Pooltoy character live in Mixmo (20 checks).
-- `floats.py Mixmo.html outdir`: the unicorn and flamingo floats live in Mixmo (23 checks).
+- `floats.py Mixmo.html outdir`: the unicorn and flamingo floats live in Mixmo (25 checks).
 - `shots.py lab.html Mixmo.html outdir`: fixed pictures (lab toy, Capsule at Flat 0.5, Mixmo's three characters);
   compare with `m0-shots/` pixel for pixel.
 

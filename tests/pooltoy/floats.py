@@ -32,9 +32,15 @@ async def main():
           B('half').click();await w(300);const s=new Set();for(let i=0;i<60;i++){s.add(L.EY.now);await w(60)}o.tired=[...s].sort().join();
           B('dizzy').click();await w(300);const a=L.EY.dz;await w(1000);o.slow=L.EY.dz-a;const q=[...document.querySelectorAll('#ptPanel #pt_slEyes .sl')],dz=q[q.length-1].querySelector('input');dz.value=6;dz.oninput();o.set=L.S.f_eDz===6&&L.S.u_eDz===2;
           const b=L.EY.dz;await w(400);o.fast=L.EY.dz-b;q[q.length-1].querySelector('.rs').click();B('auto').click();o.n=q.length;o.shown=!document.querySelector('#ptPanel #pt_fsEyes').hidden;return o}""")
-        check(r['shown'] and r['n']==8 and r['set'],"Eyes section: 8 sliders, set for this float only")
+        check(r['shown'] and r['n']==11 and r['set'],"Eyes section: 11 sliders, set for this float only")
         check('1' in r['tired'] and set(r['tired'].split(','))<={'1','2'},"Tired is held, with slow blinks (%s)"%r['tired'])
         check(0.02<r['slow']<0.3 and r['fast']>r['slow'],"Dizzy turns slowly (%.3f rad in a second), faster on the slider"%r['slow'])
+        r=await pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),L=PTH.L,o={},c=(id,v)=>document.querySelector('#ptPanel #pt_'+id+' button[data-v="'+v+'"]').click();o.re=[];
+          for(const t of ['split','gem','slit','sharp']){c('etSeg',t);await w(250);o.re.push(!document.querySelector('#ptPanel #pt_reRow').hidden)}
+          o.own=L.S.f_eT==='sharp'&&L.S.u_eT==='arch';L.S.light=((L.B.head*180/Math.PI)%360+360)%360;await w(2500);o.lit=L.EY.pu;L.S.light=(L.S.light+180)%360;await w(4000);o.dark=L.EY.pu;
+          c('reSeg','off');await w(4000);o.off=L.EY.pu;c('reSeg','on');c('etSeg','arch');L.S.light=39;return o}""")
+        check(r['re']==[False,False,True,True] and r['own'],"eye types: each float its own; the pupil switch only on Slit and Sharp")
+        check(r['dark']>r['lit']+0.5 and abs(r['off']-1)<0.15,"the pupil: %.2f facing the light, %.2f in shade, %.2f switched off"%(r['lit'],r['dark'],r['off']))
         r=await pg.evaluate("async()=>{dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));await new Promise(r=>setTimeout(r,2500));const s=PTH.L.B.speed;dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));return s}")
         check(r>20,"Game mode: W moves him (%.0f)"%r)
         await pg.select_option('#charSel','pooltoy'); await pg.wait_for_timeout(500)
