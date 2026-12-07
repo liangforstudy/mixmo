@@ -57,6 +57,7 @@ ul.moves{margin:4px 0;padding-left:20px;font-size:14px;line-height:1.5}
 .sl label{grid-column:1/2}
 .seg.five button{font-size:13px;padding:0 1px}
 /* POOLTOY CSS end */
+#pwOver{position:absolute;left:8px;right:8px;bottom:60px;padding:8px 10px;border-radius:10px;background:rgba(246,251,252,.92);border:1px solid var(--ink);font-size:14px;text-align:center;pointer-events:none}
 html.game .anim,html.game #row1{display:none!important}   /* Game: the test tools are hidden */
 html:not(.game) .gameOnly{display:none!important}
 #gameTip{margin:6px 14px 8px;font-size:14px;line-height:1.4}
@@ -77,7 +78,7 @@ html.game:not(.fine) #stickZone{display:block}
 <div id="vTop"><button id="pause" aria-label="Pause or play">Pause</button><button data-r="1" class="on" aria-label="Normal speed">1&times;</button><button data-r="0.5" aria-label="Half speed">&frac12;</button><button data-r="0.25" aria-label="Quarter speed">&frac14;</button></div>
 <button id="dragBtn" aria-label="What a one-finger drag does">Drag: camera</button>
 <div id="stickZone" class="fresh" aria-label="Touch control area: tap and drag here to move"><div class="zl">Tap and drag here to move.</div><div id="stick"><div id="stickKnob"></div></div></div>
-<div id="hint"></div></div>
+<div id="hint"></div><div id="pwOver" hidden></div></div>
 <div class="row" id="row1"><div class="seg anim" id="speedSeg" style="flex:1.6"><button data-s="0">Stop</button><button data-s="62">Walk</button><button data-s="175">Run</button></div><button class="tb anim" id="bSpin">Spin</button><button class="tb" id="bFlip">Flip</button></div>
 <div class="row" id="row2"><button class="tb anim" id="bL" aria-label="Turn left 90 degrees">&#8630; 90&deg;</button><button class="tb anim" id="bR" aria-label="Turn right 90 degrees">90&deg; &#8631;</button><button class="tb" id="bJump">Jump</button><button class="tb" id="bDrop">Drop</button><button class="tb anim" id="bTest" style="flex:1.5">Test run</button></div>
 </div><div id="split"></div><div id="bot">
@@ -86,6 +87,16 @@ html.game:not(.fine) #stickZone{display:block}
 <p class="sub">Game: steer him with the keys or the joystick and watch the water. Lab: the test buttons and the Test run.</p>
 <h1>Pooltoy Water Lab</h1>
 <p class="sub">Water inside a see-through pooltoy. Press <b>Test run</b> to play every test move in a row, or set <b>Drag</b> to "shake him" and throw him about with a finger.</p>
+
+<fieldset id="pwBox"><legend>Particle water test</legend>
+<div class="row"><button id="pwGo" style="flex:1">Start the iPhone test</button></div>
+<p class="sub" id="pwMsg" style="opacity:1;font-weight:600" aria-live="polite"></p>
+<p class="sub">How many real water particles can this phone run? The test tries more and more of them inside him, first with the processor, then with the graphics chip, and then runs 3 minutes to see whether the phone slows down when hot. About 5 minutes. Turn Low Power Mode off, and keep this page open.</p>
+<div id="pwOut" hidden><textarea id="pwText" readonly aria-label="Test result" style="width:100%;font:16px/1.35 ui-monospace,Menlo,Consolas,monospace;border:2px solid var(--ink);border-radius:10px;padding:8px"></textarea>
+<div class="row"><button id="pwCopy" style="flex:1">Copy the result</button></div></div>
+<div class="row"><span class="lbl">Try it</span><div class="seg" id="pwSeg"><button data-v="off">Off</button><button data-v="cpu">Processor</button><button data-v="gpu">Graphics</button></div></div>
+<div class="sl"><label for="pwN">Particles</label><span class="val" id="pwNv"></span><input type="range" id="pwN" min="0" max="10" step="1" style="grid-column:1/3"></div>
+</fieldset>
 
 <!-- POOLTOY PANEL begin -->
 <fieldset><legend>Look</legend>
@@ -1235,6 +1246,9 @@ function waterAlpha(a){const R=R3,T=R.T;R.U.uWA.value=a;const see=a<0.999;if(see
   if(m.userData.wpre){o.visible=see&&o.userData.on!==false;return}
   m.blending=see?T.NormalBlending:T.NoBlending;m.depthWrite=!see;m.needsUpdate=true})}
 let VW=0,VH=0;
+// LAB ONLY begin
+let PRE_DRAW=null;   // the particle water (below)
+// LAB ONLY end
 function draw(toy){const R=R3,T=R.T;if(!R.ok)return;
  if(!R.host){const v=$("view"),w=v.clientWidth,h=v.clientHeight;if(w<8||h<8)return;
  const dpr=Math.min(2,window.devicePixelRatio||1);if(R.rd.getPixelRatio()!==dpr)R.rd.setPixelRatio(dpr);
@@ -1270,6 +1284,9 @@ function draw(toy){const R=R3,T=R.T;if(!R.ok)return;
   if(a>=1){R.tg.instanceCount=0;R.bg.instanceCount=0}if(a>0.5)for(const k in EY.mesh)EY.mesh[k].visible=false}
  U.uShine.value=isF()?clamp((LK.f-1)*5,0,1)-0.75*LK.w:0;
  if(gl&&GLB3.grp)glbFront();
+ // LAB ONLY begin
+ if(PRE_DRAW)PRE_DRAW();
+ // LAB ONLY end
  if(!R.host)R.rd.render(R.sc,R.cm)}
 
 
@@ -1851,6 +1868,294 @@ const LAB=window.LAB={S,B,W,CO,WV,cam,amounts,DESC,flatMax,flatWS,draw:()=>draw(
  setShape(v){if(v!==S.shape){const b=$("shapeSeg").querySelector('button[data-v="'+v+'"]');if(b&&!b.disabled)b.click()}},get FL(){return FL},get FP(){return FP},EY,get TOY(){return TOY},LK,CR,pokeRay,pokeAt,holeAt,get AIR(){return AIR},get ROOM(){return ROOM}};
 // LAB ONLY begin
 LAB.game={STICK,GKEYS,gameInput,gameStep,modeUI,get REV(){return REV},get STICKSPIN(){return STICKSPIN}};
+// LAB ONLY end
+// LAB ONLY begin: particle water test (2026-12-07). Lab only for now, so Mixmo doesn't carry it.
+// =====================================================================
+// Intended behaviour (user): find out how many real water particles the iPhone can run. "Start the iPhone test" raises the
+// number step by step inside the actual pooltoy while he moves, first worked out by the processor (JavaScript), then by the
+// graphics chip (shaders); reports the most at 60 and at 30 frames a second; then 3 minutes at the best number,
+// because phones slow down when hot. One result to copy. Afterwards the particles can be played with.
+// The water is FLIP: particles carry the water, a grid (PW.h a cell) makes it keep its volume. Both methods run the
+// same steps, twice a frame: particles -> grid, forces, walls, pressure, grid -> particles, move, keep inside.
+// It all happens in his own turning frame (so his walls stand still, apart from his limbs), with the forces that frame
+// adds. His inside is a small 3D picture of "how far inside the skin" (PW.sd), made from his balls every frame.
+// The normal water is hidden, not removed: it goes on underneath and comes back when the particles are switched off.
+// =====================================================================
+const PW={on:false,kind:"gpu",N:5000,M:null,wl:[0,0,0],al:[0,0,0],f:null,ms:0,t:0,q:null};
+const PWC={HS:4,PAD:8,SUB:2,IT:16,FLIP:0.96,TW:512,K:0.3,CAP:100000};   // HS: the inside picture's cell; PAD: how far outside it is known; SUB, IT: steps a frame, pressure rounds a step
+// his own frame: M takes his own points to the view's, Mi the other way, R is M without the squash
+function pwFrame(dt){const o=XF([0,0,0]),c=[[1,0,0],[0,1,0],[0,0,1]].map(v=>sub(XF(v),o)),d=dot(c[0],cross(c[1],c[2]))||1;
+ PW.o=o;PW.c=c;PW.Mi=[mul(cross(c[1],c[2]),1/d),mul(cross(c[2],c[0]),1/d),mul(cross(c[0],c[1]),1/d)];const R=c.map(norm),loc=v=>R.map(r=>dot(r,v));
+ const g=loc([-B.acc[0],-G-B.acc[1],-B.acc[2]]),w=loc(B.W),k=dt>0?Math.min(1,dt/0.05):0;
+ for(let i=0;i<3;i++){const a=dt>0?clamp((w[i]-PW.wl[i])/dt,-60,60):0;PW.al[i]+=(a-PW.al[i])*k}
+ PW.wl=w;PW.f=g}
+const pwLoc=(x,y,z)=>{const p=[x-PW.o[0],y-PW.o[1],z-PW.o[2]];return PW.Mi.map(r=>dot(r,p))};
+function pwInside(first){const A=CS[NC].a,n=CS[NC].n,q=PW.bl||(PW.bl=[]);q.length=n;
+ for(let i=0;i<n;i++){const p=pwLoc(A[i*4],A[i*4+1],A[i*4+2]);p.push(A[i*4+3]);q[i]=p}
+ if(first){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const b of q)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],b[k]-b[3]-10);hi[k]=Math.max(hi[k],b[k]+b[3]+10)}
+  PW.O=lo;PW.dim=sub(hi,lo).map(v=>Math.ceil(v/PWC.HS)*PWC.HS);PW.sn=PW.dim.map(v=>Math.round(v/PWC.HS));PW.sd=new Uint8Array(PW.sn[0]*PW.sn[1]*PW.sn[2])}
+ const [X,Y,Z]=PW.sn,H4=PWC.HS,pad=PWC.PAD,sd=PW.sd;sd.fill(0);
+ for(const b of q){const R=b[3]+pad,e=[0,1,2].map(k=>[Math.max(0,Math.ceil((b[k]-R-PW.O[k])/H4-0.5)),Math.min(PW.sn[k]-1,Math.floor((b[k]+R-PW.O[k])/H4-0.5))]);
+  for(let k=e[2][0];k<=e[2][1];k++){const z=PW.O[2]+(k+0.5)*H4-b[2];for(let j=e[1][0];j<=e[1][1];j++){const y=PW.O[1]+(j+0.5)*H4-b[1],yz=y*y+z*z;if(yz>R*R)continue;let w=(k*Y+j)*X+e[0][0];
+    for(let i=e[0][0];i<=e[0][1];i++,w++){const x=PW.O[0]+(i+0.5)*H4-b[0],v=(R-Math.sqrt(x*x+yz))*10;if(v>sd[w])sd[w]=v>255?255:v}}}}}
+// how far inside the skin a point of the box is (box units: cm from its corner); below 0 = outside
+function pwSd(x,y,z){const [X,Y,Z]=PW.sn,s=PW.sd;x=clamp(x/PWC.HS-0.5,0,X-1.001);y=clamp(y/PWC.HS-0.5,0,Y-1.001);z=clamp(z/PWC.HS-0.5,0,Z-1.001);
+ const i=x|0,j=y|0,k=z|0,w=(k*Y+j)*X+i,XY=X*Y;x-=i;y-=j;z-=k;
+ const a=s[w]+(s[w+1]-s[w])*x,b=s[w+X]+(s[w+X+1]-s[w+X])*x,c=s[w+XY]+(s[w+XY+1]-s[w+XY])*x,d=s[w+XY+X]+(s[w+XY+X+1]-s[w+XY+X])*x;
+ const e=a+(b-a)*y;return(e+(c+(d-c)*y-e)*z)/10-PWC.PAD}
+function pwStart(kind,N){pwStop();if(!R3.ok||!TOY||R3.host||S.shape==="glb")return false;
+ pwFrame(0);PW.wl=PW.wl.map(()=>0);PW.al=[0,0,0];pwInside(true);const V=Math.max(1000,waterNow());
+ PW.V=V;PW.N=N;PW.kind=kind;PW.shape=S.shape;PW.h=Math.min(5,Math.cbrt(5*V/N));PW.n=PW.dim.map(v=>Math.ceil(v/PW.h));PW.rho=N*PW.h**3/V;PW.sp=Math.cbrt(V/N);PW.r=0.3*PW.sp;
+ // start: evenly spaced points inside him, the lowest first
+ const s=PW.sp,P=[];let sd=1;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
+ for(let z=s/2;z<PW.dim[2];z+=s)for(let y=s/2;y<PW.dim[1];y+=s)for(let x=s/2;x<PW.dim[0];x+=s){const p=[x+(rnd()-0.5)*s*0.6,y+(rnd()-0.5)*s*0.6,z+(rnd()-0.5)*s*0.6];if(pwSd(...p)>PW.r*0.6)P.push(p)}
+ P.sort((a,b)=>dot(PW.f,b)-dot(PW.f,a));const n0=Math.max(1,Math.min(N,P.length));
+ PW.p=new Float32Array(N*4);PW.v=new Float32Array(N*4);for(let i=0;i<N;i++){const p=P[i%n0];for(let k=0;k<3;k++)PW.p[i*4+k]=p[k]+(i<n0?0:(rnd()-0.5)*s)}
+ PW.p0=PW.p.slice();PW.j=0;
+ pwDrawMake();(kind==="gpu"?pwG:pwC).make();PW.on=true;pwWater(false);return true}
+function pwStop(){if(!PW.on)return;PW.on=false;(PW.kind==="gpu"?pwG:pwC).free();if(PW.d){PW.d.comp.visible=false;PW.d.pt.dispose()}pwWater(true)}
+// show or hide the normal water
+function pwWater(on){R3.sc.traverse(o=>{const m=o.material;if(m&&m.uniforms&&m.uniforms.uWA)o.visible=on&&(!m.userData.wpre||S.wa<0.999)})}
+
+// ---------- by the processor ----------
+const pwC={
+ make(){const [X,Y,Z]=PW.n,T=X*Y*Z;Object.assign(PW,{cU:[0,1,2].map(()=>new Float32Array(T)),cW:[0,1,2].map(()=>new Float32Array(T)),cO:[0,1,2].map(()=>new Float32Array(T)),cR:new Float32Array(T),cP:new Float32Array(T),cF:new Uint8Array(T),cS:new Uint8Array(T),cL:new Int32Array(T)})},
+ free(){for(const k of ["cU","cW","cO","cR","cP","cF","cS","cL"])PW[k]=null},
+ // the 8 grid points round a particle for one direction (kd): where the first is, and the fractions
+ step(dt){const {p,v,N,h,n,cU,cW,cO,cR,cF,cS,cL,cP}=PW,[X,Y,Z]=n,XY=X*Y,ST=[1,X,XY],T=XY*Z,ih=1/h;
+  for(let z=0,c=0;z<Z;z++)for(let y=0;y<Y;y++)for(let x=0;x<X;x++,c++)cS[c]=x<1||y<1||z<1||x>X-2||y>Y-2||z>Z-2||pwSd((x+0.5)*h,(y+0.5)*h,(z+0.5)*h)<0?1:0;
+  cF.fill(0);cR.fill(0);for(let k=0;k<3;k++){cU[k].fill(0);cW[k].fill(0)}
+  const put=(A,W,hx,hy,hz,kd)=>{for(let i=0;i<N;i++){const q=i*4;let x=p[q]*ih-hx,y=p[q+1]*ih-hy,z=p[q+2]*ih-hz;x=x<0?0:x>X-1.001?X-1.001:x;y=y<0?0:y>Y-1.001?Y-1.001:y;z=z<0?0:z>Z-1.001?Z-1.001:z;
+   const a=x|0,b=y|0,c=z|0,o=c*XY+b*X+a;x-=a;y-=b;z-=c;const x1=1-x,y1=1-y,z1=1-z,m=kd<0?1:v[q+kd];
+   const w0=x1*y1*z1,w1=x*y1*z1,w2=x1*y*z1,w3=x*y*z1,w4=x1*y1*z,w5=x*y1*z,w6=x1*y*z,w7=x*y*z,e=o+XY;
+   A[o]+=w0*m;A[o+1]+=w1*m;A[o+X]+=w2*m;A[o+X+1]+=w3*m;A[e]+=w4*m;A[e+1]+=w5*m;A[e+X]+=w6*m;A[e+X+1]+=w7*m;
+   if(W){W[o]+=w0;W[o+1]+=w1;W[o+X]+=w2;W[o+X+1]+=w3;W[e]+=w4;W[e+1]+=w5;W[e+X]+=w6;W[e+X+1]+=w7}
+   else cF[(p[q+2]*ih|0)*XY+(p[q+1]*ih|0)*X+(p[q]*ih|0)]=1}};
+  put(cU[0],cW[0],0,.5,.5,0);put(cU[1],cW[1],.5,0,.5,1);put(cU[2],cW[2],.5,.5,0,2);put(cR,null,.5,.5,.5,-1);
+  const f=PW.f,w=PW.wl,al=PW.al,mid=[-PW.O[0],HC-PW.O[1],-PW.O[2]];let nf=0;
+  for(let z=0,c=0;z<Z;z++)for(let y=0;y<Y;y++)for(let x=0;x<X;x++,c++){if(cF[c]&&!cS[c])cL[nf++]=c;else cF[c]=0}
+  for(let k=0;k<3;k++){const U=cU[k],W=cW[k],O=cO[k],s=ST[k];for(let c=0;c<T;c++){if(W[c]>1e-6)U[c]/=W[c];else U[c]=0;O[c]=U[c]}}
+  const spin=Math.abs(w[0])+Math.abs(w[1])+Math.abs(w[2])+Math.abs(al[0])+Math.abs(al[1])+Math.abs(al[2])>0.01;
+  for(let z=0,c=0;z<Z;z++)for(let y=0;y<Y;y++)for(let x=0;x<X;x++,c++){if(!(cW[0][c]>0||cW[1][c]>0||cW[2][c]>0))continue;let a0=f[0],a1=f[1],a2=f[2];
+   if(spin){const r=[(x+.5)*h-mid[0],(y+.5)*h-mid[1],(z+.5)*h-mid[2]],wr=cross(w,r),cf=cross(w,wr),co=cross(w,[cO[0][c],cO[1][c],cO[2][c]]),eu=cross(al,r);a0-=cf[0]+2*co[0]+eu[0];a1-=cf[1]+2*co[1]+eu[1];a2-=cf[2]+2*co[2]+eu[2]}
+   cU[0][c]+=a0*dt;cU[1][c]+=a1*dt;cU[2][c]+=a2*dt}
+  for(let k=0;k<3;k++){const U=cU[k],s=ST[k];for(let c=0;c<T;c++)if(cS[c]||c<s||cS[c-s])U[c]=0}
+  for(let c=0;c<T;c++)if(!cF[c])cP[c]=0;
+  // the volume: cells with too many particles in push out
+  const K=PWC.K*h/dt;
+  for(let i=0;i<nf;i++){const c=cL[i];cR[c]=Math.min(1,Math.max(0,cR[c]/PW.rho-1))*K}
+  for(let it=0;it<PWC.IT;it++)for(let i=0;i<nf;i++){const c=cL[i],a=1-cS[c-1],b=1-cS[c+1],d=1-cS[c-X],e=1-cS[c+X],g=1-cS[c-XY],l=1-cS[c+XY],m=a+b+d+e+g+l;if(!m)continue;
+    const D=cU[0][c+1]-cU[0][c]+cU[1][c+X]-cU[1][c]+cU[2][c+XY]-cU[2][c]-cR[c],q=-D/m*1.6;
+    cU[0][c]-=a*q;cU[0][c+1]+=b*q;cU[1][c]-=d*q;cU[1][c+X]+=e*q;cU[2][c]-=g*q;cU[2][c+XY]+=l*q}
+  const get=(hx,hy,hz,kd)=>{const A=cU[kd],Q=cO[kd],t=PW.tp,L=PWC.FLIP;for(let i=0;i<N;i++){const q=i*4;let x=p[q]*ih-hx,y=p[q+1]*ih-hy,z=p[q+2]*ih-hz;x=x<0?0:x>X-1.001?X-1.001:x;y=y<0?0:y>Y-1.001?Y-1.001:y;z=z<0?0:z>Z-1.001?Z-1.001:z;
+   const a=x|0,b=y|0,c=z|0,o=c*XY+b*X+a,e=o+XY;x-=a;y-=b;z-=c;const x1=1-x,y1=1-y,z1=1-z;
+   const w0=x1*y1*z1,w1=x*y1*z1,w2=x1*y*z1,w3=x*y*z1,w4=x1*y1*z,w5=x*y1*z,w6=x1*y*z,w7=x*y*z;
+   const nw=A[o]*w0+A[o+1]*w1+A[o+X]*w2+A[o+X+1]*w3+A[e]*w4+A[e+1]*w5+A[e+X]*w6+A[e+X+1]*w7,od=Q[o]*w0+Q[o+1]*w1+Q[o+X]*w2+Q[o+X+1]*w3+Q[e]*w4+Q[e+1]*w5+Q[e+X]*w6+Q[e+X+1]*w7;
+   t[q+kd]=nw;v[q+kd]=nw+L*(v[q+kd]-od)}};
+  if(!PW.tp||PW.tp.length!==N*4)PW.tp=new Float32Array(N*4);
+  get(0,.5,.5,0);get(.5,0,.5,1);get(.5,.5,0,2);
+  const t=PW.tp,r=PW.r;for(let i=0;i<N;i++){const q=i*4;let x=p[q]+t[q]*dt,y=p[q+1]+t[q+1]*dt,z=p[q+2]+t[q+2]*dt,d=pwSd(x,y,z);
+   if(d<r){let gx=pwSd(x+2,y,z)-pwSd(x-2,y,z),gy=pwSd(x,y+2,z)-pwSd(x,y-2,z),gz=pwSd(x,y,z+2)-pwSd(x,y,z-2);const l=Math.hypot(gx,gy,gz);
+    if(l<0.05){if(d<-1){x=PW.p0[q];y=PW.p0[q+1];z=PW.p0[q+2];v[q]=v[q+1]=v[q+2]=0}}   // lost outside him: back to where it started
+    else{gx/=l;gy/=l;gz/=l;const m=Math.min(r-d,6);x+=gx*m;y+=gy*m;z+=gz*m;const vn=v[q]*gx+v[q+1]*gy+v[q+2]*gz;if(vn<0){v[q]-=gx*vn;v[q+1]-=gy*vn;v[q+2]-=gz*vn}}}
+   p[q]=clamp(x,h*1.1,PW.dim[0]-h*1.1);p[q+1]=clamp(y,h*1.1,PW.dim[1]-h*1.1);p[q+2]=clamp(z,h*1.1,PW.dim[2]-h*1.1);
+   const s2=v[q]*v[q]+v[q+1]*v[q+1]+v[q+2]*v[q+2];if(s2>360000){const s=600/Math.sqrt(s2);v[q]*=s;v[q+1]*=s;v[q+2]*=s}}},
+ run(dt){for(let i=0;i<PWC.SUB;i++)this.step(dt/PWC.SUB);PW.d.pt.image.data.set(PW.p);PW.d.pt.needsUpdate=true;return PW.d.pt}};
+
+// ---------- by the graphics chip: the same steps as pictures drawn off screen. The grid is an atlas: one tile a layer ----------
+const PW_HEAD=`precision highp float;precision highp int;precision highp sampler2D;precision highp sampler3D;
+uniform ivec3 n;uniform int cols;uniform float h;uniform vec3 dim;uniform sampler3D tS;
+ivec2 at(ivec3 c){return ivec2(c.x+(c.z%cols)*n.x,c.y+(c.z/cols)*n.y);}
+ivec3 cell(vec2 f){ivec2 q=ivec2(f);return ivec3(q.x%n.x,q.y%n.y,(q.y/n.y)*cols+q.x/n.x);}
+float sd(vec3 x){return texture(tS,x/dim).r*25.5-${PWC.PAD}.;}
+bool solid(ivec3 c){return any(lessThan(c,ivec3(1)))||any(greaterThan(c,n-2))||sd((vec3(c)+.5)*h)<0.;}
+`;
+const PW_VS=`in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}`;
+const PW_FS={
+ // particles -> grid: each is three dots (one a layer), 3 x 3 cells
+ splatV:`uniform sampler2D tP,tV;uniform vec2 size;flat out vec3 vp;flat out vec3 vv;flat out ivec3 vc;
+void main(){int i=gl_VertexID/3,k=gl_VertexID%3-1;ivec2 q=ivec2(i%${PWC.TW},i/${PWC.TW});vp=texelFetch(tP,q,0).xyz/h;vv=texelFetch(tV,q,0).xyz;
+ ivec3 c=ivec3(floor(vp));vc=c;c.z+=k;gl_PointSize=3.;gl_Position=vec4((vec2(at(c))+.5)/size*2.-1.,0.,1.);}`,
+ splat:`flat in vec3 vp;flat in vec3 vv;flat in ivec3 vc;layout(location=0) out vec4 a;layout(location=1) out vec4 b;
+float w(vec3 d){d=max(vec3(0.),1.-abs(d));return d.x*d.y*d.z;}
+void main(){ivec3 c=cell(gl_FragCoord.xy);vec3 d=vp-vec3(c);vec3 k=vec3(w(d-vec3(0.,.5,.5)),w(d-vec3(.5,0.,.5)),w(d-vec3(.5,.5,0.)));
+ a=vec4(vv*k,w(d-.5));b=vec4(k,c==vc?1.:0.);}`,
+ // speeds at the grid's faces, before (o) and after (u) the forces; walls stop them
+ force:`uniform sampler2D tA,tB;uniform vec3 f,wl,al,mid;uniform float dt;layout(location=0) out vec4 o;layout(location=1) out vec4 u;
+void main(){ivec3 c=cell(gl_FragCoord.xy);o=u=vec4(0.);if(c.z>=n.z)return;ivec2 q=ivec2(gl_FragCoord.xy);vec3 k=texelFetch(tB,q,0).xyz;if(k.x+k.y+k.z<=0.)return;
+ vec3 v=texelFetch(tA,q,0).xyz/max(k,vec3(1e-3));v=mix(vec3(0.),v,vec3(greaterThan(k,vec3(1e-3))));o=vec4(v,0.);
+ vec3 r=(vec3(c)+.5)*h-mid;v+=dt*(f-cross(wl,cross(wl,r))-2.*cross(wl,v)-cross(al,r));
+ if(solid(c))v=vec3(0.);else v*=vec3(solid(c-ivec3(1,0,0))?0.:1.,solid(c-ivec3(0,1,0))?0.:1.,solid(c-ivec3(0,0,1))?0.:1.);
+ u=vec4(v,0.);}`,
+ // what has to be put right in each water cell, and which neighbours are walls (x: amount, y: the six, z: water?)
+ div:`uniform sampler2D tA,tB,tU;uniform float rho,K;out vec4 a;
+void main(){ivec3 c=cell(gl_FragCoord.xy);a=vec4(0.);if(c.z>=n.z)return;ivec2 q=ivec2(gl_FragCoord.xy);if(texelFetch(tB,q,0).w<.5||solid(c))return;
+ vec3 u=texelFetch(tU,q,0).xyz;ivec3 X=ivec3(1,0,0),Y=ivec3(0,1,0),Z=ivec3(0,0,1);
+ float d=texelFetch(tU,at(c+X),0).x-u.x+texelFetch(tU,at(c+Y),0).y-u.y+texelFetch(tU,at(c+Z),0).z-u.z;
+ d-=clamp(texelFetch(tA,q,0).w/rho-1.,0.,1.)*K;
+ float m=(solid(c-X)?0.:1.)+(solid(c+X)?0.:2.)+(solid(c-Y)?0.:4.)+(solid(c+Y)?0.:8.)+(solid(c-Z)?0.:16.)+(solid(c+Z)?0.:32.);a=vec4(d,m,1.,0.);}`,
+ pres:`uniform sampler2D tD,tQ;out vec4 a;
+void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec4 D=texelFetch(tD,q,0);a=vec4(0.);if(D.z<.5)return;ivec3 c=cell(gl_FragCoord.xy);int m=int(D.y+.5);float s=0.,k=0.;
+ if((m&1)>0){s+=texelFetch(tQ,q-ivec2(1,0),0).x;k++;}if((m&2)>0){s+=texelFetch(tQ,q+ivec2(1,0),0).x;k++;}
+ if((m&4)>0){s+=texelFetch(tQ,q-ivec2(0,1),0).x;k++;}if((m&8)>0){s+=texelFetch(tQ,q+ivec2(0,1),0).x;k++;}
+ if((m&16)>0){s+=texelFetch(tQ,at(c-ivec3(0,0,1)),0).x;k++;}if((m&32)>0){s+=texelFetch(tQ,at(c+ivec3(0,0,1)),0).x;k++;}
+ if(k>0.)a.x=clamp((s-D.x)/k,-4000.,4000.);}`,
+ proj:`uniform sampler2D tU,tQ;out vec4 a;
+void main(){ivec3 c=cell(gl_FragCoord.xy);a=vec4(0.);if(c.z>=n.z||c.x<1||c.y<1||c.z<1||solid(c))return;ivec2 q=ivec2(gl_FragCoord.xy);float p=texelFetch(tQ,q,0).x;
+ vec3 u=texelFetch(tU,q,0).xyz-p+vec3(texelFetch(tQ,q-ivec2(1,0),0).x,texelFetch(tQ,q-ivec2(0,1),0).x,texelFetch(tQ,at(c-ivec3(0,0,1)),0).x);
+ a=vec4(u*vec3(solid(c-ivec3(1,0,0))?0.:1.,solid(c-ivec3(0,1,0))?0.:1.,solid(c-ivec3(0,0,1))?0.:1.),0.);}`,
+ // grid -> particles, move, keep inside
+ move:`uniform sampler2D tP,tV,tO,tU,t0;uniform vec2 size;uniform float dt,rad;layout(location=0) out vec4 a;layout(location=1) out vec4 b;
+vec3 lay(sampler2D t,vec2 q,int z){return texture(t,(vec2(float(z%cols),float(z/cols))*vec2(n.xy)+clamp(q,vec2(.5),vec2(n.xy)-.5))/size).xyz;}
+vec3 get(sampler2D t,vec3 p){float z=clamp(p.z-.5,0.,float(n.z)-1.001),zw=clamp(p.z,0.,float(n.z)-1.001);int k=int(z),kw=int(zw);
+ return vec3(mix(lay(t,p.xy+vec2(.5,0.),k).x,lay(t,p.xy+vec2(.5,0.),k+1).x,z-float(k)),mix(lay(t,p.xy+vec2(0.,.5),k).y,lay(t,p.xy+vec2(0.,.5),k+1).y,z-float(k)),mix(lay(t,p.xy,kw).z,lay(t,p.xy,kw+1).z,zw-float(kw)));}
+void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec3 x=texelFetch(tP,q,0).xyz,v=texelFetch(tV,q,0).xyz,g=x/h,u=get(tU,g);v=u+${PWC.FLIP}*(v-get(tO,g));x+=u*dt;
+ float d=sd(x);if(d<rad){vec3 N=vec3(sd(x+vec3(2,0,0))-sd(x-vec3(2,0,0)),sd(x+vec3(0,2,0))-sd(x-vec3(0,2,0)),sd(x+vec3(0,0,2))-sd(x-vec3(0,0,2)));float l=length(N);
+  if(l<.05){if(d<-1.){x=texelFetch(t0,q,0).xyz;v=vec3(0.);}}else{N/=l;x+=N*min(rad-d,6.);v-=N*min(0.,dot(v,N));}}
+ float s=length(v);if(s>600.)v*=600./s;a=vec4(clamp(x,vec3(h*1.1),dim-h*1.1),1.);b=vec4(v,0.);}`,
+ // ---- drawing: the particles as balls, nearest kept; smoothed twice; then one picture of water placed inside him
+ ballV:`uniform sampler2D tP;uniform mat4 M,uV,uPr;uniform float rad,H,D0;out vec2 vz;
+void main(){ivec2 q=ivec2(gl_VertexID%${PWC.TW},gl_VertexID/${PWC.TW});vec4 p=uV*(M*vec4(texelFetch(tP,q,0).xyz,1.));gl_Position=uPr*p;gl_PointSize=max(1.,rad*uPr[1][1]*H/-p.z);vz=vec2(-p.z-D0,rad);}`,
+ ball:`in vec2 vz;out vec4 a;void main(){vec2 c=gl_PointCoord*2.-1.;float r=dot(c,c);if(r>1.)discard;a=vec4(vz.x-vz.y*sqrt(1.-r));}`,
+ blur:`uniform sampler2D tQ;uniform ivec2 dir;uniform float sig;out vec4 a;
+void main(){ivec2 q=ivec2(gl_FragCoord.xy);float c=texelFetch(tQ,q,0).x;a=vec4(c);if(c>900.)return;float s=0.,k=0.;
+ for(int i=-4;i<=4;i++){float d=texelFetch(tQ,q+dir*i,0).x;if(d>900.)continue;float e=(d-c)/sig,w=exp(-float(i*i)*.09-e*e);s+=d*w;k+=w;}a=vec4(s/k);}`,
+ compV:`in vec3 position;out vec2 uv;void main(){uv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`,
+ comp:`uniform sampler2D tQ;uniform mat4 uPr,uV;uniform vec3 uL,uShallow,uDeep,uSurf;uniform float D0;uniform mat4 uVi;in vec2 uv;out vec4 a;
+// the small picture, smoothed between its pixels without mixing in the empty ones; y: how much of it is water
+vec2 zt(vec2 q){q-=.5;ivec2 i=ivec2(floor(q));vec2 f=q-vec2(i);float s=0.,k=0.;for(int j=0;j<4;j++){ivec2 o=ivec2(j&1,j>>1);float z=texelFetch(tQ,i+o,0).x,w=(o.x>0?f.x:1.-f.x)*(o.y>0?f.y:1.-f.y);if(z<900.&&z!=0.){s+=z*w;k+=w;}}return vec2(s/max(k,1e-4),k);}
+vec3 pos(vec2 q,vec2 s,float z){z+=D0;vec2 d=q/s*2.-1.;return vec3(d.x/uPr[0][0]*z,d.y/uPr[1][1]*z,-z);}
+void main(){vec2 s=vec2(textureSize(tQ,0)),q=uv*s;vec2 z=zt(q);if(z.y<.5)discard;vec2 X=vec2(1,0),Y=vec2(0,1),x1=zt(q+X),x0=zt(q-X),y1=zt(q+Y),y0=zt(q-Y);
+ float ax=x1.y<.1?1e4:x1.x-z.x,bx=x0.y<.1?1e4:z.x-x0.x,ay=y1.y<.1?1e4:y1.x-z.x,by=y0.y<.1?1e4:z.x-y0.x;float gx=abs(ax)<abs(bx)?ax:bx,gy=abs(ay)<abs(by)?ay:by;if(abs(gx)>9e3)gx=0.;if(abs(gy)>9e3)gy=0.;
+ vec3 p=pos(q,s,z.x),N=normalize(cross(pos(q+X,s,z.x+gx)-p,pos(q+Y,s,z.x+gy)-p));vec3 Nw=normalize(mat3(uVi)*N),Vw=normalize(mat3(uVi)*-p);if(dot(Nw,Vw)<0.)Nw=-Nw;
+ float up=smoothstep(.45,.95,Nw.y),lam=max(dot(Nw,uL),0.),sp=pow(max(dot(Nw,normalize(uL+Vw)),0.),50.);
+ vec3 col=mix(mix(uDeep,uShallow,.5+.5*lam),uSurf*(.8+.2*lam),up)+sp*.3;
+ vec4 cp=uPr*vec4(p,1.);gl_FragDepth=clamp(cp.z/cp.w*.5+.5,0.,1.);a=vec4(col,1.);}`};
+// small helpers for drawing off screen with three.js
+function pwMat(vs,fs,u,o){const T=R3.T;return new T.RawShaderMaterial(Object.assign({glslVersion:T.GLSL3,vertexShader:PW_HEAD+vs,fragmentShader:PW_HEAD+fs,uniforms:u,depthTest:false,depthWrite:false},o))}
+function pwPass(m,t,points){const q=PW.q,rd=R3.rd;if(points){q.pts.material=m;q.pg.setDrawRange(0,points)}q.pts.visible=!!points;q.quad.visible=!points;if(!points)q.quad.material=m;rd.setRenderTarget(t);rd.render(q.sc,q.cam)}
+function pwQuad(){const T=R3.T;if(PW.q)return;const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));
+ const pg=new T.BufferGeometry();pg.setAttribute("position",new T.BufferAttribute(new Float32Array(3*PWC.CAP),1));
+ pg.boundingSphere=g.boundingSphere=new T.Sphere(new T.Vector3(),1);const sc=new T.Scene(),quad=new T.Mesh(g),pts=new T.Points(pg);quad.frustumCulled=pts.frustumCulled=false;sc.add(quad,pts);PW.q={sc,quad,pts,g,pg,cam:new T.Camera()}}
+const pwPart=data=>{const T=R3.T,W=PWC.TW,H=Math.ceil(PW.N/W),d=new Float32Array(W*H*4);d.set(data);const t=new T.DataTexture(d,W,H,T.RGBAFormat,T.FloatType);t.needsUpdate=true;return t};
+const pwG={
+ make(){const T=R3.T,rd=R3.rd,g={};pwQuad();const [X,Y,Z]=PW.n,cols=Math.max(1,Math.ceil(Math.sqrt(Z*Y/X))),W=X*cols,H=Y*Math.ceil(Z/cols);
+  const fl=rd.extensions.has("EXT_color_buffer_float")?T.FloatType:T.HalfFloatType;PW.f32=fl===T.FloatType;
+  const rt=(w,h,c,type,lin)=>new T.WebGLRenderTarget(w,h,{count:c,type,format:T.RGBAFormat,minFilter:lin?T.LinearFilter:T.NearestFilter,magFilter:lin?T.LinearFilter:T.NearestFilter,depthBuffer:false,generateMipmaps:false});
+  const ph=Math.ceil(PW.N/PWC.TW);g.part=[rt(PWC.TW,ph,2,fl),rt(PWC.TW,ph,2,fl)];g.A=rt(W,H,2,T.HalfFloatType);g.F=rt(W,H,2,T.HalfFloatType,true);g.D=rt(W,H,1,T.HalfFloatType);g.P=[rt(W,H,1,T.HalfFloatType),rt(W,H,1,T.HalfFloatType)];g.U=rt(W,H,1,T.HalfFloatType,true);
+  g.p0=pwPart(PW.p0);g.v0=pwPart(PW.v);g.cur=-1;g.pi=0;
+  g.ts=new T.Data3DTexture(PW.sd,...PW.sn);g.ts.format=T.RedFormat;g.ts.type=T.UnsignedByteType;g.ts.minFilter=g.ts.magFilter=T.LinearFilter;g.ts.unpackAlignment=1;g.ts.needsUpdate=true;
+  const c=()=>({n:{value:new T.Vector3(X,Y,Z)},cols:{value:cols},h:{value:PW.h},dim:{value:new T.Vector3(...PW.dim)},tS:{value:g.ts},size:{value:new T.Vector2(W,H)},dt:{value:0}}),t=v=>({value:v||null}),v3=()=>({value:new T.Vector3()});
+  const ADD={transparent:true,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor},NO={blending:T.NoBlending};
+  g.m={splat:pwMat(PW_FS.splatV,PW_FS.splat,{...c(),tP:t(),tV:t()},ADD),force:pwMat(PW_VS,PW_FS.force,{...c(),tA:t(g.A.textures[0]),tB:t(g.A.textures[1]),f:v3(),wl:v3(),al:v3(),mid:v3()},NO),
+   div:pwMat(PW_VS,PW_FS.div,{...c(),tA:t(g.A.textures[0]),tB:t(g.A.textures[1]),tU:t(g.F.textures[1]),rho:t(PW.rho),K:t(0)},NO),pres:pwMat(PW_VS,PW_FS.pres,{...c(),tD:t(g.D.texture),tQ:t()},NO),
+   proj:pwMat(PW_VS,PW_FS.proj,{...c(),tU:t(g.F.textures[1]),tQ:t()},NO),move:pwMat(PW_VS,PW_FS.move,{...c(),tP:t(),tV:t(),tO:t(g.F.textures[0]),tU:t(g.U.texture),t0:t(g.p0),rad:t(PW.r)},NO)};
+  PW.g=g;const rd0=rd.getRenderTarget(),cc=new T.Color();rd.getClearColor(cc);const ca=rd.getClearAlpha();rd.setClearColor(0,0);for(const q of g.P){rd.setRenderTarget(q);rd.clear(true,false,false)}rd.setRenderTarget(rd0);rd.setClearColor(cc,ca)},
+ free(){const g=PW.g;if(!g)return;for(const q of [...g.part,g.A,g.F,g.D,...g.P,g.U,g.p0,g.v0,g.ts])q.dispose();for(const k in g.m)g.m[k].dispose();PW.g=null},
+ run(dt){const g=PW.g,m=g.m,T=R3.T,rd=R3.rd,s=dt/PWC.SUB;g.ts.needsUpdate=true;
+  const cc=new T.Color();rd.getClearColor(cc);const ca=rd.getClearAlpha(),ac=rd.autoClear;rd.autoClear=false;rd.setClearColor(0,0);
+  m.force.uniforms.f.value.set(...PW.f);m.force.uniforms.wl.value.set(...PW.wl);m.force.uniforms.al.value.set(...PW.al);m.force.uniforms.mid.value.set(-PW.O[0],HC-PW.O[1],-PW.O[2]);
+  for(const k in m)m[k].uniforms.dt.value=s;m.div.uniforms.K.value=PWC.K*PW.h/s;
+  for(let i=0;i<PWC.SUB;i++){const P=g.cur<0?g.p0:g.part[g.cur].textures[0],V=g.cur<0?g.v0:g.part[g.cur].textures[1];
+   for(const k of ["splat","move"]){m[k].uniforms.tP.value=P;m[k].uniforms.tV.value=V}
+   rd.setRenderTarget(g.A);rd.clear(true,false,false);pwPass(m.splat,g.A,3*PW.N);pwPass(m.force,g.F);pwPass(m.div,g.D);
+   for(let k=0;k<PWC.IT;k++){m.pres.uniforms.tQ.value=g.P[g.pi].texture;g.pi^=1;pwPass(m.pres,g.P[g.pi])}
+   m.proj.uniforms.tQ.value=g.P[g.pi].texture;pwPass(m.proj,g.U);
+   g.cur=g.cur===0?1:0;pwPass(m.move,g.part[g.cur])}
+  rd.setRenderTarget(null);rd.autoClear=ac;rd.setClearColor(cc,ca);return g.part[g.cur].textures[0]}};
+function pwDrawMake(){const T=R3.T;pwQuad();if(!PW.d){const t=()=>({value:null}),f=()=>({value:0}),m4=()=>({value:new T.Matrix4()}),U=R3.U;
+  const d=PW.d={rt:null,M:new T.Matrix4()};
+  d.ball=pwMat(PW_FS.ballV,PW_FS.ball,{tP:t(),M:m4(),uV:m4(),uPr:m4(),rad:f(),H:f(),D0:f()},{transparent:true,blending:T.CustomBlending,blendEquation:T.MinEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor});
+  d.blur=pwMat(PW_VS,PW_FS.blur,{tQ:t(),dir:{value:new T.Vector2()},sig:f()},{blending:T.NoBlending});
+  const cm=pwMat(PW_FS.compV,PW_FS.comp,{tQ:t(),uPr:m4(),uV:m4(),uVi:m4(),D0:f(),uL:U.uL,uShallow:U.uShallow,uDeep:U.uDeep,uSurf:U.uSurf},{transparent:true,blending:T.NoBlending,depthTest:true,depthWrite:true});
+  d.comp=new T.Mesh(PW.q.g,cm);d.comp.frustumCulled=false;d.comp.renderOrder=15;R3.sc.add(d.comp)}
+ PW.d.pt=pwPart(PW.p)}
+function pwDraw(tex){const T=R3.T,rd=R3.rd,d=PW.d,cm=R3.cm,sz=rd.getDrawingBufferSize(new T.Vector2()),w=Math.max(2,sz.x>>1),h=Math.max(2,sz.y>>1);
+ if(!d.rt||d.w!==w||d.hh!==h){if(d.rt)d.rt.forEach(r=>r.dispose());d.w=w;d.hh=h;d.rt=[0,1].map(()=>new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:false,generateMipmaps:false}))}
+ const c=PW.c,O=PW.O,o=add(PW.o,[0,1,2].map(i=>c[0][i]*O[0]+c[1][i]*O[1]+c[2][i]*O[2])),D0=cm.position.length(),u=d.ball.uniforms,rad=0.85*PW.sp;
+ d.M.set(c[0][0],c[1][0],c[2][0],o[0],c[0][1],c[1][1],c[2][1],o[1],c[0][2],c[1][2],c[2][2],o[2],0,0,0,1);
+ u.tP.value=tex;u.M.value.copy(d.M);u.uV.value.copy(cm.matrixWorldInverse);u.uPr.value.copy(cm.projectionMatrix);u.rad.value=rad;u.H.value=h;u.D0.value=D0;
+ const cc=new T.Color();rd.getClearColor(cc);const ca=rd.getClearAlpha(),ac=rd.autoClear;rd.autoClear=false;rd.setClearColor(0,0);
+ // three.js keeps clear colours within 0..1, so the empty value (1000) is cleared by hand
+ rd.setRenderTarget(d.rt[0]);const gl=rd.getContext();gl.clearBufferfv(gl.COLOR,0,[1000,1000,1000,1000]);pwPass(d.ball,d.rt[0],PW.N);
+ const b=d.blur.uniforms;b.sig.value=2*rad;const px=Math.max(1,Math.round(rad*cm.projectionMatrix.elements[5]*h/D0/4));let cur=0;
+ for(let i=0;i<4;i++){const k=px*(i<2?1:0.5)|0||1;b.dir.value.set(i%2?0:k,i%2?k:0);b.tQ.value=d.rt[cur].texture;cur^=1;pwPass(d.blur,d.rt[cur])}
+ rd.setRenderTarget(null);rd.autoClear=ac;rd.setClearColor(cc,ca);
+ const q=d.comp.material.uniforms;q.tQ.value=d.rt[cur].texture;q.uPr.value.copy(cm.projectionMatrix);q.uV.value.copy(cm.matrixWorldInverse);q.uVi.value.copy(cm.matrixWorld);q.D0.value=D0;d.comp.visible=true}
+// once a frame, just before the picture: pass 0 for no movement
+function pwTick(dt){if(!PW.on)return;if(S.shape!==PW.shape){pwPlay("off");return}
+ const t0=performance.now();pwFrame(dt);pwInside(false);const tex=dt>0||!PW.tex?(PW.kind==="gpu"?pwG:pwC).run(dt||1/60):PW.tex;PW.tex=tex;pwDraw(tex);PW.ms+=(performance.now()-t0-PW.ms)*0.1}
+PW.prev=0;PRE_DRAW=()=>{const now=performance.now(),dt=Math.min(1/30,Math.max(0.004,(now-PW.prev)/1000));PW.prev=now;
+ try{pwTestTick(now);if(PW.on)pwTick(paused?0:dt)}catch(e){console.error(e);const k=PW.kind,n=PW.N;try{pwStop()}catch(_){}pwFailed(k,n,e)}};
+
+// ---------- the test ----------
+const PWL=[1000,2000,3000,4000,5000,7500,10000,15000,20000,30000,40000,50000,70000,100000],PWN={cpu:"Processor",gpu:"Graphics chip"};
+const PT={run:null,last:null};
+const pwFmt=n=>n.toLocaleString("en-US");
+function pwSay(t){$("pwMsg").textContent=t;const o=$("pwOver");o.textContent=t;o.hidden=!PT.run}
+const PWKEY="pwlabParticles";
+const pwKeep=o=>{try{o?localStorage.setItem(PWKEY,JSON.stringify(o)):localStorage.removeItem(PWKEY)}catch(e){}};
+function pwGpuName(){try{const gl=R3.rd.getContext(),x=gl.getExtension("WEBGL_debug_renderer_info");return String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER))}catch(e){return "?"}}
+function pwTestStart(o){o=o||{};if(!R3.ok){pwSay("The 3D view isn't running, so there's nothing to test.");return}
+ pwPlay("off");if(S.mode!=="lab")$("modeSeg").querySelector('[data-v="lab"]').click();seqStop();unpause();$("vTop").querySelector('[data-r="1"]').click();if(!isF())LAB.setShape("unicorn");   // always a float, so results compare
+ if(LK.holes.length||LK.f<0.97)$("bRefill").onclick();if(S.fill<0.2)S.fill=0.45;
+ PT.run={phase:"base",t0:performance.now(),warm:1500,dur:2500,fr:[],res:{cpu:[],gpu:[]},kinds:o.kinds||["cpu","gpu"],lv:o.levels||PWL,heat:o.heat===undefined?180:o.heat,o,mv:0};if(o.warm)PT.run.warm=o.warm;if(o.dur)PT.run.dur=o.dur;
+ $("pwGo").textContent="Stop the test";$("pwOut").hidden=true;pwSay("Measuring without particles...");
+ try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>{if(PT.run)PT.run.wake=w;else w.release()}).catch(()=>{})}catch(e){}}
+// moves that stir the water up, over and over
+const PWMV=[[0,()=>setSpeed(175)],[1.2,()=>setSpeed(0)],[1.8,()=>jump(1)],[3,()=>{B.spin=true}],[4,()=>{B.spin=false;turn(1)}],[4.6,()=>setSpeed(62)],[5.4,()=>setSpeed(0)],[5.6,()=>jump(1)]];
+function pwMoves(R,now){const t=(now-R.t00)/1000%6.6;if(t<R.mt)R.mv=0;R.mt=t;while(R.mv<PWMV.length&&t>=PWMV[R.mv][0])PWMV[R.mv++][1]()}
+// frames a second over a list of frame lengths (ms), and the slow frames' (the worst 5% left out of the picture are in "low")
+function pwStat(fr){if(!fr.length)return{fps:0,low:0};const a=fr.reduce((s,v)=>s+v,0)/fr.length,s=[...fr].sort((x,y)=>x-y);return{fps:1000/a,low:1000/s[Math.min(s.length-1,Math.floor(s.length*0.95))]}}
+function pwNext(){const R=PT.run;R.ki=0;pwKind()}
+function pwKind(){const R=PT.run;if(R.ki>=R.kinds.length){pwHeat();return}R.k=R.kinds[R.ki];R.li=0;R.mid=false;pwLevel(R.lv[0])}
+function pwLevel(N){const R=PT.run;R.N=N;R.phase="level";pwKeep({k:R.k,N,res:R.res,body:S.shape,at:Date.now()});pwSay(PWN[R.k]+": "+pwFmt(N)+" particles...");
+ if(!pwStart(R.k,N)){pwFinish("The particles couldn't start.");return}R.t0=performance.now();R.fr=[]}
+const pwBest=(k,f)=>PT.run.res[k].filter(r=>r.fps>=f).reduce((m,r)=>Math.max(m,r.N),0);
+function pwHeat(){const R=PT.run,o={};for(const f of [57,28.5])for(const k of R.kinds)o[k+f]=pwBest(k,f);
+ const f=R.kinds.some(k=>o[k+57])?57:28.5,k=R.kinds.reduce((a,b)=>o[b+f]>o[a+f]?b:a);R.goal=f>30?60:30;if(!o[k+f]||!R.heat){pwFinish();return}
+ R.phase="heat";R.k=k;R.N=o[k+f];R.heatN=R.N;R.h={from:R.N,drops:[],win:[]};R.hf=f;pwKeep({k,N:R.N,res:R.res,body:S.shape,heat:true,at:Date.now()});pwStart(k,R.N);R.t0=R.tw=performance.now();R.fr=[]}
+function pwTestTick(now){const R=PT.run;if(!R)return;const d=R.lastT?now-R.lastT:0;R.lastT=now;
+ if(document.hidden||d>1500){R.t0+=d;R.tw+=d;R.fr=[];return}   // the page was away: don't count it
+ if(!R.t00){R.t00=now;R.mt=0}pwMoves(R,now);const el=now-R.t0;
+ if(R.phase==="base"){if(el>R.warm)R.fr.push(d);if(el>R.warm+R.dur){R.base=pwStat(R.fr);pwNext()}return}
+ if(R.phase==="level"){if(el>R.warm)R.fr.push(d);
+  // hopelessly slow: don't wait for the full time
+  if(el>R.warm+R.dur||(R.fr.length>=3&&el>R.warm+800&&pwStat(R.fr).fps<8)){const s=pwStat(R.fr);R.res[R.k].push({N:R.N,...s});const L=R.lv,ok=s.fps>=28.5;
+   if(ok&&R.li<L.length-1&&!R.mid)pwLevel(L[++R.li]);else{R.ki++;pwStop();pwKind()}}return}
+ if(R.phase==="heat"){if(el>R.warm)R.fr.push(d);const left=Math.max(0,Math.ceil(R.heat-el/1000));if(left!==R.left){R.left=left;pwSay("Heat test: "+pwFmt(R.N)+" particles, "+PWN[R.k].toLowerCase()+", "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0")+" left")}
+  if(now-R.tw>Math.max(1500,Math.min(10000,R.heat*50))&&R.fr.length>2){const s=pwStat(R.fr);R.h.win.push({N:R.N,...s});R.tw=now;R.fr=[];
+   // too slow now: fewer particles, as they will do by themselves later
+   if(s.fps<R.hf){const n=Math.max(500,Math.round(R.N*0.8/100)*100);if(n<R.N){R.h.drops.push([Math.round(el/1000),R.N,n]);R.N=n;pwStart(R.k,n)}}}
+  if(el>R.heat*1000)pwFinish()}}
+function pwFailed(k,N,e){const m=String(e&&e.message||e).slice(0,120),R=PT.run;if(!R){pwSay("The particles stopped ("+m+").");pwSeg("off");return}
+ R.err=(R.err?R.err+"; ":"")+PWN[k]+" stopped at "+pwFmt(N)+" ("+m+")";if(R.phase==="level"){R.ki++;pwKind()}else pwFinish()}
+function pwReport(R,crash){const L=["POOLTOY PARTICLE TEST",new Date().toISOString().slice(0,16).replace("T"," ")+" UTC"],b=R.res,line=k=>b[k].map(r=>"  "+pwFmt(r.N)+": "+r.fps.toFixed(0)+" fps (slowest frames "+r.low.toFixed(0)+")");
+ if(crash)L.push("The page crashed or was closed during: "+(R.heat?"heat test, ":"")+PWN[R.k]+", "+pwFmt(R.N));
+ for(const k of ["gpu","cpu"])if(b[k]&&b[k].length){const m=f=>b[k].filter(r=>r.fps>=f).reduce((x,r)=>Math.max(x,r.N),0),top=b[k][b[k].length-1],p=f=>{const v=m(f);return v?pwFmt(v)+(v===top.N?" or more":""):"none"};
+   L.push("",PWN[k]+": 60 fps "+p(57)+", 30 fps "+p(28.5),...line(k))}
+ if(R.h){const w=R.h.win;L.push("","Heat test, "+(R.heat/60).toFixed(0)+" min, "+PWN[R.k].toLowerCase()+", aiming for "+R.goal+" fps:","  started "+pwFmt(R.h.from)+", ended "+pwFmt(R.N)+(R.stopped?" (stopped early)":""));
+  if(w.length)L.push("  first "+w[0].fps.toFixed(0)+" fps, last "+w[w.length-1].fps.toFixed(0)+" fps, worst "+Math.min(...w.map(x=>x.fps)).toFixed(0)+" fps");for(const d of R.h.drops)L.push("  at "+d[0]+" s: "+pwFmt(d[1])+" -> "+pwFmt(d[2]))}
+ if(R.err)L.push("","Problem: "+R.err);
+ const sz=R3.ok?R3.rd.getDrawingBufferSize(new R3.T.Vector2()):{x:0,y:0};
+ L.push("",(R.base?"Without particles: "+R.base.fps.toFixed(0)+" fps"+(R.base.fps<45?" (Low Power Mode, or already too slow?)":""):""),"Body: "+(R.body||S.shape)+", "+(waterNow()/1000).toFixed(0)+" L of water",R3.ok?"View: "+sz.x+" x "+sz.y+" px, "+(PW.f32===undefined?"":PW.f32?"full":"half")+" precision":"","Chip: "+(R3.ok?pwGpuName():"?"),navigator.userAgent);
+ return L.filter((x,i,a)=>x!==""||a[i-1]!=="").join("\n")}
+function pwShowOut(t){PT.last=t;$("pwText").value=t;$("pwText").rows=Math.min(24,t.split("\n").length+2);$("pwOut").hidden=false}
+function pwFinish(msg,stop){const R=PT.run;if(!R)return;PT.run=null;pwKeep(null);pwStop();setSpeed(0);B.spin=false;if(R.wake)R.wake.release().catch(()=>{});R.stopped=stop;if(R.phase==="base"&&stop){$("pwGo").textContent="Start the iPhone test";pwSay("Stopped.");return}
+ $("pwGo").textContent="Start the iPhone test";pwShowOut(pwReport(R));pwSay(msg||(stop?"Stopped. The result so far is below.":"Finished. Copy the result below and send it to Claude."));$("bot").scrollTop=Math.max(0,$("pwBox").offsetTop-$("bot").offsetTop)}
+$("pwGo").onclick=()=>PT.run?pwFinish("",true):pwTestStart();
+$("pwCopy").onclick=async()=>{const t=$("pwText"),b=$("pwCopy");let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){t.focus();t.select();t.setSelectionRange(0,t.value.length);try{ok=document.execCommand("copy")}catch(_){}}b.textContent=ok?"Copied":"Select the text and copy it";setTimeout(()=>b.textContent="Copy the result",2500)};
+// ---------- playing with them ----------
+function pwSeg(v){$("pwSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===v))}
+function pwPlay(v){pwSeg(v);if(v==="off"){pwStop();return}if(PT.run)pwFinish("",true);const n=PWPL[+$("pwN").value];pwSeg(v);if(!pwStart(v,n))pwSeg("off");else pwSay(pwFmt(n)+" particles, "+PWN[v].toLowerCase()+".")}
+const PWPL=[500,...PWL.slice(0,-2)];
+$("pwN").max=PWPL.length-1;$("pwN").value=PWPL.indexOf(5000);const pwNT=()=>$("pwNv").textContent=pwFmt(PWPL[+$("pwN").value]);pwNT();
+$("pwN").oninput=pwNT;$("pwN").onchange=()=>{if(PW.on&&!PT.run)pwPlay(PW.kind)};
+$("pwSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>pwPlay(b.dataset.v));pwSeg("off");
+$("cv").addEventListener("webglcontextlost",()=>{if(PT.run){PT.run.err="the graphics chip gave up at "+pwFmt(PT.run.N||0);pwFinish("The graphics chip gave up. The result so far is below.")}});
+// the page crashed or was closed in the middle of a test: show what it had
+try{const o=JSON.parse(localStorage.getItem(PWKEY)||"null");if(o&&o.res){pwKeep(null);PW.crash=()=>{pwShowOut(pwReport(o,true));pwSay("The last test didn't finish (the page crashed or was closed). What it found is below.")};setTimeout(()=>PW.crash(),1500)}}catch(e){}
+LAB.pw={PW,PT,PWC,pwStart,pwStop,pwTick,pwTestStart,pwFinish,pwSd,pwFrame,pwInside};
 // LAB ONLY end
 r3load();if(H.ownLoop)requestAnimationFrame(frame);
 return LAB;

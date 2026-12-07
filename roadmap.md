@@ -132,6 +132,8 @@ In progress / follow-ups:
   flat blinking eyes (one sheet, texture coordinates move), sea lion push and glide, Floor: Smooth / Grass / Rocks.
   Code: `buildFloat`, `floatDrive`, `floatGround`, `eyeTick`, `eyeSheet` in the lab's block. Test: `tests/pooltoy/floats.py`.
 - [ ] **PF-2** The pond (then rivers): port Web Ocean's wave maths (MIT) to WebGL, calm; the floats are fastest on water.
+- [ ] **PW** A second water sim (user, 2026-12-07): Water: Now / Splashy / Real. See "PW: a second water sim" in the Pooltoys track.
+  PW-1, the iPhone particle test, is built (lab only); waiting for the user's result.
 - [x] **PF-3a** Leaks and spillage on the floats (2026-12-07): Firmness slider, overfill (swell, shine, seam hiss), holes of
   three sizes (tap to poke), valve, streams, puffs, puddles, going weak, limp and flat, Patch and refill; Carpet floor (the
   default). Off by default: leaks push him, sounds. Code: `leakStep`, `pokeRay`, `spillStep`, `leakDraw`; test:
@@ -991,6 +993,28 @@ another's neck; the growth torch brings him back to his usual size. So loops are
 - Game plan: monkey bars share the paw grab; companion orders could add pick up, wear, throw.
 - Robot, centaur / taur and the three-legged sergal need their own waist spot. The first Pooltoy has no hole: carried only.
 - P2 "packed into a box or bag" and the hose / pump join here as more places to put him and ways to refill him.
+
+### PW: a second water sim (plan, 2026-12-07; PW-1 built)
+
+A switch, **Water: Now / Splashy / Real**:
+- Now: today's tilting surface with waves. Splashy: the same, and hard landings throw off a few hundred drops that fall
+  back in. Real: all the water is particles.
+- Researched: Web Ocean is an FFT wave pattern (looks good, reacts to nothing). Tidewater adds a real shallow-water sim
+  where waves wash up the sand: the part to borrow for the pond and rivers (PF-2). Neither does water inside a toy.
+
+Steps:
+- [x] **PW-1** The iPhone particle test (user's idea; he guesses 4,000-5,000): in the lab, "Particle water test". FLIP water
+  inside the actual pooltoy, by the processor and by the graphics chip (WebGL2), more and more particles; the most at 60
+  and 30 fps; then 3 minutes of heat. Code: the lab's `PW` / `pw...` (LAB ONLY, so not in Mixmo). Test: `tests/pooltoy/particles.py`.
+  Known: in the first Pooltoy (tall legs), hard running squashes the water into his feet; the floats keep their volume.
+  Moving limbs don't push the water yet, and flat / crumpled bodies aren't handled.
+- [ ] **PW-2** Read the user's result, and choose the number and the method.
+- [ ] **PW-3** Splashy, in the block (so also in Mixmo), and the splash when he lands in a puddle or the pond.
+- [ ] **PW-4** Real, scaling itself down. In busy scenes particles "mysteriously disappear" while the water level stays (user):
+  the level comes from his litres, not the count. (default) The deepest go first, with today's water filling in behind
+  them; a few at a time as the frame rate drops, back from underneath when it recovers; brought back just before flips and
+  other big moves; with several pooltoys the nearest keeps the most; none left = Splashy.
+- [ ] **PW-5** The pond and rivers (with PF-2): Web Ocean's look plus Tidewater-style flow, so he makes ripples and wakes.
 
 ### P1: Pooltoy Water Lab (2026-11-11; second and third versions 2026-11-12)
 
