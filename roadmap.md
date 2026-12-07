@@ -61,6 +61,8 @@ How things are labelled (tidied 2026-11-09, because "step 2" meant four differen
 4. [ ] **C3** Sergal taur: horse or dog body; dragging his behind adds legs; walks like a horse, a dog or a centipede.
 
 In progress / follow-ups:
+- **Floats** (2026-12-07): PF-1, PF-3a and PF-3b are built. Planned next: **PF-3c**, starting with W1 (dev mode), when the
+  user says go. This list's order above is from 2026-11-14 and hasn't been re-ordered around the floats.
 - **Pooltoy merge into Mixmo** (2026-11-14, user's decision): the Pooltoy Water Lab goes into Mixmo, the lab stays as
   the test bench. Plan and progress: `docs/mixmo-pooltoy-merge-plan.md`. Built: **M0** baselines, **M1** the pooltoy block
   (`pt_sync.py` copies it from the lab into Mixmo), **M2** drawn in Mixmo's own 3D scene, **M3** "Pooltoy" in the
@@ -134,7 +136,9 @@ In progress / follow-ups:
   three sizes (tap to poke), valve, streams, puffs, puddles, going weak, limp and flat, Patch and refill; Carpet floor (the
   default). Off by default: leaks push him, sounds. Code: `leakStep`, `pokeRay`, `spillStep`, `leakDraw`; test:
   `tests/pooltoy/leaks.py`. Not yet: the first Pooltoy; spikes and popping (PF-3).
-- [ ] **PF-3c** Pick up, toss and fling the crumpled pile (user, 2026-12-07): by other characters, and by hand in a dev mode.
+- [ ] **PF-3c** Pick up, toss, wear, dress, fold and shelve a pooltoy in any state (user, 2026-12-07), including pooltoys
+  wearing pooltoys, and the shrinking / growth torches. Planned, not built: steps W1 to W8 in "PF-3c: Wearing and
+  handling pooltoys" in the Pooltoys track.
 - [x] **PF-3b** The crumpled pile (2026-12-07): empty, a cloth sheet cut from his own outline crumples into a pile; Crumpled /
   Laid flat; God mode (the pile wriggles, inches along, spins). Printed eyes show through from behind. Code: `crBake`, `crStep`, `crDraw`.
 - [ ] **PF-3** Leaks and popping. Decided (user, 2026-12-07; replaces older notes where they differ):
@@ -821,7 +825,7 @@ The full write-up (material facts, air, water while crumpling, build plan, lab r
   limbs flop first. Folds pinch the passages and trap air or water behind them.
 - Sealed air moves instead of squashing. Water sits lowest, holds the skin round below the water line, and with no air
   above it there is no water line: a waterbed wobble.
-- Plan (approach A): no cloth simulation. Per container an amount of water and an amount of air; a flatness per part
+- Plan (approach A): no cloth simulation (replaced for the empty floats by PF-3b's cloth, 2026-12-07). Per container an amount of water and an amount of air; a flatness per part
   (flattens across a seam direction, widens); the lab's water maths and per-pixel cut done in the part's un-squashed
   space; limp joints as short point chains; openings that pinch; wrinkles as shading only. WebGL only: the user's
   iPhone has no WebGPU (user, 2026-11-12). Replaced 2026-11-13 (user): WebGPU where the browser has it, WebGL as the
@@ -902,7 +906,7 @@ them. The full write-up is `pooltoy-deflate-plan.md`, section 8. The short versi
   material; valves marked by name in the file (`valve_belly`, `valve_mouth`).
 - Cost on the iPhone is unknown (five draws of a 70,000-triangle model a picture); to be measured.
 - Order: P2-b as planned, then a short GLB trial (P3-0) before P2-c, so the tube-only shader work isn't built twice.
-- Decided (user, 2026-11-12): the deflated look is "a deflating balloon animal, only huge"; no cloth simulation.
+- Decided (user, 2026-11-12): the deflated look is "a deflating balloon animal, only huge"; no cloth simulation (replaced for the empty floats by PF-3b, 2026-12-07).
 - Settled (user, 2026-11-12): "painted textures" are the printed and hand-painted designs on the skin; pooltoys will
   be both tube-built and GLB, with GLB export from inside the app, so the rules are built once with two drawers
   (tubes, mesh); textures don't mark see-through areas yet (future models will; needed from P3-a, not for the
@@ -917,6 +921,76 @@ scoped CSS, a `<template>` with his panel, and `function PT_make(HOST)`). On its
 Mixmo it is the **Pooltoy** character, drawn in Mixmo's own 3D scene and driven by Mixmo's controls. Edit the block only
 in the lab; `pt_sync.py --check` says whether Mixmo has the current one. Plan, steps and checks:
 `docs/mixmo-pooltoy-merge-plan.md`.
+
+### PF-3c: Wearing and handling pooltoys (plan, 2026-12-07; not built)
+
+The user's plan: characters (the sergal first, then every humanoid / anthro added later) pick a pooltoy up in any state,
+also while he is still leaking, and wear him around the hips. Items marked (default) were proposed by Claude and not
+changed by the user.
+
+**Picking up and wearing, by state** (blends gradually, following his firmness; he keeps leaking while worn)
+- Firm: picked up by the handles or neck; worn, a solid ring that bounces with each step.
+- Leaking: scooped up, droops over the arms; worn, sags, tilts and slides down, the neck flops, drips leave a trail.
+- Limp: picked up by a fold, dangles; worn, a cloth skirt pinned at the waist, draped over hips, legs and tail. Uses the
+  crumple cloth (`CR`), which must learn to collide with the wearer's body (capsules).
+
+**Staying up**: depends on the size of the hole against the waist (user). Smaller than the hips: stays up. Bigger: slides
+down with each step, faster when running; the tail can catch it, or a paw holds it. A fit slider changes the hole. His
+water slows the wearer, with a slider (user), and pulls the ring down too (default).
+
+**Dressing animations** (user), for pooltoys and later for clothes: dressing himself, being dressed by another character,
+undressing himself, being helped to undress. Also for crumpled and nearly crumpled pooltoys.
+- On: steps in and pulls up, or over the head. Off: slides it down and steps out, or lifts it off. Helper: holds it open,
+  lowers it, lifts it off.
+
+**After taking him off, five choices** (user)
+1. Lay on the ground, fold, shelve.
+2. Lay on the ground, fold, leave there.
+3. Toss at the ground.
+4. Just drop.
+5. Toss in the air, mischievously (default: firm spins and bounces; limp flutters down, may land on someone's head).
+
+**Folding and shelving** (user): anyone can fold him like clothes, as a sign of respect, and shelve him like a book.
+- "Fold when below" slider (user; default 0-50% firm, starting at 15%). Firmer than that: squeezed down first.
+- Steps (default): lay flat and smooth; press out the last air with a soft hiss (water drains first); fold in flippers,
+  tail and neck; in half twice; a pat and a small bow; onto the shelf upright, his colours and one eye on the spine. Set
+  fold poses, not loose cloth. Reversed to take him down: unfold, shake out, refill. God mode: peeks or wriggles.
+
+**Pooltoys wearing pooltoys** (user): the wearer needs a waist; the worn one needs a large enough hole and / or to be
+categorised as wearable (default: a Wearable tag, which lets a tight fit stretch a little).
+- The first Pooltoy wears a ring at the hips, not caught between hand and arm. It goes on from above or below, with the
+  tail first, last, or not through. From above, both arms go all the way through. How it sits (default): from below with
+  the tail through, or from above without, it is above the tail, rests on it and stays up; the other two ways it is under
+  the tail and slips more easily.
+- Both can leak (default): firm in firm is snug; a limp one worn is a skirt; a wearer going limp drops his ring; a wearer
+  inflating gets stuck in it; both limp make one pile.
+- Unicorn and flamingo have no waist: they wear around the neck, once the ring is shrunk to fit.
+
+**Shrinking and growth torches** (flashlights; user): the shrinking torch makes a pooltoy small enough to wear around
+another's neck; the growth torch brings him back to his usual size. So loops are allowed, and can recurse.
+- (default) Hold the beam on him; the size stays until the other torch; growing stops at his usual size. Only the one in
+  the beam changes: shrink the wearer and his ring falls off. Firmness % is the same at any size.
+- Chain (default): A wears a small B, who wears a smaller C; all real, so the iPhone limits how many.
+- Endless loop (default): A wears B, who wears A, smaller each time. Copies are only drawn; depth slider, starting at 5.
+
+**Build order**
+- [ ] **W1** Dev mode: the user grabs, tosses (also at the ground) and flings him by hand, in any state.
+- [ ] **W2** Sergal and pooltoy in one scene, the user controls the sergal (shared with merge M4b and M5).
+- [ ] **W3** Wear on the hips: slipping, fit and water weight sliders, cloth against the body.
+- [ ] **W4** Pick up, carry, dress and undress alone.
+- [ ] **W5** The five choices: fold, shelve, toss, drop.
+- [ ] **W6** Two pooltoys: wearing each other, torches, chains and loops. Needs leaks on the first Pooltoy, and merge M5.
+- [ ] **W7** Helpers: needs two independent characters (the sergal's state is global today: the biggest rework here).
+- [ ] **W8** Real clothes, and the other anthros (each gets a waist, paws and body capsules to fit).
+
+**Touches the rest of the roadmap**
+- Merge M4b / M5: the same work as W2 / W6, build once. Merge M7: pooltoys can't rewind, so rewind is off while worn.
+- Models track, clothes: outfits and cheap cloth reuse this attachment and cloth.
+- PF-2 (pond) and G-d (rivers): a worn float keeps the wearer afloat; needs swim animations.
+- PF-3 (popping): spikes or crocodiles can burst him while held or worn. P2-c c6 (Press him): a hug pushes air out faster.
+- Game plan: monkey bars share the paw grab; companion orders could add pick up, wear, throw.
+- Robot, centaur / taur and the three-legged sergal need their own waist spot. The first Pooltoy has no hole: carried only.
+- P2 "packed into a box or bag" and the hose / pump join here as more places to put him and ways to refill him.
 
 ### P1: Pooltoy Water Lab (2026-11-11; second and third versions 2026-11-12)
 
