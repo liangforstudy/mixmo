@@ -25,6 +25,13 @@ async def main():
             check(r['lost']<1e-6 and not r['nan'],k+": no water lost; hills are fine (height %.1f)"%r['gy'])
             seen=await pg.evaluate("async()=>{const s=new Set(),t=performance.now();PTH.L.EY.t=0;while(performance.now()-t<9000){s.add(PTH.L.EY.now);await new Promise(r=>setTimeout(r,15))}return [...s]}")
             check(0 in seen and (2 in seen or 1 in seen),k+": blinks %s"%seen)
+        r=await pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),L=PTH.L,o={},B=v=>document.querySelector('#ptPanel #pt_eyeSeg button[data-v="'+v+'"]');
+          B('half').click();await w(300);const s=new Set();for(let i=0;i<60;i++){s.add(L.EY.now);await w(60)}o.tired=[...s].sort().join();
+          B('dizzy').click();await w(300);const a=L.EY.dz;await w(1000);o.slow=L.EY.dz-a;const q=[...document.querySelectorAll('#ptPanel #pt_slEyes .sl')],dz=q[q.length-1].querySelector('input');dz.value=6;dz.oninput();o.set=L.S.f_eDz===6&&L.S.u_eDz===2;
+          const b=L.EY.dz;await w(400);o.fast=L.EY.dz-b;q[q.length-1].querySelector('.rs').click();B('auto').click();o.n=q.length;o.shown=!document.querySelector('#ptPanel #pt_fsEyes').hidden;return o}""")
+        check(r['shown'] and r['n']==8 and r['set'],"Eyes section: 8 sliders, set for this float only")
+        check('1' in r['tired'] and set(r['tired'].split(','))<={'1','2'},"Tired is held, with slow blinks (%s)"%r['tired'])
+        check(0.02<r['slow']<0.3 and r['fast']>r['slow'],"Dizzy turns slowly (%.3f rad in a second), faster on the slider"%r['slow'])
         r=await pg.evaluate("async()=>{dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));await new Promise(r=>setTimeout(r,2500));const s=PTH.L.B.speed;dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));return s}")
         check(r>20,"Game mode: W moves him (%.0f)"%r)
         await pg.select_option('#charSel','pooltoy'); await pg.wait_for_timeout(500)
