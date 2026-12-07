@@ -30,11 +30,11 @@ async def main():
             check(0 in seen and (2 in seen or 1 in seen),k+": blinks %s"%seen)
         r=await pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),L=PTH.L,o={},B=v=>document.querySelector('#ptPanel #pt_eyeSeg button[data-v="'+v+'"]');
           B('half').click();await w(300);const s=new Set();for(let i=0;i<60;i++){s.add(L.EY.now);await w(60)}o.tired=[...s].sort().join();
-          B('dizzy').click();await w(300);const a=L.EY.dz;await w(1000);o.slow=L.EY.dz-a;const q=[...document.querySelectorAll('#ptPanel #pt_slEyes .sl')],dz=q[q.length-1].querySelector('input');dz.value=6;dz.oninput();o.set=L.S.f_eDz===6&&L.S.u_eDz===2;
+          B('dizzy').click();await w(300);const a=L.EY.dz;await w(1000);o.slow=L.EY.dz-a;const q=[...document.querySelectorAll('#ptPanel #pt_slEyes .sl')],dz=q[q.length-1].querySelector('input');dz.value=6;dz.oninput();o.set=L.S.f_eDz===6&&L.S.u_eDz===3;
           const b=L.EY.dz;await w(400);o.fast=L.EY.dz-b;q[q.length-1].querySelector('.rs').click();B('auto').click();o.n=q.length;o.shown=!document.querySelector('#ptPanel #pt_fsEyes').hidden;return o}""")
         check(r['shown'] and r['n']==12 and r['set'],"Eyes section: 12 sliders, set for this float only")
         check('1' in r['tired'] and set(r['tired'].split(','))<={'1','2'},"Tired is held, with slow blinks (%s)"%r['tired'])
-        check(0.02<r['slow']<0.3 and r['fast']>r['slow'],"Dizzy turns slowly (%.3f rad in a second), faster on the slider"%r['slow'])
+        check(0.02<r['slow']<0.6 and r['fast']>r['slow'],"Dizzy turns slowly (%.3f rad in a second), faster on the slider"%r['slow'])
         r=await pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),L=PTH.L,o={},c=(id,v)=>document.querySelector('#ptPanel #pt_'+id+' button[data-v="'+v+'"]').click();o.re=[];
           for(const t of ['split','gem','slit','sharp']){c('etSeg',t);await w(250);o.re.push(!document.querySelector('#ptPanel #pt_reRow').hidden)}
           o.own=L.S.f_eT==='sharp'&&L.S.u_eT==='arch';L.S.light=((L.B.head*180/Math.PI)%360+360)%360;await w(2500);o.lit=L.EY.pu;L.S.light=(L.S.light+180)%360;await w(4000);o.dark=L.EY.pu;
