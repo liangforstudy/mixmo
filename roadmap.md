@@ -130,6 +130,10 @@ In progress / follow-ups:
   flat blinking eyes (one sheet, texture coordinates move), sea lion push and glide, Floor: Smooth / Grass / Rocks.
   Code: `buildFloat`, `floatDrive`, `floatGround`, `eyeTick`, `eyeSheet` in the lab's block. Test: `tests/pooltoy/floats.py`.
 - [ ] **PF-2** The pond (then rivers): port Web Ocean's wave maths (MIT) to WebGL, calm; the floats are fastest on water.
+- [x] **PF-3a** Leaks and spillage on the floats (2026-12-07): Firmness slider, overfill (swell, shine, seam hiss), holes of
+  three sizes (tap to poke), valve, streams, puffs, puddles, going weak, limp and flat, Patch and refill; Carpet floor (the
+  default). Off by default: leaks push him, sounds. Code: `leakStep`, `pokeRay`, `spillStep`, `leakDraw`; test:
+  `tests/pooltoy/leaks.py`. Not yet: the first Pooltoy, the pile and its god-mode wriggle, spikes and popping (PF-3).
 - [ ] **PF-3** Leaks and popping. Decided (user, 2026-12-07; replaces older notes where they differ):
   - All pooltoys are alive. Only sharp things (spikes, being popped) burst them; never falls or rough ground.
   - Overfilled: swells, highlights shine on the glossy skin, then a seam hisses as a warning.

@@ -90,9 +90,9 @@ html.game:not(.fine) #stickZone{display:block}
 <!-- POOLTOY PANEL begin -->
 <fieldset><legend>Look</legend>
 <div class="row"><span class="lbl">Body</span></div><div class="row"><div class="seg five" id="shapeSeg"><button data-v="toy">Pooltoy</button><button data-v="unicorn">Unicorn</button><button data-v="flamingo">Flamingo</button><button data-v="capsule">Capsule</button><button data-v="glb" disabled>GLB</button></div></div>
-<div id="floatBox"><div class="row"><span class="lbl">Floor</span><div class="seg" id="floorSeg"><button data-v="smooth">Smooth</button><button data-v="grass">Grass</button><button data-v="rocks">Rocks</button></div></div>
+<div id="floatBox"><div class="row"><span class="lbl">Floor</span><div class="seg five" id="floorSeg"><button data-v="smooth">Smooth</button><button data-v="grass">Grass</button><button data-v="carpet">Carpet</button><button data-v="rocks">Rocks</button></div></div>
 <div class="row" id="sideRow"><span class="lbl">Sides</span><div class="seg" id="sideSeg"><button data-v="handles">Handles</button><button data-v="wings">Wings</button></div></div>
-<p class="sub">Swim rings push with their flippers like a sea lion, then glide on their bellies: fast on a smooth floor, slower on grass, slowest over rocks (which never burst them).</p></div>
+<p class="sub">Swim rings push with their flippers like a sea lion, then glide on their bellies: fast on a smooth floor, slower on grass, slower still on carpet, slowest over rocks (which never burst them).</p></div>
 <div id="glbBox"><div class="row"><button id="glbPick" style="flex:1">Choose a .glb file</button><button id="glbDel" style="flex:0 0 auto;color:var(--warn)" hidden>Remove the model</button></div>
 <input type="file" id="glbFile" accept=".glb,model/gltf-binary" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1" aria-hidden="true">
 <p class="sub" id="glbMsg">Trial (P3-0): a textured model from a .glb file as the pooltoy, with see-through skin and the water inside it. It stands still for now.</p>
@@ -116,6 +116,18 @@ html.game:not(.fine) #stickZone{display:block}
 <div id="slWater"></div>
 <p class="sub">Moving the slider pours water in or out through his belly button, once. He is sealed and firm, so the same amount of air goes the other way.</p>
 <p class="sub">The surface sits square to the gravity the water feels (gravity minus his acceleration) on a springy, lightly damped swing paced by each part's size. Spinning and hard landings push it up the walls as a bowl; in the air it is weightless. Waves run across the body's surface, and each limb holds its own water.</p>
+</fieldset>
+
+<fieldset id="fsLeak"><legend>Air and leaks</legend>
+<p class="sub" id="leakNote" style="opacity:1;font-weight:600"></p>
+<div id="slFirm"></div>
+<div class="row"><span class="lbl">Poke him (tap his skin)</span></div><div class="row"><div class="seg five" id="pokeSeg"><button data-v="off">Off</button><button data-v="pin">Pinhole</button><button data-v="nick">Nick</button><button data-v="tear">Tear</button></div></div>
+<div class="row"><span class="lbl">Valve</span><div class="seg" id="valveSeg"><button data-v="0">Closed</button><button data-v="1">Open</button></div></div>
+<div class="row"><button id="bPatch" style="flex:1">Patch holes</button><button id="bRefill" style="flex:1">Patch and refill</button></div>
+<div id="slLeak"></div>
+<div class="row"><span class="lbl">Leaks push him</span><div class="seg" id="nudgeSeg"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
+<div class="row"><span class="lbl">Leak sounds</span><div class="seg" id="sndSeg"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
+<p class="sub">A hole below his water line lets out water, above it air. The bigger the hole, the faster he empties: about a minute, 20 seconds or 5 seconds.</p>
 </fieldset>
 
 <fieldset id="fsFlat"><legend>Deflate</legend>
@@ -167,7 +179,7 @@ const $=id=>document.getElementById(H.prefix+id);
 const KEY="pwlabSettings";
 const DEF={shape:"toy",fill:0.45,alpha:0.4,skin:"#ff9d3c",accent:"#fff1d0",water:"#1fb0ff",readout:"on",mode:"lab",
  zeta:0.1,slosh:0.4,climb:3,surge:3,limbs:"own",flow:2,wave:1,flat:0,wa:1,
- floor:"smooth",sides:"handles",eyes:"auto",light:39,u_skin:"#fff4fd",u_accent:"#ffa6d8",f_skin:"#ff6fb0",f_accent:"#ff4d94"};
+ floor:"carpet",want:0.45,firm:1,leak:1,poke:"off",nudge:"off",snd:"off",sides:"handles",eyes:"auto",light:39,u_skin:"#fff4fd",u_accent:"#ffa6d8",f_skin:"#ff6fb0",f_accent:"#ff4d94"};
 // each float keeps its own eye type, and each type its own settings (the Eyes section): size, height, roundness, iris,
 // lashes, line, highlight, dizzy spin, slant, corner sharpness, pupil width, whether the pupil reacts, colours
 const EYEDEF={eSize:1,eH:2.6,eR:0.5,eI:1,eL:1,eW:1,eHl:1,eDz:2,eSl:0,eC:0,ePw:0,eRe:"on",iris:"#45a9d6",iris2:"#0049bf"};
@@ -176,6 +188,10 @@ const EYETYPES={arch:{},split:{eR:0.45,eH:2.4,iris:"#1c1b26",iris2:"#3a8fd0"},ge
 for(const c of ["u_","f_"]){DEF[c+"eT"]="arch";for(const t in EYETYPES){const D={...EYEDEF,...EYETYPES[t]};for(const k in D)DEF[c+(t==="arch"?"":t+"_")+k]=D[k]}}
 const S={...DEF};
 try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object")for(const k in DEF)if(typeof o[k]===typeof DEF[k])S[k]=o[k];if(o&&typeof o.iris==="string"&&!o.u_iris)S.u_iris=S.f_iris=o.iris}catch(e){}
+// want: the water he was last given by hand (a leak lowers fill, never want). Settings saved before leaks existed get
+// want from fill, and the plain ground becomes carpet once (user, 2026-12-07)
+try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&o.want===undefined){S.want=S.fill;if(S.floor==="smooth")S.floor="carpet"}}catch(e){}
+S.fill=S.want;S.firm=1;S.poke="off";
 if(S.mode!=="game")S.mode="lab";
 if(S.shape==="glb")S.shape="toy";   // a GLB model isn't kept between visits
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -239,7 +255,7 @@ function buildToy(shape,ph,amp){if(shape==="glb"&&GLBM)return GLBM.inside;   // 
  return{T,Bl,Po}}
 // how far to lift him so his lowest point rests on the ground, for every flip angle (worked out once per body)
 let LIFT=[],TN=[],LTOY=null;   // TN: how many balls each tube is cut into, worked out once from the resting body
-function buildLift(){HC=isF()?24:66;floatReset();if(isF()){B.up=false;B.flip=null;B.pitch=0}WR=desc().wr||40;WDX=2*WR/WN;
+function buildLift(){HC=isF()?24:66;floatReset();leakReset();if(isF()){B.up=false;B.flip=null;B.pitch=0}WR=desc().wr||40;WDX=2*WR/WN;
  const toy=buildToy(S.shape,0,0);LTOY=toy;
  TN=toy.T.map(t=>{const d=sub(t.b,t.a);return Math.max(1,Math.ceil(Math.hypot(d[0],d[1],d[2])/(0.6*Math.min(t.ra,t.rb))-1e-6))});
  setContainers(desc().names.length);{const b=desc().base;if(b)for(const m in b){CO[m].bw=b[m][0];CO[m].bs=b[m][1];setFlat(CO[m],0)}}measure(toy);liftTable()}
@@ -281,29 +297,36 @@ const upNow=()=>HC+(isF()?Math.max(0,liftAt(B.pitch)-B.y):liftAt(B.pitch))+B.bob
 const isF=()=>S.shape==="unicorn"||S.shape==="flamingo";
 const RINGR=42,RINGT=17,FLIPL=49;   // ring: middle radius, tube radius; a front flipper's length
 // how each floor treats him: k = his speed on it (smooth = 1), mu and drag = how a glide dies (cm/s per second, per second)
-const FLOOR={smooth:{k:1,mu:60,drag:0.5},grass:{k:0.67,mu:150,drag:1.1},rocks:{k:0.33,mu:170,drag:1.6}};
+const FLOOR={smooth:{k:1,mu:60,drag:0.5},grass:{k:0.67,mu:150,drag:1.1},carpet:{k:0.42,mu:165,drag:1.4},rocks:{k:0.33,mu:170,drag:1.6}};
 // the pose: a = flipper sweep (0 sideways, + forward), e = raise, tw = twist; nb / ns = neck bend forward / sideways;
 // hy / hp = head turn / nod; tail = wag. Set by floatDrive, read by buildFloat.
-const FP0=()=>({a:[0.1,0.1,-0.45,-0.45],e:[-0.16,-0.16,-0.16,-0.16],tw:[0,0,0,0],nb:0,ns:0,hy:0,hp:0,tail:0});
+const FP0=()=>({a:[0.1,0.1,-0.45,-0.45],e:[-0.16,-0.16,-0.16,-0.16],tw:[0,0,0,0],nb:0,ns:0,hy:0,hp:0,tail:0,dr:0});
 const FL0=()=>({st:"rest",t:0,clk:0,tt:0,nbv:0,nsv:0,look:0,lookT:1,tp:0,tr:0,pitch:0,roll:0,rough:0,n:0,tpT:0});
 let FP=FP0(),FL=FL0();
 const floatReset=()=>{FP=FP0();FL=FL0();B.gy=0;B.tilt=0;B.roll=0};
 function buildFloat(kind){const T=[],Bl=[],Po=[],AX=[],uni=kind==="unicorn";
+ // th: how thick he is (1 full, near 0 flat); D: how far he droops; sw: how swollen (overfilled). mark: the pieces built since i, j go flat along X (wide) and Z (thin)
+ const th=flatWS(LK.flt||0)[1],D=FP.dr,sw=LK.swell||1,mix=(a,b)=>a+(b-a)*D,mark=(i,j,X,Z)=>{for(;i<T.length;i++){T[i].X=X;T[i].Z=Z}for(;j<Bl.length;j++){Bl[j].X=X;Bl[j].Z=Z}};let ti,bi;const from=()=>{ti=T.length;bi=Bl.length};
  const tube=(a,b,ra,rb,c,m)=>T.push({a,b,ra,rb,c:c||0,m:m||0}),ball=(a,r,c,m)=>Bl.push({a,r,c:c||0,m:m||0});
  const chain=(P,R,c,m,m0)=>{const col=i=>Array.isArray(c)?c[Math.max(0,i)%c.length]:c;
   for(let i=0;i<P.length;i++){ball(P[i],R[i],i===0&&m0!==undefined?0:col(i-1),i===0&&m0!==undefined?m0:m);if(i)tube(P[i-1],P[i],R[i-1],R[i],col(i-1),m)}
   if(m0!==undefined)Po.push({a:m0,b:m,p:P[0],r:R[0]-SKIN})};
  // the ring
- const N=24,rp=i=>{const a=i/N*2*Math.PI;return[Math.sin(a)*RINGR,RINGT,Math.cos(a)*RINGR]};
- for(let i=0;i<N;i++){ball(rp(i),RINGT,0,0);tube(rp(i),rp(i+1),RINGT,RINGT,0,0)}
+ const N=24,rp=i=>{const a=i/N*2*Math.PI;return[Math.sin(a)*RINGR,RINGT*th*sw,Math.cos(a)*RINGR]};
+ const rd=i=>{const a=i/N*2*Math.PI;return[Math.sin(a),0,Math.cos(a)]};AX[0]={e:[1,0,0],t:[0,1,0]};
+ for(let i=0;i<N;i++){ball(rp(i),RINGT,0,0);tube(rp(i),rp(i+1),RINGT,RINGT,0,0);Bl[i].X=rd(i);T[i].X=rd(i+0.5);Bl[i].Z=T[i].Z=[0,1,0]}
  // the neck: a chain of short pieces, each with its own lean (TH, forward is +)
  const TH=uni?[0.3,0.08,-0.12,-0.12,0.05]:[0.5,0.15,-0.4,-0.62,-0.45,0.05,0.5,0.85],NR=uni?[14,13,12,11.5,11,11]:[12.5,10.5,9.5,8.5,8,8,8,8.5,9];
- let p=[0,26,RINGR];const P=[p],n=TH.length;
- for(let i=0;i<n;i++){const u=(i+1)/n,an=TH[i]+FP.nb*u,sd=FP.ns*u;p=add(p,mul([Math.sin(sd),Math.cos(an)*Math.cos(sd),Math.sin(an)*Math.cos(sd)],uni?11.5:11));P.push(p)}
+ let p=[0,26*th,RINGR];const P=[p],n=TH.length;from();
+ for(let i=0;i<n;i++){const u=(i+1)/n,an=mix(TH[i]+FP.nb*u,i<1?1.25:1.85),sd=FP.ns*u,L=uni?11.5:11;let d=[Math.sin(sd),Math.cos(an)*Math.cos(sd),Math.sin(an)*Math.cos(sd)];
+  const lo=((i===n-1?(uni?14:12):NR[i+1])*th+0.6-p[1])/L;if(d[1]<lo){const y=clamp(lo,-1,1),k=Math.sqrt(1-y*y)/Math.max(0.05,Math.hypot(d[0],d[2]));d=[d[0]*k,y,d[2]*k]}   // a drooping neck lies down along the floor
+  p=add(p,mul(d,L));P.push(p)}
  chain(P,NR,0,1,0);
+ for(let i=0;i<=n;i++){const d=norm(sub(P[Math.min(n,i+1)],P[Math.min(n,i+1)-1])),Z=norm(cross([1,0,0],d));if(i<n){T[ti+i].X=[1,0,0];T[ti+i].Z=Z}Bl[bi+i].X=[1,0,0];Bl[bi+i].Z=Z}
+ from();
  // the head, in its own directions: f forward, u up, s to his left
- const hp=(uni?-0.25:-0.1)+FP.hp-FP.nb*0.4,f=[Math.sin(FP.hy)*Math.cos(hp),Math.sin(hp),Math.cos(FP.hy)*Math.cos(hp)],s=norm(cross([0,1,0],f)),u=cross(f,s);
- const at=(x,y,z)=>[0,1,2].map(i=>p[i]+s[i]*x+u[i]*y+f[i]*z);let hd;
+ const hp=mix((uni?-0.25:-0.1)+FP.hp-FP.nb*0.4,uni?0.22:0.3),f=[Math.sin(FP.hy)*Math.cos(hp),Math.sin(hp),Math.cos(FP.hy)*Math.cos(hp)],s=norm(cross([0,1,0],f)),u=cross(f,s);
+ const yk=0.12+0.88*th,at=(x,y,z)=>[0,1,2].map(i=>p[i]+s[i]*x+u[i]*y*yk+f[i]*(z+(1-yk)*Math.max(0,y-14)*0.9));let hd;   // flat, the horn and ears lie down along the head
  if(uni){const c=at(0,4,2);ball(c,14,0,1);hd={c,s,u,f,r:14,yaw:1.02,up:0.4,w:0.45};
   chain([at(0,1,5),at(0,-5,23)],[10.5,8.2],0,1);ball(at(0,-5.5,24),8.8,1,1);
   for(const k of [1,-1])chain([at(k*8,14,-1),at(k*11.5,25,-3)],[4.6,1.6],k>0?0:0,1);
@@ -312,26 +335,29 @@ function buildFloat(kind){const T=[],Bl=[],Po=[],AX=[],uni=kind==="unicorn";
   for(let i=n;i>0;i--){const d=norm(sub(P[i],P[i-1])),b=norm(cross(d,[1,0,0]));ball(sub(P[i],mul(b,NR[i]*-0.8*(b[2]>0?-1:1))),6.8,3+(n-i+2)%3,1)}}   // the mane, down the back of the neck
  else{const c=at(0,2,2);ball(c,12,0,1);hd={c,s,u,f,r:12,yaw:1.08,up:0.28,w:0.47};
   chain([at(0,0,8),at(0,-1,18)],[7.6,6],3,1);chain([at(0,-1,18),at(0,-5,24),at(0,-13,27)],[6.1,5,2.2],2,1);   // the hooked beak
-  if(S.sides==="wings")for(const k of [1,-1])chain([[k*47,31,14],[k*53,35,-8],[k*50,39,-32]],[10,10.5,4],1,0)}   // little wings on the ring, if chosen instead of the handles
+  if(S.sides==="wings")for(const k of [1,-1])chain([[k*47,31*th,14],[k*53,35*th,-8],[k*50,39*th,-32]],[10,10.5,4],1,0)}   // little wings on the ring, if chosen instead of the handles
+ mark(ti,bi,s,u);AX[1]={e:s,t:u};
  // the handles: a small squarish hollow loop on each side of the ring, open to it at both ends, so water and air run through. The
  // flamingo can have its wings instead (Sides)
  if(uni||S.sides!=="wings")for(const k of [1,-1]){const m=k>0?7:8,hc=uni?6:1,Q=[];
-  const hp_=(z,h)=>Q.push([k*(45+h*0.35),31+h,z]),cr=5.5;hp_(11,0);   // two posts and a straight grip, joined by round corners (radius cr)
+  from();const hp_=(z,h)=>Q.push([k*(45+h*(0.35+0.8*D)),31*th+h*(1-0.93*D),z]),cr=5.5;hp_(11,0);   // two posts and a straight grip, joined by round corners (radius cr)
   for(const e of [1,-1])for(let i=0;i<=4;i++){const a=(e>0?i:4-i)/4*Math.PI/2;hp_(e*(11-cr+cr*Math.cos(a)),12.8-cr+cr*Math.sin(a))}
   hp_(-11,0);
-  chain(Q,Q.map(()=>3.4),hc,m,0);Bl[Bl.length-1].m=0;Bl[Bl.length-1].c=0;Po.push({a:0,b:m,p:Q[Q.length-1],r:3.4-SKIN})}
+  chain(Q,Q.map(()=>3.4),hc,m,0);Bl[Bl.length-1].m=0;Bl[Bl.length-1].c=0;Po.push({a:0,b:m,p:Q[Q.length-1],r:3.4-SKIN});mark(ti,bi,[0,0,1],[0,1,0]);AX[m]={e:[0,0,1],t:[0,1,0]}}
  // the tail
- const tw=FP.tail;
- if(uni)chain([0,1,2,3,4,5].map(i=>[Math.sin(tw*i*0.35)*i*9,[26,36,42,40,32,24][i],-RINGR-[6,12,21,31,38,42][i]]),[8,8.5,9,8.5,7,3.5],[3,4,5],6,0);
- else chain([[0,26,-RINGR-6],[tw*6,38,-RINGR-16],[tw*12,46,-RINGR-27]],[10,8,3],1,6,0);
+ const tw=FP.tail*(1-0.8*D),ty=(y,r)=>mix(y,r*th+0.5)*(D>0?1:1);from();AX[6]={e:[1,0,0],t:[0,1,0]};
+ if(uni)chain([0,1,2,3,4,5].map(i=>[Math.sin(tw*i*0.35)*i*9,i?ty([26,36,42,40,32,24][i],8):26*th,-RINGR-[6,12,21,31,38,42][i]]),[8,8.5,9,8.5,7,3.5],[3,4,5],6,0);
+ else chain([[0,26*th,-RINGR-6],[tw*6,ty(38,8),-RINGR-16],[tw*12,ty(46,4),-RINGR-27]],[10,8,3],1,6,0);
+ mark(ti,bi,[1,0,0],norm([0,1,-(1-D)*0.6]));
  // the flippers: round tubes drawn flat (each flipper's container is squashed across its own face: DESC base, and AX =
  // the directions it is wide and thin in)
- for(let k=0;k<4;k++){const sd=k%2?-1:1,hind=k>1,z=hind?0.8:1,m=2+k,an=hind?2.2:1.0,root=[sd*Math.sin(an)*(RINGR+10),14,Math.cos(an)*(RINGR+10)];
-  const dir=j=>{const a=FP.a[k]-0.14*j,e=FP.e[k];return[sd*Math.cos(e)*Math.cos(a),Math.sin(e),Math.cos(e)*Math.sin(a)]};
+ for(let k=0;k<4;k++){const sd=k%2?-1:1,hind=k>1,z=hind?0.8:1,m=2+k,an=hind?2.2:1.0,root=[sd*Math.sin(an)*(RINGR+10),14*th,Math.cos(an)*(RINGR+10)];
+  const dir=j=>{const a=FP.a[k]-0.14*j,e=FP.e[k]<0?FP.e[k]*th:FP.e[k]*(1-0.7*D);return[sd*Math.cos(e)*Math.cos(a),Math.sin(e),Math.cos(e)*Math.sin(a)]};
   let q=root;const Q=[q];for(let j=0;j<4;j++){q=add(q,mul(dir(j),[12,13,13,11][j]*z));Q.push(q)}
   chain(Q,[8.5,9.5,9,6.5,2.8].map(v=>v*z),1,m,0);
   const d=norm(sub(Q[4],Q[0])),c0=norm(cross([0,1,0],d)),n0=cross(d,c0),t=FP.tw[k]*sd,ct=Math.cos(t),st=Math.sin(t);
   AX[m]={e:add(mul(c0,ct),mul(n0,st)),t:sub(mul(n0,ct),mul(c0,st))}}
+ if(sw!==1){for(const t of T){t.ra*=sw;t.rb*=sw}for(const b of Bl)b.r*=sw;hd.r*=sw}
  return{T,Bl,Po,axes:AX,hd}}
 // ---------- the floor under him: Mixmo's terrain (H.ground), and on the Rocks floor a scatter of half-buried stones ----------
 const hash2=(i,j,k)=>{const x=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return x-Math.floor(x)};
@@ -350,9 +376,9 @@ function floatGround(h){const M=8,v=[];let mean=0,px=0,pz=0;const ch=Math.cos(B.
  FL.pitch+=((air?0:-Math.atan(pz))-FL.pitch)*f;FL.roll+=((air?0:Math.atan(px))-FL.roll)*f}
 // ---------- sea lion: reach (flippers swing forward, off the floor), push (planted: they sweep back exactly as fast as
 // he moves over the floor, and shove him along), glide (flippers trail, the floor slows him) ----------
-function floatDrive(h){const F=FLOOR[S.floor]||FLOOR.smooth,go=B.speedT>0,run=B.speedT>100,air=B.vm!=="ground";
+function floatDrive(h){const F=FLOOR[S.floor]||FLOOR.smooth,go=B.speedT>0&&!LK.limp,run=B.speedT>100,air=B.vm!=="ground";
  if(FL.n++%4===0)floatGround(4*h);
- const rough=S.floor==="rocks"?0:FL.rough,want=B.speedT*F.k*(1-0.6*rough);FL.t+=h;FL.clk+=h;
+ const rough=S.floor==="rocks"?0:FL.rough,want=B.speedT*F.k*(1-0.6*rough)*LK.st;FL.t+=h;FL.clk+=h;
  const to=st=>{FL.st=st;FL.t=0};
  if(air)to("rest");
  else if(FL.st==="rest"){if(go)to("reach")}
@@ -382,16 +408,20 @@ function floatDrive(h){const F=FLOOR[S.floor]||FLOOR.smooth,go=B.speedT>0,run=B.
  FP.tail=(go?0.5:0.35)*Math.sin(c*(go?9:3.2));
  // the ring noses up on a push and dips on the glide
  const tp=air?0:FL.st==="push"&&go?(run?-0.075:-0.04):FL.st==="glide"?0.02:0;FL.tp+=(tp-FL.tp)*(1-Math.exp(-h/0.09));
- B.tilt=FL.tp+FL.pitch;B.roll=FL.roll}
+ // losing air: his head sags, he heaves it back up, and each heave falls shorter; his flippers shake; limp, nothing moves
+ {const w=LK.w,hv=LK.limp?0:Math.pow(Math.max(0,Math.sin(c*2.3)),2),t=w<0.03?0:clamp(w*1.12-hv*(0.5*(1-w)+0.12),0,1);FP.dr+=((LK.limp?1:t)-FP.dr)*(1-Math.exp(-h/(t<FP.dr?0.16:0.4)));
+  if(w>0.03&&!LK.limp){FP.hy+=Math.sin(c*41)*0.006*w;for(let k=0;k<4;k++)FP.a[k]+=Math.sin(c*47+k*2)*0.012*w}
+  if(LK.limp){FP.tail=0;for(let k=0;k<4;k++){FP.e[k]+=(-0.1-FP.e[k])*0.02}}}
+ B.tilt=(FL.tp+FL.pitch)*(1-0.5*LK.w);B.roll=FL.roll}
 // ---------- the eyes: flat drawings on the skin; a blink swaps to another drawing, with no in-betweens ----------
 const EYES=["open","half","closed","happy","wide","dizzy","strained"];   // half: also Tired, when held
-const EY={lit:0.5,pu:1,dz:0,now:0,t:2,seq:[],dizzy:0,spin:0,mesh:{},hold:0,air:false};
+const EY={ouch:0,lit:0.5,pu:1,dz:0,now:0,t:2,seq:[],dizzy:0,spin:0,mesh:{},hold:0,air:false};
 // which drawing shows: a blink wins; then the Eyes setting; Auto picks from what he is doing
 function eyeTick(dt){if(!isF())return;
  if(B.spin)EY.spin+=dt;else{if(EY.spin>1.2)EY.dizzy=2.2;EY.spin=0}
  EY.dizzy=Math.max(0,EY.dizzy-dt);
  const high=B.vm!=="ground"&&(B.y>60||B.vm==="rise"||B.vm==="hold"||!!B.flip);if(EY.air&&B.vm==="ground"){EY.hold=1;EY.air=false}if(high)EY.air=true;EY.hold=Math.max(0,EY.hold-dt);
- let e=S.eyes!=="auto"?EYES.indexOf(S.eyes):high?4:EY.dizzy>0?5:EY.hold>0?3:0;if(e<0)e=0;
+ let e=S.eyes!=="auto"?EYES.indexOf(S.eyes):EY.ouch>0?4:LK.w>0.82?5:LK.w>0.22?(Math.sin(FL.clk*1.1)>0.75?4:6):high?4:EY.dizzy>0?5:EY.hold>0?3:0;if(e<0)e=0;EY.ouch=Math.max(0,EY.ouch-dt);if(LK.limp)e=2;
  if(e===1){EY.t-=dt;if(EY.t<0){EY.seq=[[2,0.22]];EY.t=1.6+2.4*Math.random()}   // Tired: slow, heavy blinks
   if(EY.seq.length){e=EY.seq[0][0];if((EY.seq[0][1]-=dt)<=0)EY.seq.shift()}}
  else if(e===0){EY.t-=dt;if(EY.t<0){EY.seq=[[1,0.04],[2,0.07],[1,0.05]];if(Math.random()<0.2)EY.seq.push([0,0.08],[1,0.04],[2,0.07],[1,0.05]);EY.t=1.8+3.2*Math.random()}
@@ -483,14 +513,23 @@ function eyeMesh(kind,hd){if(EY.mesh[kind])return EY.mesh[kind];const T=R3.T,G=2
 function eyeLight(h,q){const L=R3.U.uL.value,l=[L.x,L.y,L.z],w=v=>norm([0,1,2].map(i=>h.s[i]*v[0]+h.u[i]*v[1]+h.f[i]*v[2])),x=dot(l,w(q.tu))*q.s,y=dot(l,w(q.tv)),z=dot(l,w(q.d));
  return[clamp(x*0.4,-0.3,0.36),clamp(y*0.6,-0.35,0.48),clamp((z+0.7)/0.8,0.5,1)*eyeS("eHl"),z]}
 function eyeDraw(toy){const on=isF()&&toy.hd;for(const k in EY.mesh)EY.mesh[k].visible=on&&k===S.shape;if(!on)return;
- const m=eyeMesh(S.shape,toy.hd),h=toy.hd,U=m.material.uniforms,z=h.w*eyeS("eSize");m.visible=true;m.matrix.set(h.s[0],h.u[0],h.f[0],h.c[0],h.s[1],h.u[1],h.f[1],h.c[1],h.s[2],h.u[2],h.f[2],h.c[2],0,0,0,1);m.matrixWorldNeedsUpdate=true;
+ // the eyes go flat with the head they are printed on
+ const C1=CO[1],sqv=v=>{const X=C1.ax,Z=C1.az;if(!X||C1.fs===1)return v;const a=(C1.fw-1)*dot(X,v),b=(C1.fs-1)*dot(Z,v);return[0,1,2].map(i=>v[i]+X[i]*a+Z[i]*b)};
+ const m=eyeMesh(S.shape,toy.hd),h={...toy.hd,s:sqv(toy.hd.s),u:sqv(toy.hd.u),f:sqv(toy.hd.f)},U=m.material.uniforms,z=h.w*eyeS("eSize");m.visible=true;m.matrix.set(h.s[0],h.u[0],h.f[0],h.c[0],h.s[1],h.u[1],h.f[1],h.c[1],h.s[2],h.u[2],h.f[2],h.c[2],0,0,0,1);m.matrixWorldNeedsUpdate=true;
  U.uE.value=EY.now;U.uP.value.set(eyeS("eH"),eyeS("eR"),eyeS("eI"),eyeS("eW"));U.uLash.value=eyeS("eL");U.uSpin.value=EY.dz;U.uSc.value.set(z*0.86,z*0.947,h.r*1.025);
  U.uIris.value.set(...hexRGB(eyeS("iris")));U.uIris2.value.set(...hexRGB(eyeS("iris2")));
  let lit=0;for(let i=0;i<2;i++){const q=eyeLight(h,m.userData.ax[i]);U.uH.value[i].set(q[0],q[1],q[2]);lit+=q[3]/2}EY.lit=lit;
  const pw=eyeS("ePw")*(isCat()?EY.pu:1);U.uT.value=Object.keys(EYETYPES).indexOf(eyeT());U.uQ.value.set(Math.tan(eyeS("eSl")*Math.PI/180),eyeS("eC"),pw,isCat()?0.72:0.5)}
+// carpet: a round mat with a woven pattern that stays put in the world
+function carpetDraw(pl){const T=R3.T,on=isF()&&S.floor==="carpet";if(!on){if(FD.carpet)FD.carpet.visible=false;return}
+ if(!FD.carpet){const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d");g.fillStyle="#b9cfcb";g.fillRect(0,0,64,64);
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++){g.fillStyle=(i+j)%2?"rgba(255,255,255,.2)":"rgba(40,80,85,.12)";if((i+j)%2)g.fillRect(i*8,j*8+1,8,6);else g.fillRect(i*8+1,j*8,6,8)}
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(17,17);t.anisotropy=4;t.colorSpace=T.SRGBColorSpace;
+  const m=new T.Mesh(new T.CircleGeometry(170,64),new T.MeshBasicMaterial({map:t,transparent:true,opacity:0.75,depthWrite:false}));m.rotation.x=-Math.PI/2;m.renderOrder=1;R3.sc.add(m);FD.carpet=m}
+ const m=FD.carpet;m.visible=Math.abs(terr(B.x+120,B.z)-terr(B.x-120,B.z))+Math.abs(terr(B.x,B.z+120)-terr(B.x,B.z-120))<2;m.position.set(pl[0],0.1+pl[1]+terr(B.x,B.z),pl[2]);m.material.map.offset.set(B.x/20%1,-B.z/20%1)}
 // ---------- what the floor looks like: tufts of grass, or the stones floorAt uses (fixed in the world, drawn round him) ----------
 const FD={};
-function floorDraw(){const T=R3.T,pl=H.place?H.place():[0,0,0];
+function floorDraw(){const T=R3.T,pl=H.place?H.place():[0,0,0];carpetDraw(pl);
  for(const k of ["grass","rocks"]){const on=isF()&&S.floor===k;if(!on){if(FD[k])FD[k].visible=false;continue}
   if(!FD[k]){const g=k==="grass"?new T.ConeGeometry(1,1,4,1,true):new T.SphereGeometry(1,12,8),p=g.attributes.position,col=[];
    if(k==="grass")g.translate(0,0.5,0);
@@ -509,10 +548,10 @@ const B={tr:TR_DEF,x:0,z:0,head:0,headT:null,omega:0,spin:false,speed:0,speedT:0
  gy:0,tilt:0,roll:0,y:0,vy:0,vm:"ground",mt:0,pushA:0,pushD:0,sq:0,sqv:0,pitch:0,flip:null,up:false,
  sh:[0,0,0],shv:[0,0,0],grab:null,
  init:false,P:[0,0,0],V:[0,0,0],vel:[0,0,0],acc:[0,0,0],W:[0,0,0]};
-function jump(k){if(B.vm!=="ground")return;B.vm="push";B.mt=0;B.pushA=3.2*G*k;B.pushD=0.14;B.vy=0}
+function jump(k){if(B.vm!=="ground")return;if(isF()){if(LK.limp)return;k*=0.3+0.7*LK.st}B.vm="push";B.mt=0;B.pushA=3.2*G*k;B.pushD=0.14;B.vy=0}
 function drop(){if(B.vm!=="ground")return;B.vm="rise";B.mt=0;B.vy=0}
 function flip(){if(B.flip)return;
- if(isF()){if(B.vm!=="ground")return;B.flip={t:0,dur:0.85,from:0,to:2*Math.PI};jump(1);return}   // a float goes all the way round, a somersault
+ if(isF()){if(B.vm!=="ground"||LK.st<0.6)return;B.flip={t:0,dur:0.85,from:0,to:2*Math.PI};jump(1);return}   // a float goes all the way round, a somersault
  B.up=!B.up;B.flip={t:0,dur:0.85,from:B.pitch,to:B.up?Math.PI:0};jump(0.72)}
 function turn(d){B.spin=false;const q=Math.PI/2,base=B.headT===null?B.head:B.headT;B.headT=Math.round((base+d*q)/q)*q}
 function stepBody(h){
@@ -524,7 +563,7 @@ function stepBody(h){
  B.phase+=(0.5+B.speed*0.0075)*Math.min(1,B.speed/20)*h;B.amp+=(Math.min(1,B.speed/55)-B.amp)*Math.min(1,h/0.12);
  B.mt+=h;
  if(B.vm==="push"){B.vy+=B.pushA*h;B.y+=B.vy*h;if(B.mt>=B.pushD)B.vm="air"}
- else if(B.vm==="air"){B.vy-=G*h;B.y+=B.vy*h;if(B.y<=0&&B.vy<0){B.sqv+=B.vy;B.y=0;if(isF()&&B.vy<-160){B.vy*=-0.36}else{B.vy=0;B.vm="ground"}}}   // landing squashes him
+ else if(B.vm==="air"){B.vy-=G*h;B.y+=B.vy*h;if(B.y<=0&&B.vy<0){B.sqv+=B.vy;B.y=0;if(isF()&&B.vy<-160&&LK.st>0.3){B.vy*=-0.36*LK.st}else{B.vy=0;B.vm="ground"}}}   // landing squashes him
  else if(B.vm==="rise"){const u=Math.min(1,B.mt/0.75);B.y=240*smoother(u);if(u>=1){B.vm="hold";B.mt=0}}
  else if(B.vm==="hold"){if(B.mt>=0.45){B.vm="air";B.vy=0}}
  {const w=24,z=0.55;B.sqv+=(-w*w*B.sq-2*z*w*B.sqv)*h;B.sq+=B.sqv*h}
@@ -543,6 +582,112 @@ function stepBody(h){
 function makeXf(){const pl=H.place?H.place():[0,0,0],pt=B.pitch+B.tilt,cp=Math.cos(pt),sp=Math.sin(pt),up=upNow()+45*Math.abs(B.tilt-(isF()?FL.pitch:0)),cr=Math.cos(B.roll),sr=Math.sin(B.roll),s=1+clamp(B.sq/130,-0.3,0.2),k=1/Math.sqrt(s),ch=Math.cos(B.head),sh=Math.sin(B.head);
  return v=>{const y0=v[1]-HC,y=v[0]*sr+y0*cr,z=v[2],x=(v[0]*cr-y0*sr)*k,yy=(y*cp-z*sp+up)*s,zz=(y*sp+z*cp)*k;
   return[x*ch+zz*sh+B.sh[0]+pl[0],yy+B.gy+B.y+B.sh[1]+pl[1],-x*sh+zz*ch+B.sh[2]+pl[2]]}}
+
+// =====================================================================
+// Leaks and spillage (2026-12-07), floats for now. Everything here belongs to this one pooltoy, so several can leak at once.
+// Intended behaviour (user):
+// - Air and water are his blood: his strength is the two added together (LK.f, 1 = just full). Losing it he gets weaker
+//   and droopier but stays awake and fights it, heaving his head up, each time less; empty, he is limp with eyes shut.
+// - Only sharp things make holes. Overfilled, he swells and shines, then a seam hisses the extra off; he never bursts.
+// - A hole has one number, its size. What comes out is whatever is behind it: water if it is below that part's water
+//   line, air if it is above (when the air has gone, the skin squeezes the water out).
+// - Spilt water lands in puddles that stay where they fell and dry at the floor's own pace.
+// - Every part goes flat together, just enough that his skin holds what is left in him (flatWS: thinner and wider). The
+//   ring goes flat top to bottom and spreads outwards: each piece carries its own directions (X wide, Z thin).
+// =====================================================================
+const HOLES={pin:{T:60,r:0.9,n:45},nick:{T:20,r:1.4,n:80},tear:{T:5,r:2.3,n:130}};   // T: seconds one of them takes to empty him; r, n: its drops' size and number a second
+const DRY={smooth:60,grass:15,carpet:10,rocks:30};   // seconds a puddle lasts
+const LK={};
+function leakReset(){Object.assign(LK,{holes:[],valve:false,seam:false,refill:false,flt:0,swell:1,f:1,w:0,st:1,limp:false,fseen:1,wet:0,dry:0,nv:[0,0],acc:0});S.firm=1;S.fill=S.want}
+Object.assign(LK,{drops:[],puffs:[],pud:[]});
+// where a hole is now: it rides on the tube or ball it was made in, through every bend and squash
+const primOf=h=>h.b?TOY.Bl[h.i]:TOY.T[h.i];
+const primF=q=>{const C=CO[q.m];return{X:q.X||C.ax||FLX,Z:q.Z||C.az||FLZ,w:C.fw,s:C.fs}};
+const unsq=(v,F)=>{const a=dot(F.X,v)*(1/F.w-1),b=dot(F.Z,v)*(1/F.s-1);return[0,1,2].map(i=>v[i]+F.X[i]*a+F.Z[i]*b)};
+function holeAt(h){const th=flatWS(LK.flt)[1];
+ if(h.loc){const l=h.loc,o=XF([0,0,0]);return{p:XF([l[0],l[1]*th,l[2]]),n:norm(sub(XF(h.nrm),o)),m:0}}
+ const q=primOf(h);if(!q)return null;const F=primF(q),Y=cross(F.Z,F.X),c=h.b?q.a:add(q.a,mul(sub(q.b,q.a),h.t)),r=h.b?q.r:q.ra+(q.rb-q.ra)*h.t;
+ return{p:[0,1,2].map(i=>c[i]+r*(F.X[i]*F.w*h.k[0]+F.Z[i]*F.s*h.k[1]+Y[i]*h.k[2])),n:norm([0,1,2].map(i=>F.X[i]*h.k[0]/F.w+F.Z[i]*h.k[1]/F.s+Y[i]*h.k[2])),m:q.m}}
+const VALVE={size:"nick",loc:[0,2*RINGT+1,-RINGR],nrm:[0,1,0]},SEAM={size:"pin",seam:true,loc:[(RINGR+RINGT)*Math.sin(2.6),RINGT,(RINGR+RINGT)*Math.cos(2.6)],nrm:[Math.sin(2.6),0.35,Math.cos(2.6)]};
+// poke him where a line of sight (from o along d) first meets his skin
+function pokeRay(o,d,size){if(!TOY||LK.holes.length>=24)return false;
+ const L=TOY.T.map((q,i)=>({q,i,b:false})).concat(TOY.Bl.map((q,i)=>({q,i,b:true}))).map(x=>({...x,F:primF(x.q)}));
+ const c=TOY.Bl[0].a,mid=dot(sub(c,o),d);
+ for(let s=Math.max(1,mid-190);s<mid+190;s+=0.6){const X=add(o,mul(d,s));
+  for(const x of L){const q=x.q;let t=0,v;
+   if(x.b)v=sub(X,q.a);else{const a=sub(q.b,q.a);t=dot(sub(X,q.a),a)/Math.max(1e-6,dot(a,a));if(t<0||t>1)continue;v=sub(sub(X,q.a),mul(a,t))}
+   const r=x.b?q.r:q.ra+(q.rb-q.ra)*t;if(Math.abs(v[0])>r*2||Math.abs(v[1])>r*2||Math.abs(v[2])>r*2)continue;
+   const u=unsq(v,x.F),l=Math.hypot(u[0],u[1],u[2]);if(l>r||l<1e-3)continue;
+   const Y=cross(x.F.Z,x.F.X);LK.holes.push({size,b:x.b,i:x.i,t,k:[dot(u,x.F.X)/l,dot(u,x.F.Z)/l,dot(u,Y)/l]});EY.ouch=0.7;leakUI();return true}}
+ return false}
+function pokeAt(x,y){if(!isF()||!HOLES[S.poke]||!R3.ok||shared())return false;const r=R3.rd.domElement.getBoundingClientRect(),V=R3.T.Vector3,nx=(x-r.left)/r.width*2-1,ny=1-(y-r.top)/r.height*2;
+ const a=new V(nx,ny,-1).unproject(R3.cm),b=new V(nx,ny,1).unproject(R3.cm),o=[a.x,a.y,a.z];return pokeRay(o,norm(sub([b.x,b.y,b.z],o)),S.poke)}
+// one frame of leaking: the Firmness slider, refilling, every hole, then how flat and how strong that leaves him
+function leakStep(dt){if(!isF()||shared()){LK.flt=0;LK.f=1;LK.w=0;LK.st=1;LK.limp=false;LK.swell=1;LK.wet=LK.dry=0;spillStep(dt);return}
+ if(S.firm!==LK.fseen){LK.fseen=S.firm;AIR=Math.max(0,S.firm*ROOM-waterNow())}
+ if(LK.refill&&dt>0){const step=ROOM*dt/1.5,w=waterNow(),need=S.want*ROOM-w;let busy=false;if(need>ROOM*0.002){PEND+=Math.min(step,need);busy=true}
+  const a=ROOM-Math.max(w,S.want*ROOM)-AIR;if(a>ROOM*0.002){AIR+=Math.min(step,a);busy=true}if(!busy)LK.refill=false}
+ const f=(waterNow()+AIR)/ROOM;if(f>1.16)LK.seam=true;else if(f<1.02)LK.seam=false;
+ LK.wet=LK.dry=0;
+ if(dt>0&&f>0.035&&!LK.refill){const all=[...LK.holes];if(LK.valve)all.push(VALVE);if(LK.seam)all.push(SEAM);
+  for(const h of all){const at=holeAt(h);if(!at)continue;const C=CO[at.m],z=HOLES[h.size];
+   const rate=h.seam?ROOM*0.05*dt:ROOM/z.T*1.6*(0.35+0.65*Math.min(1.2,f))*S.leak*dt;
+   const wet=(C.V/C.kf>15&&dot(C.n,at.p)<C.c)||AIR<0.004*ROOM;let q;
+   if(wet){let s=C;if(s.V/s.kf<1)for(const c of CO)if(c.V/c.kf>s.V/s.kf)s=c;q=Math.min(rate,s.V/s.kf);s.V=Math.max(0,s.V-q*s.kf);SPILL+=q;LK.wet+=q/dt}
+   else{q=Math.min(rate,AIR);AIR-=q;LK.dry+=q/dt}
+   if(q>rate*0.05){h.em=(h.em||0)+dt*(wet?z.n:z.n*0.5)*(0.35+0.65*Math.min(1,f));while(h.em>1){h.em-=1;spray(at,z,wet,f,q/rate)}}
+   if(S.nudge==="on"){const k=(wet?70:130)*(20/z.T)**0.5*Math.min(1,f)*dt,l=Math.hypot(at.n[0],at.n[2]);if(l>0.1){LK.nv[0]-=at.n[0]*k;LK.nv[1]-=at.n[2]*k}}}}
+ if(dt>0){const k=Math.exp(-dt*1.8);LK.nv[0]*=k;LK.nv[1]*=k;B.x+=LK.nv[0]*dt;B.z+=LK.nv[1]*dt}
+ // how flat: just enough room for what is in him, and for what is about to be poured in
+ const T=Math.max(waterNow()+AIR+Math.max(0,PEND),S.fill!==FILLSEEN&&FILLSEEN===FILLSEEN?S.fill*ROOM:0)/ROOM;let tg=0;
+ if(T<0.9995){const need=Math.max(T,flatDet(1));let a=0,b=1;for(let i=0;i<26;i++){const m=(a+b)/2;if(flatDet(m)>=need)a=m;else b=m}tg=a}
+ LK.flt=tg>LK.flt?LK.flt+(tg-LK.flt)*(1-Math.exp(-dt/0.15)):tg;
+ LK.f=T;LK.w=clamp((0.95-T)/0.8,0,1);LK.st=clamp((T-0.07)/0.8,0,1);LK.limp=T<0.07;
+ LK.swell+=(1+0.5*clamp(T-1,0,0.3)-LK.swell)*(1-Math.exp(-dt/0.2));spillStep(dt)}
+// one drop (or puff of air) out of a hole, in world coordinates (the view follows him; what is spilt does not)
+const vOff=()=>{const pl=H.place?H.place():[0,0,0];return[B.x-pl[0],-pl[1],B.z-pl[2]]};
+function spray(at,z,wet,f,part){const o=vOff(),j=()=>Math.random()-0.5,L=wet?LK.drops:LK.puffs;if(L.length>=(wet?150:60))L.shift();   // (a dropped drop was about to land anyway)
+ const v=wet?(45+170*Math.min(1.2,f))*(0.5+0.5*part):150+120*f,sp=wet?22:50;
+ L.push({p:add(at.p,o),v:[0,1,2].map(i=>(at.n[i]+(wet&&i===1?0.3:0))*v+(B.V?B.V[i]:0)*0.8+j()*sp),r:z.r*(0.75+0.5*Math.random()),t:0,q:wet?ROOM/z.T/z.n:0})}
+// the drops fall, splash into puddles, and the puddles dry
+function spillStep(dt){if(!(dt>0))return;
+ for(const d of LK.drops){d.t+=dt;d.v[1]-=G*dt;for(let i=0;i<3;i++)d.p[i]+=d.v[i]*dt;if(d.p[1]<=floorAt(d.p[0],d.p[2])||d.t>4){d.dead=true;if(d.t<=4)puddle(d.p[0],d.p[2],d.q)}}
+ if(LK.drops.some(d=>d.dead))LK.drops=LK.drops.filter(d=>!d.dead);
+ for(const d of LK.puffs){d.t+=dt;const k=Math.exp(-dt*3.5);for(let i=0;i<3;i++){d.v[i]*=k;d.p[i]+=d.v[i]*dt}d.p[1]+=12*dt}
+ if(LK.puffs.length&&LK.puffs[0].t>0.6)LK.puffs=LK.puffs.filter(d=>d.t<0.6);
+ const T=DRY[S.floor]||60;for(const u of LK.pud)u.v-=u.mx/T*dt;LK.pud=LK.pud.filter(u=>u.v>1)}
+const pudR=u=>5.4*Math.cbrt(u.v/50);
+function puddle(x,z,q){for(const u of LK.pud){const d=Math.hypot(x-u.x,z-u.z);if(d<pudR(u)+9){const k=q/(u.v+q);u.x+=(x-u.x)*k;u.z+=(z-u.z)*k;u.v+=q;u.mx=Math.max(u.mx,u.v);return}}
+ if(LK.pud.length>=12)LK.pud.sort((a,b)=>b.v-a.v).pop();LK.pud.push({x,z,v:Math.max(q,6),mx:Math.max(q,6),s:Math.random()*6.28})}
+const LD={};
+function leakDraw(){const R=R3,T=R.T;
+ if(!LD.drops){const mk=(g,m,n,o)=>{const x=new T.InstancedMesh(g,m,n);x.frustumCulled=false;x.renderOrder=o;x.count=0;R.sc.add(x);return x};
+  LD.drops=mk(new T.SphereGeometry(1,8,6),new T.MeshBasicMaterial({transparent:true,opacity:0.85}),150,36);
+  LD.puffs=mk(new T.SphereGeometry(1,10,8),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.3,depthWrite:false}),60,42);
+  LD.holes=mk(new T.SphereGeometry(1,10,8),new T.MeshBasicMaterial({color:0x1c1420,transparent:true}),26,41);
+  const N=40,p=[0,0,0],ix=[];for(let i=0;i<N;i++){const a=i/N*6.2832,r=1+0.07*Math.sin(3*a)+0.05*Math.sin(5*a+1)+0.03*Math.sin(8*a+2);p.push(Math.sin(a)*r,0,Math.cos(a)*r);ix.push(0,i+1,(i+1)%N+1)}
+  const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(p,3));g.setIndex(ix);
+  LD.pud=mk(g,new T.MeshBasicMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),12,3);
+  LD.shine=mk(g,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.22,depthWrite:false,side:T.DoubleSide}),12,4);
+  LD.o=new T.Object3D()}
+ const o=vOff(),D=LD.o,set=(M,n,x,y,z,a,b,c,ry)=>{D.position.set(x,y,z);D.rotation.set(0,ry||0,0);D.scale.set(a,b,c);D.updateMatrix();M.setMatrixAt(n,D.matrix)};
+ LD.drops.material.color.set(S.water);let n=0;const V=new T.Vector3(),Y=new T.Vector3(0,1,0);
+ for(const d of LK.drops){const l=Math.hypot(...d.v);D.position.set(d.p[0]-o[0],d.p[1]-o[1],d.p[2]-o[2]);D.quaternion.setFromUnitVectors(Y,V.set(d.v[0],d.v[1],d.v[2]).normalize());D.scale.set(d.r*0.8,d.r*(1+l/220),d.r*0.8);D.updateMatrix();LD.drops.setMatrixAt(n++,D.matrix)}
+ LD.drops.count=n;n=0;for(const d of LK.puffs){const u=d.t/0.6,r=d.r*(1+4.5*u)*(1-u*u)+0.05;set(LD.puffs,n++,d.p[0]-o[0],d.p[1]-o[1],d.p[2]-o[2],r,r,r)}LD.puffs.count=n;
+ n=0;if(isF()&&TOY)for(const h of [...LK.holes,...(LK.valve?[VALVE]:[])]){const q=holeAt(h);if(!q)continue;const r=HOLES[h.size].r*0.8;D.position.set(q.p[0],q.p[1],q.p[2]);D.quaternion.setFromUnitVectors(Y,V.set(q.n[0],q.n[1],q.n[2]));D.scale.set(h.size==="tear"?r*1.9:r,0.35,r);D.updateMatrix();LD.holes.setMatrixAt(n++,D.matrix)}LD.holes.count=n;
+ // a puddle is shiny on hard floors; on carpet and grass it soaks in and only darkens them
+ const soak=S.floor==="carpet"||S.floor==="grass";LD.pud.material.color.set(soak?"#2b6a80":S.water);LD.pud.material.opacity=soak?0.34:0.5;
+ n=0;for(const u of LK.pud){const r=pudR(u),y=floorAt(u.x,u.z)-o[1]+0.5;set(LD.pud,n,u.x-o[0],y,u.z-o[2],r,1,r,u.s);set(LD.shine,n,u.x-o[0]-r*0.2,y+0.15,u.z-o[2]-r*0.25,r*0.45,1,r*0.28,u.s*0+0.5);n++}
+ LD.pud.count=n;LD.shine.count=soak?0:n;for(const k of ["drops","puffs","holes","pud","shine"])LD[k].instanceMatrix.needsUpdate=true}
+// ---------- sound (off until asked for): one loop of noise, as a hiss for air and a trickle for water ----------
+const SND={};
+function sndStart(){if(SND.ac){SND.ac.resume();return}try{const A=new (window.AudioContext||window.webkitAudioContext)(),b=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const s=A.createBufferSource();s.buffer=b;s.loop=true;const ch=(type,fq,q)=>{const f=A.createBiquadFilter(),g=A.createGain();f.type=type;f.frequency.value=fq;f.Q.value=q;g.gain.value=0;s.connect(f);f.connect(g);g.connect(A.destination);return{f,g}};
+  SND.air=ch("highpass",3200,0.7);SND.water=ch("bandpass",620,2.2);s.start();SND.ac=A;A.resume()}catch(e){}}
+function sndTick(){if(!SND.ac)return;const t=SND.ac.currentTime,on=S.snd==="on"&&!paused&&!document.hidden&&R3.sc&&R3.sc.visible,k=v=>on?Math.min(1,Math.sqrt(v/Math.max(1,ROOM)*5)):0;
+ SND.air.g.gain.setTargetAtTime(0.12*k(LK.dry),t,0.06);SND.water.g.gain.setTargetAtTime(0.3*k(LK.wet),t,0.06);SND.water.f.frequency.setTargetAtTime(480+380*Math.random(),t,0.05)}
+function leakUI(){const e=$("leakNote");if(!e)return;const n=LK.holes.length,t=!isF()?"Leaks work on the unicorn and flamingo floats for now.":"Firmness "+Math.round(100*LK.f)+"%: "+(LK.refill?"refilling":LK.limp?"empty and limp":LK.f>1.02?"overfilled"+(LK.seam?", a seam is hissing":""):LK.w>0.7?"barely holding on":LK.w>0.1?"getting weak":"firm")+". "+(n?n+(n>1?" holes":" hole"):"No holes")+(LK.wet>0?", leaking water":"")+(LK.dry>0?", leaking air":"")+".";
+ if(e.textContent!==t)e.textContent=t}
 
 // =====================================================================
 // The water. waterStep(body, dt) moves every surface; levels() keeps the amounts.
@@ -771,15 +916,16 @@ function amounts(){const parts=[];for(let i=0;i<NC;i++){const C=CO[i],w=C.V/C.kf
 // air = what the skin holds at that flatness, and the share of his round room that is left over is slack.
 let FLATSYNC=false;
 function flatStep(){const on=flatOn(),fl=on?desc().flat:[];let ch=false;
- for(let i=0;i<NC;i++){const C=CO[i],f=fl.includes(i)?Math.min(S.flat,flatMax(C)):0;if(f!==C.fl){setFlat(C,f);ch=true}}
+ for(let i=0;i<NC;i++){const C=CO[i],f=isF()?LK.flt:fl.includes(i)?Math.min(S.flat,flatMax(C)):0;if(f!==C.fl){setFlat(C,f);ch=true}}
  if(on&&fl.length){const e=Math.max(...fl.map(i=>CO[i].fl));if(S.flat>e+1e-9){S.flat=e;FLATSYNC=true}}   // asked for more than the water allows: the slider shows where it stopped
  // the bowl's reach (30 from the middle) widens with the body, or a wide flat body would have a flat rim past it
- if(ch)liftTable();W.D2=(desc().d2||900)*CO[0].fw*CO[0].fw;
+ if(ch&&!isF())liftTable();W.D2=(desc().d2||900)*CO[0].fw*CO[0].fw;
+ if(isF()){CURSEEN=curRoom();return}   // a float's air is his own (leakStep): going flat neither makes nor loses any
  const cur=curRoom();if(cur!==CURSEEN){AIR+=cur-CURSEEN;CURSEEN=cur}}
 // the most water that fits him now (all of his round room while he is round)
-const fillMax=()=>{const cr=curRoom();return cr>=ROOM?1:Math.max(0,(cr-0.005*ROOM)/Math.max(1,ROOM))};
+const fillMax=()=>{const cr=curRoom();return cr>=ROOM||isF()?1:Math.max(0,(cr-0.005*ROOM)/Math.max(1,ROOM))};
 function levels(dt){const sdt=dt||1/60;
- flatStep();
+ leakStep(dt||0);flatStep();
  if(shared()){const S7=CS[NC];ALLC.n=CO[0].n;ALLC.vn=CO[0].vn;ALLC.k=W.k;evalSet(ALLC,S7);solve(ALLC,S7,clamp(S.fill,0,1)*ALLC.full,sdt);
   for(let i=0;i<NC;i++){const C=CO[i];C.on=CS[i].n>0;C.n=ALLC.n;C.k=ALLC.k;C.A=[...ALLC.A];C.c=ALLC.c;if(i)C.vn=[0,0,0];
    if(C.on){evalSet(C,CS[i]);C.V=volAt(CS[i],C.c)[0]}else C.V=0}   // each part's share, so switching to separate containers carries on from here
@@ -788,11 +934,13 @@ function levels(dt){const sdt=dt||1/60;
   // water that no longer fits its part is not deleted: it is poured on to the others (and only counts as spilled if
   // it fits nowhere)
   for(let i=0;i<NC;i++){const C=CO[i];C.on=CS[i].n>0;if(!C.on){C.V=0;continue}evalSet(C,CS[i]);if(C.V>C.full){over+=(C.V-C.full)/C.kf;AIR+=(C.V-C.full)/C.kf;C.V=C.full}}
-  if(over>0){const left=pour(over);if(left>1e-9)SPILL+=left}
+  if(over>0){const left=pour(over);if(left>1e-9){SPILL+=left;if(isF())AIR-=left}}
   // the Water amount slider is a share of his real room. Moving it pours the difference in or out, once; between
   // moves nothing is topped up, so whatever happens to the water later is not undone by the slider
-  if(S.fill!==FILLSEEN){const fm=fillMax();if(S.fill>fm){S.fill=fm;FLATSYNC=true}FILLSEEN=S.fill;PEND+=clamp(S.fill,0,1)*ROOM-waterNow()}   // flattened, only what fits can be poured in
-  if(PEND!==0){const d=PEND;PEND=0;pour(d)}
+  if(S.fill!==FILLSEEN){const fm=fillMax();if(S.fill>fm){S.fill=fm;FLATSYNC=true}FILLSEEN=S.fill;S.want=S.fill;PEND+=clamp(S.fill,0,1)*ROOM-waterNow()}   // flattened, only what fits can be poured in
+  if(PEND!==0){const d=PEND,a0=AIR,w0=waterNow();PEND=0;pour(d);
+   // a float: water poured in first takes up his slack, and only then pushes air out; water let out is replaced by air
+   if(isF()){const w1=waterNow();AIR=w1>w0?Math.min(a0,Math.max(0,Math.max(ROOM,w0+a0)-w1)):a0+(w0-w1)}}
   for(let i=0;i<NC;i++)if(CO[i].on)solve(CO[i],CS[i],CO[i].V,sdt);
   if(dt>0&&flows(dt))for(let i=0;i<NC;i++){const C=CO[i];if(C.on&&C.dirty)solve(C,CS[i],C.V,sdt);C.dirty=false}}
  W.c=CO[0].c;W.A=CO[0].A;waveFrame()}
@@ -893,10 +1041,11 @@ bool inside(vec3 X){vec3 ax=vP1-vP0;float t=dot(X-vP0,ax)/max(dot(ax,ax),1e-6);i
  vec3 q=unsq(X-vP0-ax*t);float r=mix(vRR.x,vRR.y,t)*1.01+0.05;return dot(q,q)<=r*r;}`;
 const IN_BALL=UNSQ_GLSL+`varying vec4 vS;bool inside(vec3 X){vec3 q=unsq(X-vS.xyz);float r=vS.w*1.01+0.05;return dot(q,q)<=r*r;}`;
 // vinyl skin: tinted, more opaque at glancing angles, with a shiny highlight
-const SKIN_FS=`uniform vec3 uL;uniform float uAlpha;uniform float uBack;varying vec3 vW;varying vec3 vN;varying vec3 vCol;
+const SKIN_FS=`uniform vec3 uL;uniform float uShine;uniform float uAlpha;uniform float uBack;varying vec3 vW;varying vec3 vN;varying vec3 vCol;
 void main(){vec3 N=normalize(vN);vec3 V=normalize(cameraPosition-vW);if(dot(N,V)<0.)N=-N;
  float fr=pow(1.-abs(dot(N,V)),2.2),lam=max(dot(N,uL),0.);
- vec3 col=vCol*(0.6+0.4*lam);float sp=pow(max(dot(N,normalize(uL+V)),0.),70.)*(1.-uBack);
+ vec3 col=vCol*(0.6+0.4*lam);float sh=max(uShine,0.),hl=max(dot(N,normalize(uL+V)),0.),sp=pow(hl,mix(70.,34.,sh))*(1.-uBack)*(1.+min(uShine,0.));   // overfilled: a wider, brighter shine, with a second window of light; slack: dull
+ sp=min(1.1,sp*(1.+.3*sh)+sh*.75*(1.-uBack)*smoothstep(.93,.97,max(dot(N,normalize(vec3(-uL.x,uL.y*.8,-uL.z*.4)+V)),0.)));
  col=mix(col,vCol*0.8,uBack);col+=vec3(sp)*0.9;float a=mix(uAlpha,min(1.,uAlpha+0.42),fr);a=mix(a,uAlpha*0.5,uBack);a=max(a,sp*0.9);
  gl_FragColor=vec4(col,a);}`;
 function msg3(t){const m=$("msg3");m.textContent=t||"";m.style.display=t?"block":"none"}
@@ -927,11 +1076,11 @@ function r3init(){const T=R3.T,host=H.three;let rd,sc,cm;
  const U={uD2:{value:900},uRip:{value:new T.Vector2()},
   uL:{value:new T.Vector3(...L)},uShallow:{value:new T.Vector3()},uDeep:{value:new T.Vector3()},uSurf:{value:new T.Vector3()},uVP:{value:new T.Matrix4()},
   uWave:{value:wtex},uU1:{value:new T.Vector3(1,0,0)},uU2:{value:new T.Vector3(0,0,1)},uWO:{value:new T.Vector3()},uWv:{value:new T.Vector3(1/(2*WR),WHR/127,WSL/127)},
-  uAlpha:{value:0.5},uWA:{value:1}};
+  uAlpha:{value:0.5},uShine:{value:0},uWA:{value:1}};
  const wU=()=>({uD2:U.uD2,uRip:U.uRip,uL:U.uL,uShallow:U.uShallow,uDeep:U.uDeep,uSurf:U.uSurf,uVP:U.uVP,uWave:U.uWave,uU1:U.uU1,uU2:U.uU2,uWO:U.uWO,uWv:U.uWv,uWA:U.uWA,uShrink:{value:SKIN}});
  // the water is opaque, but drawn in the see-through queue so it can go between the skin's far wall and its front wall
  const wMat=(vs,fs,side)=>new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:wU(),side,transparent:true,blending:T.NoBlending});
- const sMat=(vs,o,back)=>new T.ShaderMaterial(Object.assign({vertexShader:vs,fragmentShader:SKIN_FS,uniforms:{uL:U.uL,uAlpha:U.uAlpha,uBack:{value:back},uShrink:{value:0}},transparent:true},o));
+ const sMat=(vs,o,back)=>new T.ShaderMaterial(Object.assign({vertexShader:vs,fragmentShader:SKIN_FS,uniforms:{uL:U.uL,uShine:U.uShine,uAlpha:U.uAlpha,uBack:{value:back},uShrink:{value:0}},transparent:true},o));
  const meshes=[];const wDepth=m=>{m.colorWrite=false;m.userData.wpre=true;return m};
  const addM=(g,m,order)=>{const o=new T.Mesh(g,m);o.frustumCulled=false;o.renderOrder=order;sc.add(o);meshes.push(o)};
  for(const [g,vs,ins] of [[tg,TUBE_VS,IN_TUBE],[bg,BALL_VS,IN_BALL]]){
@@ -980,18 +1129,18 @@ function draw(toy){const R=R3,T=R.T;if(!R.ok)return;
  U.uSurf.value.set(wc[0]+(1-wc[0])*0.4,wc[1]+(1-wc[1])*0.4,wc[2]+(1-wc[2])*0.4);U.uAlpha.value=S.alpha;
  const cols=[S[ck("skin")],S[ck("accent")],...(desc().pal||[])].map(hexRGB),wv=WV.on?1:0;
  // each part's squash (P2-b): his sideways direction with its widening, his front-to-back direction with its thickness
- const fxz=(A,i,C)=>{const x=A.fx.array,z=A.fz.array;const X=C.ax||FLX,Z=C.az||FLZ;x[i*4]=X[0];x[i*4+1]=X[1];x[i*4+2]=X[2];x[i*4+3]=C.fw;z[i*4]=Z[0];z[i*4+1]=Z[1];z[i*4+2]=Z[2];z[i*4+3]=C.fs};
+ const fxz=(A,i,C,q)=>{const x=A.fx.array,z=A.fz.array;const X=q.X||C.ax||FLX,Z=q.Z||C.az||FLZ;x[i*4]=X[0];x[i*4+1]=X[1];x[i*4+2]=X[2];x[i*4+3]=C.fw;z[i*4]=Z[0];z[i*4+1]=Z[1];z[i*4+2]=Z[2];z[i*4+3]=C.fs};
  const gl=S.shape==="glb"&&!!GLBM;glbDraw(gl);   // a GLB model is drawn as its mesh, not as tubes and balls
  if(gl){R.tg.instanceCount=0;R.bg.instanceCount=0}else{
- {const A=R.tg.attributes,n=Math.min(MAXT,toy.T.length);for(let i=0;i<n;i++){const t=toy.T[i];A.p0.array.set(t.a,i*3);A.p1.array.set(t.b,i*3);A.rr.array[i*2]=t.ra;A.rr.array[i*2+1]=t.rb;A.icol.array.set(cols[t.c],i*3);const C=CO[t.m];A.wn.array.set(C.n,i*3);A.wck.array[i*3]=C.c;A.wck.array[i*3+1]=C.k;A.wck.array[i*3+2]=t.m?0:wv;A.wa.array.set(C.A,i*3);fxz(A,i,C)}
+ {const A=R.tg.attributes,n=Math.min(MAXT,toy.T.length);for(let i=0;i<n;i++){const t=toy.T[i];A.p0.array.set(t.a,i*3);A.p1.array.set(t.b,i*3);A.rr.array[i*2]=t.ra;A.rr.array[i*2+1]=t.rb;A.icol.array.set(cols[t.c],i*3);const C=CO[t.m];A.wn.array.set(C.n,i*3);A.wck.array[i*3]=C.c;A.wck.array[i*3+1]=C.k;A.wck.array[i*3+2]=t.m?0:wv;A.wa.array.set(C.A,i*3);fxz(A,i,C,t)}
   R.tg.instanceCount=n;for(const k of ["p0","p1","rr","icol","wn","wck","wa","fx","fz"])A[k].needsUpdate=true}
- {const A=R.bg.attributes,n=Math.min(MAXB,toy.Bl.length);for(let i=0;i<n;i++){const b=toy.Bl[i];A.ctr.array.set(b.a,i*3);A.rad.array[i]=b.r;A.icol.array.set(cols[b.c],i*3);const C=CO[b.m];A.wn.array.set(C.n,i*3);A.wck.array[i*3]=C.c;A.wck.array[i*3+1]=C.k;A.wck.array[i*3+2]=b.m?0:wv;A.wa.array.set(C.A,i*3);fxz(A,i,C)}
+ {const A=R.bg.attributes,n=Math.min(MAXB,toy.Bl.length);for(let i=0;i<n;i++){const b=toy.Bl[i];A.ctr.array.set(b.a,i*3);A.rad.array[i]=b.r;A.icol.array.set(cols[b.c],i*3);const C=CO[b.m];A.wn.array.set(C.n,i*3);A.wck.array[i*3]=C.c;A.wck.array[i*3+1]=C.k;A.wck.array[i*3+2]=b.m?0:wv;A.wa.array.set(C.A,i*3);fxz(A,i,C,b)}
   R.bg.instanceCount=n;for(const k of ["ctr","rad","icol","wn","wck","wa","fx","fz"])A[k].needsUpdate=true}
 }
  if(R.grid)R.grid.position.set(-(((B.x%30)+30)%30),0,-(((B.z%30)+30)%30));
- {const hgt=Math.max(0,B.y+B.sh[1]),r=Math.max(8,(S.shape==="capsule"?30:isF()?58:36)*(1-Math.min(0.6,hgt/500)));const C0=CO[0],sq=C0.fw!==1||C0.fs!==1;   // a flattened body casts a wider, thinner shadow (P2-b)
+ {const hgt=Math.max(0,B.y+B.sh[1]),r=Math.max(8,(S.shape==="capsule"?30:isF()?58:36)*(1-Math.min(0.6,hgt/500)));const C0=CO[0],sq=!isF()&&(C0.fw!==1||C0.fs!==1);   // a flattened body casts a wider, thinner shadow (P2-b)
   R.shd.scale.set(r*C0.fw,r*(sq?C0.fs+(1-C0.fs)*Math.abs(Math.sin(B.pitch)):1),1);R.shd.rotation.z=sq?B.head:0;{const pl=H.place?H.place():[0,0,0];R.shd.position.set(B.sh[0]+pl[0],0.2+pl[1]+(isF()?terr(B.x,B.z):0),B.sh[2]+pl[2])}R.shd.material.opacity=0.18*(1-Math.min(0.7,hgt/400))}
- eyeDraw(toy);floorDraw();
+ eyeDraw(toy);floorDraw();leakDraw();U.uShine.value=isF()?clamp((LK.f-1)*5,0,1)-0.75*LK.w:0;
  if(gl&&GLB3.grp)glbFront();
  if(!R.host)R.rd.render(R.sc,R.cm)}
 
@@ -1307,7 +1456,8 @@ let UI_HOOK=null,GAME_STEP=null;   // the lab's own buttons and Game mode (LAB O
 function pose(){const loc=buildToy(S.shape,B.phase,B.amp),xf=makeXf();XF=xf;
  {const o=xf([0,0,0]);FLX=norm(sub(xf([1,0,0]),o));FLZ=norm(sub(xf([0,0,1]),o));
   const gx=S.shape==="glb"&&GLBM?GLBM.axes:loc.axes||null;for(let i=0;i<NC;i++){const C=CO[i],a=gx&&gx[i];C.ax=a?norm(sub(xf(a.e),o)):null;C.az=a?norm(sub(xf(a.t),o)):null}}   // his own sideways and front-to-back directions (for flattening)
- TOY={T:loc.T.map(t=>({a:xf(t.a),b:xf(t.b),ra:t.ra,rb:t.rb,c:t.c,m:t.m})),Bl:loc.Bl.map(b=>({a:xf(b.a),r:b.r,c:b.c,m:b.m})),Po:loc.Po.map(p=>({a:p.a,b:p.b,r:p.r,p:xf(p.p)}))};
+ const o0=xf([0,0,0]),dr=v=>v&&norm(sub(xf(v),o0));   // a float's pieces have directions of their own to go flat in
+ TOY={T:loc.T.map(t=>({a:xf(t.a),b:xf(t.b),ra:t.ra,rb:t.rb,c:t.c,m:t.m,X:dr(t.X),Z:dr(t.Z)})),Bl:loc.Bl.map(b=>({a:xf(b.a),r:b.r,c:b.c,m:b.m,X:dr(b.X),Z:dr(b.Z)})),Po:loc.Po.map(p=>({a:p.a,b:p.b,r:p.r,p:xf(p.p)}))};
  if(loc.hd){const q=loc.hd,c=xf(q.c),d=v=>sub(xf(add(q.c,v)),c);TOY.hd={...q,c,s:d(q.s),u:d(q.u),f:d(q.f)}}
  ballsFrom(TOY.T,TOY.Bl)}
 // advance: the motion and the water for one frame of real length "real" (seconds); Mixmo calls it from its own loop
@@ -1321,7 +1471,11 @@ function frame(t){requestAnimationFrame(frame);const real=Math.min(0.05,(t-last)
  if(frameN++%6===0)ui()}
 // the numbers in the view (and the buttons' lit state)
 let lastTxt="";
-function ui(){if(FLATSYNC){FLATSYNC=false;slSync("flat");slSync("fill");save()}
+function ui(){if(isF()){   // a leak moved the amounts: show it on the sliders (without saving: a reload starts him full again)
+  const f=waterNow()/Math.max(1,ROOM);if(FILLSEEN===S.fill&&Math.abs(f-S.fill)>0.004){S.fill=FILLSEEN=f;slSync("fill")}
+  if(LK.fseen===S.firm&&Math.abs(LK.f-S.firm)>0.004){S.firm=LK.fseen=LK.f;slSync("firm")}}
+ leakUI();sndTick();
+ if(FLATSYNC){FLATSYNC=false;slSync("flat");slSync("fill");save()}
  const n=W.n,tilt=Math.acos(clamp(n[1],-1,1))*180/Math.PI,g=v=>(v/G).toFixed(2);
  const lvl=Math.abs(n[1])>0.1?(W.c-n[0]*W.A[0]-n[2]*W.A[2])/n[1]-Math.max(0,B.y+B.sh[1]):NaN;
  const ro=$("readout");ro.hidden=S.readout==="off";
@@ -1335,7 +1489,7 @@ function ui(){if(FLATSYNC){FLATSYNC=false;slSync("flat");slSync("fill");save()}
   "\nfelt g "+W.geff.toFixed(2)+"  "+W.hz.toFixed(2)+"/s"+
   "\nfull:  "+desc().rows.map(row=>row.map(([nm,...ix])=>nm+" "+ix.map(pc).join(" ")).join(" ")).join("\n ")+(shared()?"":"  (own)")+
   "\nwater  "+lt(waterNow())+" of "+lt(ROOM)+" L"+
-  "\nair    "+lt(AIR)+" L"+(SPILL>0?"  spilt "+lt(SPILL):"")+
+  "\nair    "+lt(AIR)+" L"+(isF()?"  firm "+Math.round(100*LK.f)+"%":"")+(SPILL>0?"  spilt "+lt(SPILL):"")+
   (S.shape==="glb"&&GLBM?"\nmodel  "+GLBM.tris.toLocaleString()+" tri x 6 passes":"")+
   (flatOn()?"\nflat   "+CO[desc().flat[0]].fl.toFixed(2)+"  "+CO[desc().flat[0]].fw.toFixed(2)+"x wide "+CO[desc().flat[0]].fs.toFixed(2)+"x thick"+
    "\nroom   "+lt(curRoom())+" L now, slack "+Math.round(100*(1-curRoom()/Math.max(1,ROOM)))+"%":"");
@@ -1361,13 +1515,13 @@ $("glbDel").onclick=()=>glbRemove();
 $("glbFile").onchange=async()=>{const f=$("glbFile").files[0];if(!f)return;$("glbPick").disabled=true;try{await glbLoad(await f.arrayBuffer(),f.name)}finally{$("glbPick").disabled=false}};
 // the floats have colours of their own (u_ unicorn, f_ flamingo)
 function ck(k){return k!=="water"&&isF()?S.shape[0]+"_"+k:k}
-function shapeUI(){$("floatBox").hidden=$("fsEyes").hidden=!isF();$("sideRow").hidden=S.shape!=="flamingo";$("cIris").value=eyeS("iris");$("cIris2").value=eyeS("iris2");for(const k in EYEDEF)slSync(k);
+function shapeUI(){$("floatBox").hidden=$("fsEyes").hidden=$("fsLeak").hidden=!isF();$("fsFlat").hidden=isF();$("sideRow").hidden=S.shape!=="flamingo";$("cIris").value=eyeS("iris");$("cIris2").value=eyeS("iris2");for(const k in EYEDEF)slSync(k);
  for(const [id,v] of [["etSeg",eyeT()],["reSeg",eyeS("eRe")]])$(id).querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("reRow").hidden=!isCat();
  for(const [id,k] of [["cSkin","skin"],["cAccent","accent"]])$(id).value=S[ck(k)];$("cAccent").parentNode.firstChild.nodeValue=isF()?"Flippers":"Paws"}
 $("etSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{S[eyeF()+"eT"]=b.dataset.v;save();shapeUI()});
 $("reSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{S[eyeK("eRe")]=b.dataset.v;save();shapeUI()});
 segInit("floorSeg","floor");segInit("sideSeg","sides",()=>{buildLift();B.init=false;waveClear()});segInit("eyeSeg","eyes");
-segInit("shapeSeg","shape",()=>{shapeUI();if(H.onShape)H.onShape(S.shape);buildLift();B.init=false;waveClear();if(typeof flatUI==="function")flatUI()});
+segInit("shapeSeg","shape",()=>{shapeUI();if(H.onShape)H.onShape(S.shape);buildLift();B.init=false;waveClear();valveUI();for(const k of ["fill","firm"])slSync(k);if(typeof flatUI==="function")flatUI()});
 segInit("roSeg","readout");
 const SL={};   // the slider inputs by setting, so code can move a thumb (a limit was reached)
 // eye settings (EYEDEF) are kept per float: the slider shows and sets the one for the float on screen
@@ -1387,6 +1541,21 @@ function flatUI(){const on=flatOn(),q=SL.flat;q.r.disabled=!on;q.d.style.opacity
  $("flatNote").textContent=on?"":shared()?"Flat needs Water in: Each limb its own (Water: tuning).":"Flat works on the Capsule and on a GLB model for now (Look > Body). The toy goes soft and flat in a later step.";
  if(!on&&S.flat!==0){S.flat=0;slSync("flat");save()}}
 sliders("slEyes",[["eSize","Eye size",0.6,1.5,0.01],["eH","Eye height",1.4,3.4,0.05],["eR","Roundness (Arch and Split: low = square top, high = egg)",0.1,1,0.01],["eI","Iris size",0.5,1.5,0.01],["eHl","Highlight size (0 = none)",0,1.6,0.05],["eL","Lash length (0 = none)",0,2,0.05],["eW","Line thickness",0.4,2,0.05],["eSl","Slant (degrees; + lifts the back corner)",-30,30,1],["eC","Corner sharpness",0,1,0.05],["ePw","Pupil width (0 = none)",0,1,0.05],["eDz","Dizzy spin (0 = still, 2 = barely moving, 10 = silly fast)",0,10,0.1]]);
+sliders("slFirm",[["firm","Firmness (air pumped in; 1 = just full, more = overfilled)",0,1.3,0.01]]);
+sliders("slLeak",[["leak","Leak speed (x)",0.2,4,0.1]]);
+segInit("pokeSeg","poke");segInit("nudgeSeg","nudge");segInit("sndSeg","snd",()=>{if(S.snd==="on")sndStart()});
+function valveUI(){$("valveSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",(b.dataset.v==="1")===!!LK.valve))}
+$("valveSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{LK.valve=b.dataset.v==="1";valveUI()});
+$("bPatch").onclick=()=>{LK.holes=[];LK.valve=false;valveUI()};
+$("bRefill").onclick=()=>{$("bPatch").onclick();LK.refill=true};valveUI();
+// poking: a tap (not a drag) on his skin. Listened for on the way down to the view's own controls, so it works under the
+// Game mode joystick too. In poke mode a double tap doesn't reset the camera's view of him
+{const vw=document.getElementById("view");let d0=null,n=0;const ok=e=>isF()&&S.poke!=="off"&&R3.sc&&R3.sc.visible&&!e.target.closest("button");
+ vw.addEventListener("pointerdown",e=>{n++;d0=n===1&&ok(e)?{x:e.clientX,y:e.clientY,t:performance.now()}:null},true);
+ const up=e=>{n=Math.max(0,n-1);const d=d0;d0=null;if(d&&e.type==="pointerup"&&ok(e)&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<8&&performance.now()-d.t<400)pokeAt(e.clientX,e.clientY)};
+ addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true);
+ vw.addEventListener("dblclick",e=>{if(ok(e)){e.stopPropagation();e.preventDefault()}},true);
+ addEventListener("pointerdown",()=>{if(S.snd==="on")sndStart()},true)}
 sliders("slWave",[["wave","Surface waves (x; 0 = flat sheet)",0,2,0.1]]);
 sliders("slR",[["zeta","Damping (low = sloshes for longer)",0.05,0.6,0.01],["slosh","Slosh strength (x)",0,2,0.05],["climb","Wall climb in spins (x)",0,3,0.1],["surge","Landing surge (x)",0,3,0.1],["flow","Flow through the joints (x; 0 = sealed limbs)",0,3,0.1]]);
 segInit("limbSeg","limbs",()=>{waveClear();flatUI()});flatUI();
@@ -1551,7 +1720,7 @@ const LAB=window.LAB={S,B,W,CO,WV,cam,amounts,DESC,flatMax,flatWS,draw:()=>draw(
  // for a host (Mixmo): one frame of motion and water, the readout every 6th frame; show or hide the pooltoy's group
  tick(real){advance(real);if(frameN++%6===0)ui()},show(on){if(R3.sc&&R3.host)R3.sc.visible=!!on},
  testStart,testStop,seqStop,get seqLabel(){return seqLabel},
- setShape(v){if(v!==S.shape){const b=$("shapeSeg").querySelector('button[data-v="'+v+'"]');if(b&&!b.disabled)b.click()}},get FL(){return FL},get FP(){return FP},EY,get TOY(){return TOY}};
+ setShape(v){if(v!==S.shape){const b=$("shapeSeg").querySelector('button[data-v="'+v+'"]');if(b&&!b.disabled)b.click()}},get FL(){return FL},get FP(){return FP},EY,get TOY(){return TOY},LK,pokeRay,pokeAt,holeAt,get AIR(){return AIR},get ROOM(){return ROOM}};
 // LAB ONLY begin
 LAB.game={STICK,GKEYS,gameInput,gameStep,modeUI,get REV(){return REV},get STICKSPIN(){return STICKSPIN}};
 // LAB ONLY end

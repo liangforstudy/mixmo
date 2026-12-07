@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""leaks.py - air, leaks and spillage on the floats, live in Mixmo. usage: leaks.py Mixmo.html outdir  (THREE_DIR as pt_mixmo.py)"""
+import asyncio,sys,os
+MIXF,OUTD=sys.argv[1],sys.argv[2];sys.argv=['x','-','-','/tmp']
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'shots.py')).read().split('async def main')[0])
+fails=[]
+def check(ok,w): print(('  ok   ' if ok else '  FAIL ')+w); (None if ok else fails.append(w))
+async def main():
+    async with async_playwright() as pw:
+        b,pg,errs=await page(pw,MIXF,"",stop=False)
+        await pg.wait_for_function("typeof R3!=='undefined'&&R3.ok",timeout=120000,polling=250)
+        await pg.evaluate("()=>{window.run=s=>{for(let i=0;i<s*60;i++)PTH.L.step(4)};window.btn=(id,v)=>document.querySelector('#ptPanel #pt_'+id+(v!==undefined?' button[data-v=\"'+v+'\"]':'')).click()}")
+        for k in ('unicorn','flamingo'):
+            await pg.select_option('#charSel','pooltoy_'+k); await pg.wait_for_timeout(3000)
+            r=await pg.evaluate("()=>{const L=PTH.L;run(5);return{f:L.LK.f,w:L.amounts().water/L.ROOM,fl:L.CO[0].fs,floor:L.S.floor}}")
+            check(abs(r['f']-1)<1e-6 and r['fl']==1 and abs(r['w']-0.45)<0.01 and r['floor']=='carpet',k+": starts firm and sealed, on carpet %s"%r)
+            # a real tap on his ring
+            await pg.evaluate("()=>btn('pokeSeg','pin')")
+            xy=await pg.evaluate("()=>{const L=PTH.L,r=R3.rd.domElement.getBoundingClientRect(),o=L.TOY.Bl[3].a,v=new R3.T.Vector3(o[0],o[1]+8,o[2]).project(R3.cam);return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]}")
+            await pg.mouse.click(xy[0],xy[1]); await pg.wait_for_timeout(200)
+            n1=await pg.evaluate("PTH.L.LK.holes.length")
+            await pg.mouse.move(xy[0],xy[1]); await pg.mouse.down(); await pg.mouse.move(xy[0]+60,xy[1],steps=4); await pg.mouse.up()
+            v=await pg.evaluate("[...'0'].map(()=>{const r=R3.rd.domElement.getBoundingClientRect();return[r.left+12,r.top+r.height*.25]})[0]"); await pg.mouse.click(v[0],v[1])
+            check(n1==1 and await pg.evaluate("PTH.L.LK.holes.length")==1,k+": a tap pokes one hole; a drag or a miss pokes none")
+            r=await pg.evaluate("""()=>{const L=PTH.L,o={},W=()=>L.amounts().water,clean=()=>{btn('bRefill');run(4)};btn('pokeSeg','off');clean();
+              const ring=i=>L.TOY.Bl[i].a,poke=(i,y,s)=>{const p=ring(i),l=Math.hypot(p[0],p[2]),f=[p[0]/l,0,p[2]/l];return L.pokeRay([p[0]*4,y,p[2]*4],[-f[0],0,-f[2]],s)};
+              poke(18,8,'nick');let w=W(),a=L.AIR;run(1);o.low=[w-W(),a-L.AIR];clean();
+              btn('valveSeg','1');w=W();a=L.AIR;run(1);o.top=[w-W(),a-L.AIR];clean();
+              o.T={};for(const s of ['pin','nick','tear']){poke(18,8,s);let t=0;while(!L.LK.limp&&t<200){run(0.25);t+=0.25}o.T[s]=t;o.left=L.LK.f;if(s==='nick'){o.low2=Math.max(...L.TOY.Bl.map(q=>q.a[1]));L.setSpeed(175);run(2);o.sp=L.B.speed;L.jump(1);o.vm=L.B.vm;L.setSpeed(0)}clean()}
+              o.back=[L.LK.f,W()/L.ROOM,L.CO[0].fs];
+              for(const sp of ['full','weak']){if(sp==='weak'){L.S.firm=0.6;run(1)}L.S.floor='smooth';L.setSpeed(175);run(2);const x=L.B.x,z=L.B.z;run(4);o[sp]=Math.hypot(L.B.x-x,L.B.z-z)/4;L.setSpeed(0)}L.S.floor='carpet';clean();
+              L.S.firm=1.3;run(0.3);o.over=[L.LK.f,L.LK.swell,L.LK.seam];run(20);o.vent=[L.LK.f,L.LK.seam];L.S.firm=1;run(1);
+              L.S.floor='smooth';run(1);L.LK.pud.length=0;poke(18,8,'tear');run(1.5);btn('bPatch');run(1);o.pud=L.LK.pud.length;const u=L.LK.pud[0]&&[L.LK.pud[0].x,L.LK.pud[0].z];L.setSpeed(175);run(4);L.setSpeed(0);const u2=L.LK.pud[0]&&[L.LK.pud[0].x,L.LK.pud[0].z];o.stay=!!u&&!!u2&&Math.hypot(u[0]-u2[0],u[1]-u2[1])<1;run(50);o.p50=L.LK.pud.length;run(15);o.p65=L.LK.pud.length;L.S.floor='carpet';
+              clean();const t0=W()+L.AIR;L.S.firm=0.3;run(2);L.S.fill=0.8;run(1);o.pour=[L.LK.f,W()/L.ROOM];L.S.fill=0.45;run(1);clean();
+              L.LK.holes.length=0;poke(18,8,'nick');const p0=[L.B.x,L.B.z];run(3);o.n0=Math.hypot(L.B.x-p0[0],L.B.z-p0[1]);clean();L.S.nudge='on';poke(18,8,'nick');const p1=[L.B.x,L.B.z];run(3);o.n1=Math.hypot(L.B.x-p1[0],L.B.z-p1[1]);L.S.nudge='off';clean();return o}""")
+            check(r['low'][0]>1000 and r['low'][1]<1,k+": a low hole leaks water only %s"%r['low'])
+            check(r['top'][1]>1000 and r['top'][0]<1,k+": the open valve on top leaks air only %s"%r['top'])
+            T=r['T'];check(45<T['pin']<80 and 14<T['nick']<28 and 3<T['tear']<8,k+": emptied in %s s"%T)
+            check(r['sp']<1 and r['vm']=='ground' and r['low2']<20,k+": empty he can't move or jump, and lies flat (highest point %.1f)"%r['low2'])
+            check(abs(r['back'][0]-1)<0.01 and abs(r['back'][1]-0.45)<0.01,k+": refill brings him back %s"%r['back'])
+            check(r['full']>r['weak']*1.2>0,k+": weak, he is slower (%.0f then %.0f cm/s)"%(r['full'],r['weak']))
+            check(r['over'][0]>1.1 and r['over'][1]>1.03 and r['over'][2] and r['vent'][0]<1.03 and not r['vent'][1],k+": overfilled he swells, then a seam hisses it off %s %s"%(r['over'],r['vent']))
+            check(r['pud']>0 and r['stay'] and r['p50']>0 and r['p65']==0,k+": the puddle stays put and dries in about a minute on smooth (%s)"%[r['pud'],r['stay'],r['p50'],r['p65']])
+            check(abs(r['pour'][1]-0.8)<0.02 and r['pour'][0]<1.02,k+": pouring water into a slack toy fills him %s"%r['pour'])
+            check(r['n0']<1 and r['n1']>5,k+": leaks push him only when switched on (%.1f, %.1f cm)"%(r['n0'],r['n1']))
+        # live
+        await pg.evaluate("()=>{const L=PTH.L;btn('bRefill');run(3);const p=L.TOY.Bl[4].a,l=Math.hypot(p[0],p[2]);L.pokeRay([p[0]*4,20,p[2]*4],[-p[0]/l,0,-p[2]/l],'nick')}")
+        await pg.wait_for_timeout(5000);await pg.locator('#view').screenshot(path=os.path.join(OUTD,'leak_live.png'))
+        r=await pg.evaluate("()=>({n:document.querySelector('#ptPanel #pt_leakNote').textContent,f:PTH.L.S.firm,fill:PTH.L.S.fill,want:PTH.L.S.want})")
+        check('1 hole' in r['n'] and 'leaking' in r['n'] and r['f']<1 and abs(r['want']-0.45)<0.01,"live: the note and sliders follow the leak %s"%r)
+        await pg.evaluate("()=>{btn('sndSeg','on')}");await pg.wait_for_timeout(300);await pg.evaluate("()=>btn('sndSeg','off')")
+        await pg.evaluate("()=>{PTH.L.S.firm=0.4}");await pg.wait_for_timeout(2500)
+        check(await pg.evaluate("[5,6,4].includes(PTH.L.EY.now)"),"weak: his eyes strain, wide or dizzy, not sleepy")
+        await pg.select_option('#charSel','pooltoy');await pg.wait_for_timeout(800)
+        check(await pg.evaluate("PTH.L.LK.f===1&&PTH.L.LK.holes.length===0&&document.querySelector('#ptPanel #pt_fsLeak').hidden"),"the first pooltoy stays sealed")
+        check(not errs,"no page errors %s"%errs[:1]); await b.close()
+    print("\n%d failures"%len(fails));sys.exit(1 if fails else 0)
+asyncio.run(main())
