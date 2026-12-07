@@ -307,11 +307,13 @@ function buildFloat(kind){const T=[],Bl=[],Po=[],AX=[],uni=kind==="unicorn";
  else{const c=at(0,2,2);ball(c,12,0,1);hd={c,s,u,f,r:12,yaw:1.08,up:0.28,w:0.47};
   chain([at(0,0,8),at(0,-1,18)],[7.6,6],3,1);chain([at(0,-1,18),at(0,-5,24),at(0,-13,27)],[6.1,5,2.2],2,1);   // the hooked beak
   if(S.sides==="wings")for(const k of [1,-1])chain([[k*47,31,14],[k*53,35,-8],[k*50,39,-32]],[10,10.5,4],1,0)}   // little wings on the ring, if chosen instead of the handles
- // the handles: a hollow loop on each side of the ring, open to it at both ends, so water and air run through. The
+ // the handles: a small squarish hollow loop on each side of the ring, open to it at both ends, so water and air run through. The
  // flamingo can have its wings instead (Sides)
  if(uni||S.sides!=="wings")for(const k of [1,-1]){const m=k>0?7:8,hc=uni?6:1,Q=[];
-  for(let i=0;i<=8;i++){const a=i/8*Math.PI;Q.push([k*(44+9*Math.sin(a)),30+17*Math.pow(Math.sin(a),0.7),17*Math.cos(a)])}
-  chain(Q,Q.map(()=>4.8),hc,m,0);Bl[Bl.length-1].m=0;Bl[Bl.length-1].c=0;Po.push({a:0,b:m,p:Q[8],r:4.8-SKIN})}
+  const hp_=(z,h)=>Q.push([k*(45+h*0.35),31+h,z]),cr=5.5;hp_(11,0);   // two posts and a straight grip, joined by round corners (radius cr)
+  for(const e of [1,-1])for(let i=0;i<=4;i++){const a=(e>0?i:4-i)/4*Math.PI/2;hp_(e*(11-cr+cr*Math.cos(a)),12.8-cr+cr*Math.sin(a))}
+  hp_(-11,0);
+  chain(Q,Q.map(()=>3.4),hc,m,0);Bl[Bl.length-1].m=0;Bl[Bl.length-1].c=0;Po.push({a:0,b:m,p:Q[Q.length-1],r:3.4-SKIN})}
  // the tail
  const tw=FP.tail;
  if(uni)chain([0,1,2,3,4,5].map(i=>[Math.sin(tw*i*0.35)*i*9,[26,36,42,40,32,24][i],-RINGR-[6,12,21,31,38,42][i]]),[8,8.5,9,8.5,7,3.5],[3,4,5],6,0);
