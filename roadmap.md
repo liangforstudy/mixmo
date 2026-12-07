@@ -134,6 +134,7 @@ In progress / follow-ups:
   three sizes (tap to poke), valve, streams, puffs, puddles, going weak, limp and flat, Patch and refill; Carpet floor (the
   default). Off by default: leaks push him, sounds. Code: `leakStep`, `pokeRay`, `spillStep`, `leakDraw`; test:
   `tests/pooltoy/leaks.py`. Not yet: the first Pooltoy; spikes and popping (PF-3).
+- [ ] **PF-3c** Pick up, toss and fling the crumpled pile (user, 2026-12-07): by other characters, and by hand in a dev mode.
 - [x] **PF-3b** The crumpled pile (2026-12-07): empty, a cloth sheet cut from his own outline crumples into a pile; Crumpled /
   Laid flat; God mode (the pile wriggles, inches along, spins). Printed eyes show through from behind. Code: `crBake`, `crStep`, `crDraw`.
 - [ ] **PF-3** Leaks and popping. Decided (user, 2026-12-07; replaces older notes where they differ):

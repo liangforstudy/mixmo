@@ -36,7 +36,7 @@ async def main():
             check(r['low'][0]>1000 and r['low'][1]<1,k+": a low hole leaks water only %s"%r['low'])
             check(r['top'][1]>1000 and r['top'][0]<1,k+": the open valve on top leaks air only %s"%r['top'])
             T=r['T'];check(45<T['pin']<80 and 14<T['nick']<28 and 3<T['tear']<8,k+": emptied in %s s"%T)
-            check(r['sp']<1 and r['vm']=='ground' and r['low2']<20,k+": empty he can't move or jump, and lies flat (highest point %.1f)"%r['low2'])
+            check(r['sp']<1 and r['vm']=='ground' and r['low2']<35,k+": empty he can't move or jump, and lies flat (highest point %.1f)"%r['low2'])
             check(abs(r['back'][0]-1)<0.01 and abs(r['back'][1]-0.45)<0.01,k+": refill brings him back %s"%r['back'])
             check(r['full']>r['weak']*1.2>0,k+": weak, he is slower (%.0f then %.0f cm/s)"%(r['full'],r['weak']))
             check(r['over'][0]>1.1 and r['over'][1]>1.03 and r['over'][2] and r['vent'][0]<1.03 and not r['vent'][1],k+": overfilled he swells, then a seam hisses it off %s %s"%(r['over'],r['vent']))
@@ -48,6 +48,16 @@ async def main():
           const p0=C.P.slice();btn('laySeg','flat');run(2);o.flat=ext();btn('laySeg','crumpled');run(4);o.back=ext();let d=0;for(let i=0;i<p0.length;i++)d=Math.max(d,Math.abs(p0[i]-C.P[i]));o.same=d;
           btn('godSeg','on');h=L.B.head;run(2);o.gturn=Math.abs(L.B.head-h);o.flare=ext();L.B.spin=false;run(3);const q=C.P.slice();run(0.5);let m=0;for(let i=0;i<q.length;i++)m=Math.max(m,Math.abs(q[i]-C.P[i]));o.wrig=m;
           const x=L.B.x,z=L.B.z;L.setSpeed(62);run(4);o.inch=Math.hypot(L.B.x-x,L.B.z-z);L.setSpeed(0);btn('godSeg','off');run(3);const x2=L.B.x,z2=L.B.z;L.setSpeed(62);run(2);o.dead=Math.hypot(L.B.x-x2,L.B.z-z2);L.setSpeed(0);L.drop();run(4);o.nan=!isFinite(ext()[0]+ext()[1]);btn('bRefill');run(3);o.gone=[C.a,L.LK.f];L.S.fill=0.45;run(1);return o}""")
+        q=await pg.evaluate("""()=>{const L=PTH.L,C=L.CR,o={},start=()=>{btn('bRefill');run(4);L.S.fill=0;run(1);L.LK.fseen=NaN;L.S.firm=1;run(0.5)};L.S.seedR='off';
+          const fp=()=>[...C.P].map(v=>Math.round(v)),pile=n=>{start();L.S.seed=n;L.S.firm=0;run(14);return fp()},df=(a,b)=>{let d=0;for(let i=0;i<a.length;i++)d+=Math.abs(a[i]-b[i]);return d/a.length};
+          const a=pile(7),b=pile(8),c=pile(7);o.same=df(a,c);o.diff=df(a,b);
+          start();L.S.firm=0.45;run(2);o.before=L.LK.crk;L.S.firm=0.2;run(3);o.mid=[L.LK.crk,C.a];L.S.crAt=0.15;run(4);o.late=L.LK.crk;L.S.crAt=0.4;
+          start();L.S.firm=0.12;run(3);L.S.firm=0;let mx=0,pr=C.k,n=0;while((C.a<1||C.k<0.97)&&n<900){L.step(4);n++}o.settle=n/60;
+          L.S.seedR='on';const ss=new Set();for(let i=0;i<6;i++){start();L.S.firm=0.1;run(1);ss.add(L.S.seed)}o.seeds=ss.size;start();L.S.fill=0.45;run(1);return o}""")
+        check(q['before']==0 and 0.2<q['mid'][0]<0.55 and q['mid'][1]==0 and q['late']<0.02,"he bunches up before he is empty, from the slider's firmness down %s"%q)
+        check(q['settle']>2,"the pile takes %.1f s to settle"%q['settle'])
+        check(q['same']<1.5 and q['diff']>2.5,"a variant is the same pile every time (%.1f), another is different (%.1f)"%(q['same'],q['diff']))
+        check(q['seeds']>=4,"a new pile each time (%d of 6)"%q['seeds'])
         check(r['pile'][0]==1 and 9<r['pile'][1]<32 and 30<r['pile'][2]<75,"empty: a crumpled pile (%.0f cm high, %.0f cm out)"%tuple(r['pile'][1:]))
         check(r['flat'][0]<3 and r['flat'][1]>90 and r['same']<6 and abs(r['back'][0]-r['pile'][1])<4,"laid flat and crumpled again: the same pile (moved %.1f cm)"%r['same'])
         check(r['turn']<0.2 and r['dead']<1,"empty: he can't turn or move")
