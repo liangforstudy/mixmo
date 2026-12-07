@@ -288,13 +288,13 @@ function buildFloat(kind){const T=[],Bl=[],Po=[],AX=[],uni=kind==="unicorn";
  // the head, in its own directions: f forward, u up, s to his left
  const hp=(uni?-0.25:-0.1)+FP.hp-FP.nb*0.4,f=[Math.sin(FP.hy)*Math.cos(hp),Math.sin(hp),Math.cos(FP.hy)*Math.cos(hp)],s=norm(cross([0,1,0],f)),u=cross(f,s);
  const at=(x,y,z)=>[0,1,2].map(i=>p[i]+s[i]*x+u[i]*y+f[i]*z);let hd;
- if(uni){const c=at(0,4,2);ball(c,14,0,1);hd={c,s,u,f,r:14,yaw:1.02,up:0.4,w:0.47};
+ if(uni){const c=at(0,4,2);ball(c,14,0,1);hd={c,s,u,f,r:14,yaw:1.02,up:0.4,w:0.45};
   chain([at(0,1,5),at(0,-5,23)],[10.5,8.2],0,1);ball(at(0,-5.5,24),8.8,1,1);
   for(const k of [1,-1])chain([at(k*8,14,-1),at(k*11.5,25,-3)],[4.6,1.6],k>0?0:0,1);
   for(let i=0;i<5;i++)tube(at(0,15+i*5,8+i*2.2),at(0,20+i*5,10.2+i*2.2),4.8-i*0.8,3.2-i*0.65,2,1);ball(at(0,40,19),0.9,2,1);   // the horn, in steps
   ball(at(0,18.5,0),6.5,3,1);ball(at(0,14,-10),7,4,1);
   for(let i=n;i>0;i--){const d=norm(sub(P[i],P[i-1])),b=norm(cross(d,[1,0,0]));ball(sub(P[i],mul(b,NR[i]*-0.8*(b[2]>0?-1:1))),6.8,3+(n-i+2)%3,1)}}   // the mane, down the back of the neck
- else{const c=at(0,2,2);ball(c,12,0,1);hd={c,s,u,f,r:12,yaw:1.08,up:0.28,w:0.5};
+ else{const c=at(0,2,2);ball(c,12,0,1);hd={c,s,u,f,r:12,yaw:1.08,up:0.28,w:0.47};
   chain([at(0,0,8),at(0,-1,18)],[7.6,6],3,1);chain([at(0,-1,18),at(0,-5,24),at(0,-13,27)],[6.1,5,2.2],2,1);   // the hooked beak
   for(const k of [1,-1])chain([[k*47,31,14],[k*53,35,-8],[k*50,39,-32]],[10,10.5,4],1,0)}   // little wings on the ring
  // the tail
@@ -373,13 +373,12 @@ function eyeTick(dt){if(!isF())return;
   if(EY.seq.length){e=EY.seq[0][0];if((EY.seq[0][1]-=dt)<=0)EY.seq.shift()}}
  else EY.seq.length=0;
  EY.now=e}
-// The eye's drawing (user's sketch, 2026-12-07), in the sketch's own coordinates: a tall arch, open at the bottom, with a
-// lid line outside it; the iris is a smaller arch against the front edge, light blue over a dark blue crescent; no
+// The eye's drawing (user's sketch, 2026-12-07), in the sketch's own coordinates: a tall arch, open at the bottom, with one
+// clean outline; the iris is a smaller arch against the front edge, light blue over a dark blue crescent; no
 // pupil. Forward is to the left. The highlight is not on the sheet: the shader adds it, so it can follow the light.
-const EYEP={eye:"M104 815C85 770 68 690 70 635C72 540 85 440 112 335C125 285 140 245 160 215C200 178 270 172 330 178C400 185 440 255 487 355C505 420 540 640 562 758C500 775 440 780 388 785C300 805 200 825 104 815Z",
- lid:"M104 815C50 690 45 520 70 370C85 270 120 225 160 205C200 165 270 143 325 146C420 150 480 230 510 340C540 450 545 600 572 778",
- inner:"M104 815C85 770 68 690 70 635C72 540 85 440 112 335C125 285 140 245 160 215C200 178 270 172 330 178C400 185 440 255 487 355C505 420 540 640 562 758",
- iris:"M120 353C160 328 205 315 245 350C300 400 325 490 367 650C378 700 376 750 375 795",irisF:"L375 850L0 850L0 353Z",
+const EYEP={eye:"M74 752C56 640 56 490 62 410C78 235 165 150 290 150C435 150 525 290 542 490C550 590 552 690 552 790C400 800 220 790 74 752Z",
+ line:"M74 752C56 640 56 490 62 410C78 235 165 150 290 150C435 150 525 290 542 490C550 590 552 690 552 815",
+ iris:"M40 440C90 345 185 305 245 350C300 400 325 490 367 650C378 700 376 750 375 795",irisF:"L375 850L0 850L0 440Z",
  cres:"M60 620C90 700 150 756 237 756C330 752 340 710 372 645",cresF:"L400 850L0 850L0 620Z"};
 const EYEBOX=[30,120,570,725];   // the part of the sketch one cell shows: x, y, width, height
 // the sheet, and with mask: only where the iris shows (white), which is where the highlight may be
@@ -399,13 +398,13 @@ function eyeSheet(mask){const Z=224,c=document.createElement("canvas");c.width=Z
     const small=nm==="wide"||nm==="strained";
     if(small){g.save();const e=new Path2D();e.ellipse(215,570,165,225,0,0,7);g.clip(e);g.fillStyle=mask?"#fff":"#2adfff";g.fill(e);if(!mask){g.fillStyle="#0049bf";g.fill(P(EYEP.cres+EYEP.cresF))}line(EYEP.cres);g.restore();g.stroke(e)}
     else{g.fillStyle=mask?"#fff":"#2adfff";const ip=P(EYEP.iris+EYEP.irisF);g.fill(ip);g.save();g.clip(ip);if(!mask){g.fillStyle="#0049bf"}else g.fillStyle="#000";g.fill(P(EYEP.cres+EYEP.cresF));line(EYEP.cres);g.restore();line(EYEP.iris)}}
-   g.restore();line(EYEP.inner);if(!edge)line(EYEP.lid);
+   g.restore();line(EYEP.line);
    g.restore();if(edge){g.lineWidth=30;line(edge)}}
   g.restore()});return c}
 // two patches of the head's own ball, a hair above the skin, carrying the sheet; the highlight is drawn by the shader
 function eyeMesh(kind,hd){if(EY.mesh[kind])return EY.mesh[kind];const T=R3.T,G=12,pos=[],uv=[],sd=[],ix=[],ax=[];
  for(const s of [1,-1]){const d=norm([s*Math.sin(hd.yaw)*Math.cos(hd.up),Math.sin(hd.up),Math.cos(hd.yaw)*Math.cos(hd.up)]),tu=norm(cross([0,1,0],d)),tv=cross(d,tu),o=pos.length/3;ax.push({s,d,tu,tv});
-  for(let j=0;j<=G;j++)for(let i=0;i<=G;i++){const x=(i/G*2-1),y=(j/G*2-1),q=mul(norm(add(d,add(mul(tu,x*hd.w),mul(tv,y*hd.w*1.28)))),hd.r*1.025);pos.push(...q);uv.push(s>0?i/G:1-i/G,j/G);sd.push(s)}
+  for(let j=0;j<=G;j++)for(let i=0;i<=G;i++){const x=(i/G*2-1),y=(j/G*2-1),q=mul(norm(add(d,add(mul(tu,x*hd.w),mul(tv,y*hd.w*1.4)))),hd.r*1.025);pos.push(...q);uv.push(s>0?i/G:1-i/G,j/G);sd.push(s)}
   for(let j=0;j<G;j++)for(let i=0;i<G;i++){const a=o+j*(G+1)+i;ix.push(a,a+1,a+G+1,a+1,a+G+2,a+G+1)}}
  const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setAttribute("side",new T.Float32BufferAttribute(sd,1));g.setIndex(ix);
  const tex=c=>{const t=new T.CanvasTexture(c);t.generateMipmaps=false;t.minFilter=T.LinearFilter;t.anisotropy=4;return t};
