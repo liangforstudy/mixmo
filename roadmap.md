@@ -64,7 +64,7 @@ In progress / follow-ups:
 - **Floats and pooltoy water** (2026-12-07; what was done is in `docs/roadmap-done.md`, "Floats, leaks, crumpling and the
   particle test"). Built: PF-1, PF-3a, PF-3b, PW-1. What's left, none of it started:
   - **PW-2** done 2026-12-07: the 40 fps was his inside picture (15 ms a frame); now 1.6 ms, 59 fps. Re-run the full test next.
-  - **PW-3** Splashy, **PW-4** Real with disappearing particles, **PW-5** the pond's water.
+  - **PW-3** Splashy (planned: `docs/pw3-splashy-plan.md`), **PW-4** Real with disappearing particles, **PW-5** the pond's water.
   - **PF-3c**, W1 to W8: pick up, toss, wear, dress, fold, shelve, torches. Starts with W1, dev mode. Waiting for go.
   - **PF-2** the pond, then rivers. **PF-3** spikes and popping; leaks on the first Pooltoy (W6 needs them).
   - Smaller: poke by tapping needs refining (user: later); the user's green dragon (he directs it); the drawer he expected
@@ -1078,6 +1078,9 @@ Steps:
   resolution is optional: quarter size made no difference on the iPhone in PW-2 (step L). The readout says "Saver" so it
   isn't taken for a slowdown. Done when: Saver holds 30 fps steadily, and the 1-minute and full tests note which mode ran.
 - [ ] **PW-3** Splashy, in the block (so also in Mixmo), and the splash when he lands in a puddle or the pond.
+  Planned 2026-12-07: `docs/pw3-splashy-plan.md`. S1 drops thrown from the surface (where the wave grid moves up fast),
+  bouncing off the skin (`pwSd`) and rippling back in; S2 the pebble and free fall (P2-i, folded in); S3 drawing; S4 puddle
+  splash (pond waits for PF-2); S5 switch, Mixmo, `splashy.py`, iPhone. Four questions for the user in the plan.
 - [ ] **PW-4** Real, scaling itself down. In busy scenes particles "mysteriously disappear" while the water level stays (user):
   the level comes from his litres, not the count. (default) The deepest go first, with today's water filling in behind
   them; a few at a time as the frame rate drops, back from underneath when it recovers; brought back just before flips and
