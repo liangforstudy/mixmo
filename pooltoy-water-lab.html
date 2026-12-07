@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Pooltoy Water Lab</title>
+<meta name="claude:search" content="A 3D lab of water sloshing inside a see-through inflatable pool toy. Press test moves, shake him with a finger, and run frame-rate tests of particle water on a phone. A physics sandbox and benchmark.">
 <style>
 :root{--ink:#12303b;--bg:#e9f5f8;--panel:#f6fbfc;--btn:#d5ebf1;--accent:#0a7ea4;--warn:#b3402a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -90,6 +91,7 @@ html.game:not(.fine) #stickZone{display:block}
 
 <fieldset id="pwBox"><legend>Particle water test</legend>
 <div class="row"><button id="pwGo" style="flex:1">Start the iPhone test</button></div>
+<div class="row"><button id="pwFix" style="flex:1">Find the 40 fps cost (1 minute)</button></div>
 <p class="sub" id="pwMsg" style="opacity:1;font-weight:600" aria-live="polite"></p>
 <p class="sub">How many real water particles can this phone run? The test tries more and more of them inside him, first with the processor, then with the graphics chip, and then runs 3 minutes to see whether the phone slows down when hot. About 5 minutes. Turn Low Power Mode off, and keep this page open.</p>
 <div id="pwOut" hidden><textarea id="pwText" readonly aria-label="Test result" style="width:100%;font:16px/1.35 ui-monospace,Menlo,Consolas,monospace;border:2px solid var(--ink);border-radius:10px;padding:8px"></textarea>
@@ -1882,6 +1884,7 @@ LAB.game={STICK,GKEYS,gameInput,gameStep,modeUI,get REV(){return REV},get STICKS
 // The normal water is hidden, not removed: it goes on underneath and comes back when the particles are switched off.
 // =====================================================================
 const PW={on:false,kind:"gpu",N:5000,M:null,wl:[0,0,0],al:[0,0,0],f:null,ms:0,t:0,q:null};
+const PWX={inside:1,upload:1,sim:1,draw:1,blur:1,comp:1,depth:1,res:1};   // PW-2: parts the 1-minute test switches off
 const PWC={HS:4,PAD:8,SUB:2,IT:16,FLIP:0.96,TW:512,K:0.3,CAP:100000};   // HS: the inside picture's cell; PAD: how far outside it is known; SUB, IT: steps a frame, pressure rounds a step
 // his own frame: M takes his own points to the view's, Mi the other way, R is M without the squash
 function pwFrame(dt){const o=XF([0,0,0]),c=[[1,0,0],[0,1,0],[0,0,1]].map(v=>sub(XF(v),o)),d=dot(c[0],cross(c[1],c[2]))||1;
@@ -2052,7 +2055,7 @@ const pwG={
    proj:pwMat(PW_VS,PW_FS.proj,{...c(),tU:t(g.F.textures[1]),tQ:t()},NO),move:pwMat(PW_VS,PW_FS.move,{...c(),tP:t(),tV:t(),tO:t(g.F.textures[0]),tU:t(g.U.texture),t0:t(g.p0),rad:t(PW.r)},NO)};
   PW.g=g;const rd0=rd.getRenderTarget(),cc=new T.Color();rd.getClearColor(cc);const ca=rd.getClearAlpha();rd.setClearColor(0,0);for(const q of g.P){rd.setRenderTarget(q);rd.clear(true,false,false)}rd.setRenderTarget(rd0);rd.setClearColor(cc,ca)},
  free(){const g=PW.g;if(!g)return;for(const q of [...g.part,g.A,g.F,g.D,...g.P,g.U,g.p0,g.v0,g.ts])q.dispose();for(const k in g.m)g.m[k].dispose();PW.g=null},
- run(dt){const g=PW.g,m=g.m,T=R3.T,rd=R3.rd,s=dt/PWC.SUB;g.ts.needsUpdate=true;
+ run(dt){const g=PW.g,m=g.m,T=R3.T,rd=R3.rd,s=dt/PWC.SUB;if(PWX.upload)g.ts.needsUpdate=true;
   const cc=new T.Color();rd.getClearColor(cc);const ca=rd.getClearAlpha(),ac=rd.autoClear;rd.autoClear=false;rd.setClearColor(0,0);
   m.force.uniforms.f.value.set(...PW.f);m.force.uniforms.wl.value.set(...PW.wl);m.force.uniforms.al.value.set(...PW.al);m.force.uniforms.mid.value.set(-PW.O[0],HC-PW.O[1],-PW.O[2]);
   for(const k in m)m[k].uniforms.dt.value=s;m.div.uniforms.K.value=PWC.K*PW.h/s;
@@ -2070,7 +2073,7 @@ function pwDrawMake(){const T=R3.T;pwQuad();if(!PW.d){const t=()=>({value:null})
   const cm=pwMat(PW_FS.compV,PW_FS.comp,{tQ:t(),uPr:m4(),uV:m4(),uVi:m4(),D0:f(),uL:U.uL,uShallow:U.uShallow,uDeep:U.uDeep,uSurf:U.uSurf},{transparent:true,blending:T.NoBlending,depthTest:true,depthWrite:true});
   d.comp=new T.Mesh(PW.q.g,cm);d.comp.frustumCulled=false;d.comp.renderOrder=15;R3.sc.add(d.comp)}
  PW.d.pt=pwPart(PW.p)}
-function pwDraw(tex){const T=R3.T,rd=R3.rd,d=PW.d,cm=R3.cm,sz=rd.getDrawingBufferSize(new T.Vector2()),w=Math.max(2,sz.x>>1),h=Math.max(2,sz.y>>1);
+function pwDraw(tex){const T=R3.T,rd=R3.rd,d=PW.d,cm=R3.cm,sz=rd.getDrawingBufferSize(new T.Vector2()),w=Math.max(2,sz.x>>PWX.res),h=Math.max(2,sz.y>>PWX.res);
  if(!d.rt||d.w!==w||d.hh!==h){if(d.rt)d.rt.forEach(r=>r.dispose());d.w=w;d.hh=h;d.rt=[0,1].map(()=>new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:false,generateMipmaps:false}))}
  const c=PW.c,O=PW.O,o=add(PW.o,[0,1,2].map(i=>c[0][i]*O[0]+c[1][i]*O[1]+c[2][i]*O[2])),D0=cm.position.length(),u=d.ball.uniforms,rad=0.85*PW.sp;
  d.M.set(c[0][0],c[1][0],c[2][0],o[0],c[0][1],c[1][1],c[2][1],o[1],c[0][2],c[1][2],c[2][2],o[2],0,0,0,1);
@@ -2079,14 +2082,16 @@ function pwDraw(tex){const T=R3.T,rd=R3.rd,d=PW.d,cm=R3.cm,sz=rd.getDrawingBuffe
  // three.js keeps clear colours within 0..1, so the empty value (1000) is cleared by hand
  rd.setRenderTarget(d.rt[0]);const gl=rd.getContext();gl.clearBufferfv(gl.COLOR,0,[1000,1000,1000,1000]);pwPass(d.ball,d.rt[0],PW.N);
  const b=d.blur.uniforms;b.sig.value=2*rad;const px=Math.max(1,Math.round(rad*cm.projectionMatrix.elements[5]*h/D0/4));let cur=0;
- for(let i=0;i<4;i++){const k=px*(i<2?1:0.5)|0||1;b.dir.value.set(i%2?0:k,i%2?k:0);b.tQ.value=d.rt[cur].texture;cur^=1;pwPass(d.blur,d.rt[cur])}
+ for(let i=0;i<(PWX.blur?4:0);i++){const k=px*(i<2?1:0.5)|0||1;b.dir.value.set(i%2?0:k,i%2?k:0);b.tQ.value=d.rt[cur].texture;cur^=1;pwPass(d.blur,d.rt[cur])}
  rd.setRenderTarget(null);rd.autoClear=ac;rd.setClearColor(cc,ca);
- const q=d.comp.material.uniforms;q.tQ.value=d.rt[cur].texture;q.uPr.value.copy(cm.projectionMatrix);q.uV.value.copy(cm.matrixWorldInverse);q.uVi.value.copy(cm.matrixWorld);q.D0.value=D0;d.comp.visible=true}
+ const q=d.comp.material.uniforms;q.tQ.value=d.rt[cur].texture;q.uPr.value.copy(cm.projectionMatrix);q.uV.value.copy(cm.matrixWorldInverse);q.uVi.value.copy(cm.matrixWorld);q.D0.value=D0;d.comp.visible=!!PWX.comp;
+ if(!d.cmZ){d.cm1=d.comp.material;d.cmZ=d.cm1.clone();d.cmZ.fragmentShader=d.cm1.fragmentShader.replace(/gl_FragDepth=[^;]*;/,"");d.cmZ.depthTest=d.cmZ.depthWrite=false;d.cmZ.uniforms=q}
+ d.comp.material=PWX.depth?d.cm1:d.cmZ}
 // once a frame, just before the picture: pass 0 for no movement
 function pwTick(dt){if(!PW.on)return;if(S.shape!==PW.shape){pwPlay("off");return}
- const t0=performance.now();pwFrame(dt);pwInside(false);const tex=dt>0||!PW.tex?(PW.kind==="gpu"?pwG:pwC).run(dt||1/60):PW.tex;PW.tex=tex;pwDraw(tex);PW.ms+=(performance.now()-t0-PW.ms)*0.1}
+ const t0=performance.now();pwFrame(dt);if(PWX.inside)pwInside(false);const tex=(dt>0||!PW.tex)&&(PWX.sim||!PW.tex)?(PW.kind==="gpu"?pwG:pwC).run(dt||1/60):PW.tex;PW.tex=tex;if(PWX.draw)pwDraw(tex);else if(PW.d)PW.d.comp.visible=false;PW.ms+=(performance.now()-t0-PW.ms)*0.1}
 PW.prev=0;PRE_DRAW=()=>{const now=performance.now(),dt=Math.min(1/30,Math.max(0.004,(now-PW.prev)/1000));PW.prev=now;
- try{pwTestTick(now);if(PW.on)pwTick(paused?0:dt)}catch(e){console.error(e);const k=PW.kind,n=PW.N;try{pwStop()}catch(_){}pwFailed(k,n,e)}};
+ try{pwTestTick(now);pwFixTick(now);if(PW.on)pwTick(paused?0:dt)}catch(e){console.error(e);const k=PW.kind,n=PW.N;try{pwStop()}catch(_){}pwFailed(k,n,e)}};
 
 // ---------- the test ----------
 const PWL=[1000,2000,3000,4000,5000,7500,10000,15000,20000,30000,40000,50000,70000,100000],PWN={cpu:"Processor",gpu:"Graphics chip"};
@@ -2145,9 +2150,48 @@ function pwFinish(msg,stop){const R=PT.run;if(!R)return;PT.run=null;pwKeep(null)
  $("pwGo").textContent="Start the iPhone test";pwShowOut(pwReport(R));pwSay(msg||(stop?"Stopped. The result so far is below.":"Finished. Copy the result below and send it to Claude."));$("bot").scrollTop=Math.max(0,$("pwBox").offsetTop-$("bot").offsetTop)}
 $("pwGo").onclick=()=>PT.run?pwFinish("",true):pwTestStart();
 $("pwCopy").onclick=async()=>{const t=$("pwText"),b=$("pwCopy");let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){t.focus();t.select();t.setSelectionRange(0,t.value.length);try{ok=document.execCommand("copy")}catch(_){}}b.textContent=ok?"Copied":"Select the text and copy it";setTimeout(()=>b.textContent="Copy the result",2500)};
+
+// ---------- PW-2: the 1-minute test. 1,000 particles on the graphics chip, one part switched off at a time ----------
+const PFS=[
+ ["A","No particles",{off:1}],["B","All on (1,000, graphics chip)",{}],
+ ["C","No inside picture each frame",{inside:0}],["D","No inside picture upload",{upload:0}],
+ ["E","Simulation frozen",{sim:0}],["F","Simulation: 1 step a frame, not 2",{SUB:1}],["G","Pressure: 4 rounds, not 16",{IT:4}],
+ ["H","No drawing (simulation only)",{draw:0}],["I","Drawing without smoothing",{blur:0}],["J","Drawing without the final water picture",{comp:0}],
+ ["K","Final picture without depth (looks wrong)",{depth:0}],["L","Drawing at quarter size",{res:2}],
+ ["M","Only switched on (no picture, sim, drawing)",{inside:0,sim:0,draw:0}]];
+const PF={run:null,X0:{...PWX},C0:{SUB:PWC.SUB,IT:PWC.IT}};
+function pfSet(o){Object.assign(PWX,PF.X0);PWC.SUB=PF.C0.SUB;PWC.IT=PF.C0.IT;for(const k in o){if(k in PWX)PWX[k]=o[k];if(k==="SUB"||k==="IT")PWC[k]=o[k]}}
+function pfStep(){const R=PF.run,s=PFS[R.i];pfSet(s[2]);if(s[2].off)pwStop();else if(!PW.on&&!pwStart("gpu",1000)){pfEnd("The particles couldn't start.");return}
+ R.t0=performance.now();R.fr=[];R.ms=[];pwSay(s[0]+". "+s[1]+"  ("+(PFS.length-R.i)*Math.round((R.warm+R.dur)/1000)+" s left)")}
+function pwFixStart(o){o=o||{};if(!R3.ok){pwSay("The 3D view isn't running, so there's nothing to test.");return}if(PT.run)pwFinish("",true);
+ pwPlay("off");if(S.mode!=="lab")$("modeSeg").querySelector('[data-v="lab"]').click();seqStop();unpause();$("vTop").querySelector('[data-r="1"]').click();if(!isF())LAB.setShape("unicorn");
+ if(LK.holes.length||LK.f<0.97)$("bRefill").onclick();if(S.fill<0.2)S.fill=0.45;
+ PF.run={i:0,res:[],warm:o.warm||1200,dur:o.dur||3400,mv:0};$("pwFix").textContent="Stop";$("pwOut").hidden=true;
+ try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>{if(PF.run)PF.run.wake=w;else w.release()}).catch(()=>{})}catch(e){}pfStep()}
+function pwFixTick(now){const R=PF.run;if(!R)return;const d=R.lastT?now-R.lastT:0;R.lastT=now;
+ if(document.hidden||d>1500){R.t0+=d;R.fr=[];return}
+ if(!R.t00){R.t00=now;R.mt=0}pwMoves(R,now);const el=now-R.t0;
+ if(el>R.warm){R.fr.push(d);if(PW.on)R.ms.push(PW.ms)}
+ if(el>R.warm+R.dur){const s=pwStat(R.fr);R.res.push({s:PFS[R.i],...s,ms:R.ms.length?R.ms.reduce((a,b)=>a+b,0)/R.ms.length:0});if(++R.i>=PFS.length)pfEnd();else pfStep()}}
+function pfVerdict(r){const g=id=>r.find(x=>x.s[0]===id);if(r.length<PFS.length)return "";const A=g("A"),B=g("B"),L=[];
+ if(B.fps>=55)return "All on already runs at "+B.fps.toFixed(0)+" fps this time: the 40 didn't show up. Run it again, or the full test, to compare.";
+ const top=r.filter(x=>!"AB".includes(x.s[0])).map(x=>({x,g:x.fps-B.fps})).sort((a,b)=>b.g-a.g);
+ for(const {x,g} of top.slice(0,4))if(g>=3)L.push("- "+x.s[0]+" ("+x.s[1]+"): "+(g>=0?"+":"")+g.toFixed(0)+" fps"+(x.fps>=Math.min(55,A.fps-3)?", back to full speed":""));
+ if(!L.length)L.push("- No single part brings it back: the cost is somewhere else.");
+ const M=g("M");if(M&&M.fps<Math.min(50,A.fps-5))L.push("- Even with everything off (M) it stays at "+M.fps.toFixed(0)+": the cost is in having the particle water switched on at all (the hidden normal water, or the extra drawing setup), not in its parts.");
+ return "Biggest gains over All on ("+B.fps.toFixed(0)+" fps):\n"+L.join("\n")}
+function pfReport(R){const L=["POOLTOY PARTICLE TEST, PW-2 (where the 40 fps comes from)",new Date().toISOString().slice(0,16).replace("T"," ")+" UTC"];
+ for(const x of R.res)L.push(x.s[0]+". "+x.s[1]+": "+x.fps.toFixed(0)+" fps (slowest frames "+x.low.toFixed(0)+")"+(x.ms?", particle code "+x.ms.toFixed(1)+" ms":""));
+ if(R.stopped)L.push("(stopped early)");const v=pfVerdict(R.res);if(v)L.push("",v);
+ const sz=R3.ok?R3.rd.getDrawingBufferSize(new R3.T.Vector2()):{x:0,y:0};
+ L.push("","Body: "+S.shape+", "+(waterNow()/1000).toFixed(0)+" L of water","View: "+sz.x+" x "+sz.y+" px, "+(PW.f32===undefined?"":PW.f32?"full":"half")+" precision","Chip: "+(R3.ok?pwGpuName():"?"),navigator.userAgent);return L.join("\n")}
+function pfEnd(msg,stop){const R=PF.run;if(!R)return;PF.run=null;pfSet({});pwStop();setSpeed(0);B.spin=false;if(R.wake)R.wake.release().catch(()=>{});R.stopped=!!stop;
+ $("pwFix").textContent="Find the 40 fps cost (1 minute)";if(R.res.length)pwShowOut(pfReport(R));pwSay(msg||(stop?"Stopped. The result so far is below.":"Finished. Copy the result below and send it to Claude."));
+ $("bot").scrollTop=Math.max(0,$("pwBox").offsetTop-$("bot").offsetTop)}
+$("pwFix").onclick=()=>PF.run?pfEnd("",true):pwFixStart();
 // ---------- playing with them ----------
 function pwSeg(v){$("pwSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===v))}
-function pwPlay(v){pwSeg(v);if(v==="off"){pwStop();return}if(PT.run)pwFinish("",true);const n=PWPL[+$("pwN").value];pwSeg(v);if(!pwStart(v,n))pwSeg("off");else pwSay(pwFmt(n)+" particles, "+PWN[v].toLowerCase()+".")}
+function pwPlay(v){pwSeg(v);if(v==="off"){pwStop();return}if(PF.run)pfEnd("",true);if(PT.run)pwFinish("",true);const n=PWPL[+$("pwN").value];pwSeg(v);if(!pwStart(v,n))pwSeg("off");else pwSay(pwFmt(n)+" particles, "+PWN[v].toLowerCase()+".")}
 const PWPL=[500,...PWL.slice(0,-2)];
 $("pwN").max=PWPL.length-1;$("pwN").value=PWPL.indexOf(5000);const pwNT=()=>$("pwNv").textContent=pwFmt(PWPL[+$("pwN").value]);pwNT();
 $("pwN").oninput=pwNT;$("pwN").onchange=()=>{if(PW.on&&!PT.run)pwPlay(PW.kind)};
@@ -2155,7 +2199,7 @@ $("pwSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>pwPlay(b.dataset.
 $("cv").addEventListener("webglcontextlost",()=>{if(PT.run){PT.run.err="the graphics chip gave up at "+pwFmt(PT.run.N||0);pwFinish("The graphics chip gave up. The result so far is below.")}});
 // the page crashed or was closed in the middle of a test: show what it had
 try{const o=JSON.parse(localStorage.getItem(PWKEY)||"null");if(o&&o.res){pwKeep(null);PW.crash=()=>{pwShowOut(pwReport(o,true));pwSay("The last test didn't finish (the page crashed or was closed). What it found is below.")};setTimeout(()=>PW.crash(),1500)}}catch(e){}
-LAB.pw={PW,PT,PWC,pwStart,pwStop,pwTick,pwTestStart,pwFinish,pwSd,pwFrame,pwInside};
+LAB.pw={PW,PT,PWC,PWX,PF,pwFixStart,pfEnd,pwStart,pwStop,pwTick,pwTestStart,pwFinish,pwSd,pwFrame,pwInside};
 // LAB ONLY end
 r3load();if(H.ownLoop)requestAnimationFrame(frame);
 return LAB;

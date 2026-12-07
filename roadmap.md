@@ -1034,7 +1034,11 @@ Steps:
   both share, and 1,000 -> 40,000 adds only about 7 ms a frame.
 - [ ] **PW-2** Find and fix the fixed cost. Cause not known. Suspects: his inside picture made every frame (`pwInside`, 2.8 ms
   in the test browser, so not enough alone), or the off-screen passes that turn particles into smooth water (`pwDraw`).
-  Plan: a 1-minute test that switches off one part at a time. Suggested goal (Claude; the user hasn't said): 10,000 on the
+  Plan: a 1-minute test that switches off one part at a time.
+  Built 2026-12-07: "Find the 40 fps cost (1 minute)" in the lab's Particle water box (`PWX` switches, `pwFixStart`).
+  13 steps of about 4.6 s at 1,000 particles on the chip: none, all on, then one part off each (inside picture, its
+  upload, simulation frozen / 1 step / 4 pressure rounds, no drawing, no smoothing, no final picture, no depth, quarter
+  size, all three off). Test: `tests/pooltoy/pw2.py`. Waiting for the iPhone result. Suggested goal (Claude; the user hasn't said): 10,000 on the
   chip at 60 fps, which leaves room for the sergal and a second pooltoy. Private browsing and battery are unlikely causes
   (the same run reached 60 fps first); the user may still compare in a normal tab, plugged in.
 - [ ] **PW-3** Splashy, in the block (so also in Mixmo), and the splash when he lands in a puddle or the pond.
