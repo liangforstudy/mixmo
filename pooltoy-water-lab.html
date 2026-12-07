@@ -124,6 +124,9 @@ html.game:not(.fine) #stickZone{display:block}
 <div class="row"><span class="lbl">Poke him (tap his skin)</span></div><div class="row"><div class="seg five" id="pokeSeg"><button data-v="off">Off</button><button data-v="pin">Pinhole</button><button data-v="nick">Nick</button><button data-v="tear">Tear</button></div></div>
 <div class="row"><span class="lbl">Valve</span><div class="seg" id="valveSeg"><button data-v="0">Closed</button><button data-v="1">Open</button></div></div>
 <div class="row"><button id="bPatch" style="flex:1">Patch holes</button><button id="bRefill" style="flex:1">Patch and refill</button></div>
+<div class="row"><span class="lbl">When empty</span><div class="seg" id="laySeg"><button data-v="crumpled">Crumpled</button><button data-v="flat">Laid flat</button></div></div>
+<div class="row"><span class="lbl">God mode</span><div class="seg" id="godSeg"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
+<p class="sub">God mode: he keeps his full strength however much he leaks, and even the empty pile is alive and wriggles along.</p>
 <div id="slLeak"></div>
 <div class="row"><span class="lbl">Leaks push him</span><div class="seg" id="nudgeSeg"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
 <div class="row"><span class="lbl">Leak sounds</span><div class="seg" id="sndSeg"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
@@ -179,7 +182,7 @@ const $=id=>document.getElementById(H.prefix+id);
 const KEY="pwlabSettings";
 const DEF={shape:"toy",fill:0.45,alpha:0.4,skin:"#ff9d3c",accent:"#fff1d0",water:"#1fb0ff",readout:"on",mode:"lab",
  zeta:0.1,slosh:0.4,climb:3,surge:3,limbs:"own",flow:2,wave:1,flat:0,wa:1,
- floor:"carpet",want:0.45,firm:1,leak:1,poke:"off",nudge:"off",snd:"off",sides:"handles",eyes:"auto",light:39,u_skin:"#fff4fd",u_accent:"#ffa6d8",f_skin:"#ff6fb0",f_accent:"#ff4d94"};
+ floor:"carpet",want:0.45,firm:1,leak:1,poke:"off",god:"off",lay:"crumpled",nudge:"off",snd:"off",sides:"handles",eyes:"auto",light:39,u_skin:"#fff4fd",u_accent:"#ffa6d8",f_skin:"#ff6fb0",f_accent:"#ff4d94"};
 // each float keeps its own eye type, and each type its own settings (the Eyes section): size, height, roundness, iris,
 // lashes, line, highlight, dizzy spin, slant, corner sharpness, pupil width, whether the pupil reacts, colours
 const EYEDEF={eSize:1,eH:2.6,eR:0.5,eI:1,eL:1,eW:1,eHl:1,eDz:2,eSl:0,eC:0,ePw:0,eRe:"on",iris:"#45a9d6",iris2:"#0049bf"};
@@ -376,7 +379,7 @@ function floatGround(h){const M=8,v=[];let mean=0,px=0,pz=0;const ch=Math.cos(B.
  FL.pitch+=((air?0:-Math.atan(pz))-FL.pitch)*f;FL.roll+=((air?0:Math.atan(px))-FL.roll)*f}
 // ---------- sea lion: reach (flippers swing forward, off the floor), push (planted: they sweep back exactly as fast as
 // he moves over the floor, and shove him along), glide (flippers trail, the floor slows him) ----------
-function floatDrive(h){const F=FLOOR[S.floor]||FLOOR.smooth,go=B.speedT>0&&!LK.limp,run=B.speedT>100,air=B.vm!=="ground";
+function floatDrive(h){const F=FLOOR[S.floor]||FLOOR.smooth,go=B.speedT>0&&(!LK.limp||god()),run=B.speedT>100,air=B.vm!=="ground";
  if(FL.n++%4===0)floatGround(4*h);
  const rough=S.floor==="rocks"?0:FL.rough,want=B.speedT*F.k*(1-0.6*rough)*LK.st;FL.t+=h;FL.clk+=h;
  const to=st=>{FL.st=st;FL.t=0};
@@ -385,7 +388,8 @@ function floatDrive(h){const F=FLOOR[S.floor]||FLOOR.smooth,go=B.speedT>0&&!LK.l
  else if(FL.st==="reach"){if(!go)to("rest");else if(FL.t>(run?0.15:0.28))to("push")}
  else if(FL.st==="push"){if(FP.a[0]<-0.75||FL.t>1.1)to("glide")}
  else if(FL.t>(run?0.12:0.3))to(go?"reach":"rest");
- if(!air){if(FL.st==="push"&&go){const top=want*1.3;if(B.speed<top)B.speed+=(top-B.speed)*(1-Math.exp(-h/0.1))}
+ if(LK.limp){const t=go?B.speedT*0.3*Math.sqrt(F.k)*(0.35+0.65*Math.max(0,Math.sin(CR.t*7.5))):0;B.speed+=(t-B.speed)*(1-Math.exp(-h/(go?0.1:0.25)))}   // the pile inches along (god mode)
+ else if(!air){if(FL.st==="push"&&go){const top=want*1.3;if(B.speed<top)B.speed+=(top-B.speed)*(1-Math.exp(-h/0.1))}
   const b=go?1:1.8;if(FL.st!=="push"||!go||B.speed>want*1.35)B.speed=Math.max(0,B.speed-(B.speed*F.drag+F.mu)*(1+rough)*b*h)}
  // flippers
  const tA=[...FP.a],tE=[0,0,0,0],tT=[0,0,0,0],c=FL.clk;let q=0.06;
@@ -421,7 +425,7 @@ function eyeTick(dt){if(!isF())return;
  if(B.spin)EY.spin+=dt;else{if(EY.spin>1.2)EY.dizzy=2.2;EY.spin=0}
  EY.dizzy=Math.max(0,EY.dizzy-dt);
  const high=B.vm!=="ground"&&(B.y>60||B.vm==="rise"||B.vm==="hold"||!!B.flip);if(EY.air&&B.vm==="ground"){EY.hold=1;EY.air=false}if(high)EY.air=true;EY.hold=Math.max(0,EY.hold-dt);
- let e=S.eyes!=="auto"?EYES.indexOf(S.eyes):EY.ouch>0?4:LK.w>0.82?5:LK.w>0.22?(Math.sin(FL.clk*1.1)>0.75?4:6):high?4:EY.dizzy>0?5:EY.hold>0?3:0;if(e<0)e=0;EY.ouch=Math.max(0,EY.ouch-dt);if(LK.limp)e=2;
+ let e=S.eyes!=="auto"?EYES.indexOf(S.eyes):EY.ouch>0?4:LK.limp&&god()?0:LK.w>0.82?5:LK.w>0.22?(Math.sin(FL.clk*1.1)>0.75?4:6):high?4:EY.dizzy>0?5:EY.hold>0?3:0;if(e<0)e=0;EY.ouch=Math.max(0,EY.ouch-dt);if(LK.limp&&!god())e=2;
  if(e===1){EY.t-=dt;if(EY.t<0){EY.seq=[[2,0.22]];EY.t=1.6+2.4*Math.random()}   // Tired: slow, heavy blinks
   if(EY.seq.length){e=EY.seq[0][0];if((EY.seq[0][1]-=dt)<=0)EY.seq.shift()}}
  else if(e===0){EY.t-=dt;if(EY.t<0){EY.seq=[[1,0.04],[2,0.07],[1,0.05]];if(Math.random()<0.2)EY.seq.push([0,0.08],[1,0.04],[2,0.07],[1,0.05]);EY.t=1.8+3.2*Math.random()}
@@ -508,7 +512,11 @@ function eyeMesh(kind,hd){if(EY.mesh[kind])return EY.mesh[kind];const T=R3.T,G=2
  const v3=k=>({value:ax.map(q=>new T.Vector3(...(k?q[k]:[0,0,0])))});
  const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:{uE:{value:0},uT:{value:0},uQ:{value:new T.Vector4()},uP:{value:new T.Vector4()},uLash:{value:1},uSpin:{value:0},uSc:{value:new T.Vector3()},uD:v3("d"),uTu:v3("tu"),uTv:v3("tv"),uH:v3(),uIris:{value:new T.Vector3()},uIris2:{value:new T.Vector3()}},
   transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,vertexShader:EYE_VS,fragmentShader:EYE_FS}));
- m.userData.ax=ax;m.matrixAutoUpdate=false;m.frustumCulled=false;m.renderOrder=40;m.name="eyes";R3.sc.add(m);return EY.mesh[kind]=m}
+ m.userData.ax=ax;m.matrixAutoUpdate=false;m.frustumCulled=false;m.renderOrder=40;m.name="eyes";R3.sc.add(m);
+ // the print is on see-through skin, so it shows from behind and from inside too: the same eyes, drawn after the far wall and
+ // before the water and the near wall, which then tint or cover them
+ const bm=m.material.clone();bm.uniforms=m.material.uniforms;bm.side=T.DoubleSide;bm.polygonOffset=false;const bk=new T.Mesh(g,bm);bk.frustumCulled=false;bk.renderOrder=12;m.add(bk);
+ return EY.mesh[kind]=m}
 // where each eye's highlight sits: towards the light, as seen from that eye; it shrinks to half on an eye the light can't reach
 function eyeLight(h,q){const L=R3.U.uL.value,l=[L.x,L.y,L.z],w=v=>norm([0,1,2].map(i=>h.s[i]*v[0]+h.u[i]*v[1]+h.f[i]*v[2])),x=dot(l,w(q.tu))*q.s,y=dot(l,w(q.tv)),z=dot(l,w(q.d));
  return[clamp(x*0.4,-0.3,0.36),clamp(y*0.6,-0.35,0.48),clamp((z+0.7)/0.8,0.5,1)*eyeS("eHl"),z]}
@@ -548,7 +556,7 @@ const B={tr:TR_DEF,x:0,z:0,head:0,headT:null,omega:0,spin:false,speed:0,speedT:0
  gy:0,tilt:0,roll:0,y:0,vy:0,vm:"ground",mt:0,pushA:0,pushD:0,sq:0,sqv:0,pitch:0,flip:null,up:false,
  sh:[0,0,0],shv:[0,0,0],grab:null,
  init:false,P:[0,0,0],V:[0,0,0],vel:[0,0,0],acc:[0,0,0],W:[0,0,0]};
-function jump(k){if(B.vm!=="ground")return;if(isF()){if(LK.limp)return;k*=0.3+0.7*LK.st}B.vm="push";B.mt=0;B.pushA=3.2*G*k;B.pushD=0.14;B.vy=0}
+function jump(k){if(B.vm!=="ground")return;if(isF()){if(LK.limp&&!god())return;k*=0.3+0.7*LK.st}B.vm="push";B.mt=0;B.pushA=3.2*G*k;B.pushD=0.14;B.vy=0}
 function drop(){if(B.vm!=="ground")return;B.vm="rise";B.mt=0;B.vy=0}
 function flip(){if(B.flip)return;
  if(isF()){if(B.vm!=="ground"||LK.st<0.6)return;B.flip={t:0,dur:0.85,from:0,to:2*Math.PI};jump(1);return}   // a float goes all the way round, a somersault
@@ -558,6 +566,7 @@ function stepBody(h){
  if(isF())floatDrive(h);else{const t=B.speedT,r=t>B.speed?380:(t===0?1700:600);B.speed+=clamp(t-B.speed,-r*h,r*h)}   // Stop is sudden: about a tenth of a second from a run
  {let wT=0;if(B.spin)wT=6.2;else if(B.headT!==null){const e=B.headT-B.head;wT=clamp(e*B.tr.gain,-B.tr.max,B.tr.max);
    if(Math.abs(e)<0.003&&Math.abs(B.omega)<0.06){B.head=B.headT;B.headT=null;B.omega=0;wT=0}}
+  if(isF()&&LK.limp&&!god()){wT=0;B.headT=null}   // empty, he can't even turn (in god mode the pile can be spun)
   B.omega+=clamp(wT-B.omega,-B.tr.acc*h,B.tr.acc*h);B.head+=B.omega*h}
  B.x+=Math.sin(B.head)*B.speed*h;B.z+=Math.cos(B.head)*B.speed*h;
  B.phase+=(0.5+B.speed*0.0075)*Math.min(1,B.speed/20)*h;B.amp+=(Math.min(1,B.speed/55)-B.amp)*Math.min(1,h/0.12);
@@ -642,7 +651,7 @@ function leakStep(dt){if(!isF()||shared()){LK.flt=0;LK.f=1;LK.w=0;LK.st=1;LK.lim
  const T=Math.max(waterNow()+AIR+Math.max(0,PEND),S.fill!==FILLSEEN&&FILLSEEN===FILLSEEN?S.fill*ROOM:0)/ROOM;let tg=0;
  if(T<0.9995){const need=Math.max(T,flatDet(1));let a=0,b=1;for(let i=0;i<26;i++){const m=(a+b)/2;if(flatDet(m)>=need)a=m;else b=m}tg=a}
  LK.flt=tg>LK.flt?LK.flt+(tg-LK.flt)*(1-Math.exp(-dt/0.15)):tg;
- LK.f=T;LK.w=clamp((0.95-T)/0.8,0,1);LK.st=clamp((T-0.07)/0.8,0,1);LK.limp=T<0.07;
+ LK.f=T;LK.w=clamp((0.95-T)/0.8,0,1);LK.st=S.god==="on"&&T>=0.07?1:clamp((T-0.07)/0.8,0,1);LK.limp=T<0.07;
  LK.swell+=(1+0.5*clamp(T-1,0,0.3)-LK.swell)*(1-Math.exp(-dt/0.2));spillStep(dt)}
 // one drop (or puff of air) out of a hole, in world coordinates (the view follows him; what is spilt does not)
 const vOff=()=>{const pl=H.place?H.place():[0,0,0];return[B.x-pl[0],-pl[1],B.z-pl[2]]};
@@ -688,6 +697,94 @@ function sndTick(){if(!SND.ac)return;const t=SND.ac.currentTime,on=S.snd==="on"&
  SND.air.g.gain.setTargetAtTime(0.12*k(LK.dry),t,0.06);SND.water.g.gain.setTargetAtTime(0.3*k(LK.wet),t,0.06);SND.water.f.frequency.setTargetAtTime(480+380*Math.random(),t,0.05)}
 function leakUI(){const e=$("leakNote");if(!e)return;const n=LK.holes.length,t=!isF()?"Leaks work on the unicorn and flamingo floats for now.":"Firmness "+Math.round(100*LK.f)+"%: "+(LK.refill?"refilling":LK.limp?"empty and limp":LK.f>1.02?"overfilled"+(LK.seam?", a seam is hissing":""):LK.w>0.7?"barely holding on":LK.w>0.1?"getting weak":"firm")+". "+(n?n+(n>1?" holes":" hole"):"No holes")+(LK.wet>0?", leaking water":"")+(LK.dry>0?", leaking air":"")+".";
  if(e.textContent!==t)e.textContent=t}
+
+// =====================================================================
+// The crumpled pile (2026-12-07). Empty, he is a pile of see-through rubber, like dropped clothes (user). His flat outline
+// (worked out from the tubes and balls of his limp pose, so it fits any float) becomes one sheet of cloth: points joined
+// by threads that won't stretch. The sheet is gathered inwards, and having nowhere to go it buckles into folds; his head
+// lands on top, face up. Laid flat / Crumpled (S.lay) is a two-way switch that brings back the same pile.
+// God mode: the pile is alive: it can be spun on the spot, and flares out; a
+// ripple runs through it, it inches along, a corner slaps the floor and the head lifts to look round, eyes open.
+// All in his own directions (x left, z forward), with the floor at y = 0; drawn where he stands.
+// =====================================================================
+const CR={a:0,key:"",t:0,n:0,snap:null,flat:0,still:0};
+const god=()=>S.god==="on";
+function crBake(){const key=S.shape+S.sides;if(CR.key===key)return;CR.key=key;
+ const k0=FP,f0=LK.flt,w0=LK.swell;FP=FP0();FP.dr=1;FP.e=[0,0,0,0];LK.flt=1;LK.swell=1;const loc=buildFloat(S.shape);FP=k0;LK.flt=f0;LK.swell=w0;
+ const W1=FLW[100],ps=[];for(const t of loc.T)ps.push({a:t.a,b:t.b,ra:t.ra*W1*CO[t.m].bw,rb:t.rb*W1*CO[t.m].bw,c:t.c,m:t.m});
+ for(const b of loc.Bl)if(b.m)ps.push({a:b.a,b:b.a,ra:b.r*W1*CO[b.m].bw,rb:b.r*W1*CO[b.m].bw,c:b.c,m:b.m});
+ const one=(p,x,z)=>{const dx=p.b[0]-p.a[0],dz=p.b[2]-p.a[2],l=dx*dx+dz*dz,t=l>1e-6?clamp(((x-p.a[0])*dx+(z-p.a[2])*dz)/l,0,1):0;return Math.hypot(x-p.a[0]-dx*t,z-p.a[2]-dz*t)-(p.ra+(p.rb-p.ra)*t)};
+ const sdf=(x,z)=>{let d=1e9;for(const p of ps)d=Math.min(d,one(p,x,z));return d};
+ let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of ps)for(const q of [p.a,p.b]){x0=Math.min(x0,q[0]-30);x1=Math.max(x1,q[0]+30);z0=Math.min(z0,q[2]-30);z1=Math.max(z1,q[2]+30)}
+ const h=5.2,dz=h*0.866,nx=Math.ceil((x1-x0)/h)+1,nz=Math.ceil((z1-z0)/dz)+1,id=new Int32Array(nx*nz).fill(-1),R=[],C=[],M=[];
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){let x=x0+(i+(j%2)*0.5)*h,z=z0+j*dz;const d=sdf(x,z);if(d>h*0.45)continue;
+  if(d>-h*0.35){const gx=sdf(x+0.5,z)-sdf(x-0.5,z),gz=sdf(x,z+0.5)-sdf(x,z-0.5),g=gx*gx+gz*gz;if(g>0.05){x-=gx/g*d;z-=gz/g*d}}   // the edge follows his outline
+  let c=0,m=0;const inRing=Math.abs(Math.hypot(x,z)-RINGR)<RINGT*W1-5;for(const p of ps)if(one(p,x,z)<0.6&&!(inRing&&p.m>1)&&!(p.m===1&&p.c>2&&S.shape==="unicorn"&&Math.abs(x)>6)){c=p.c;m=p.m}   // (the mane is a stripe down the middle, off his face)
+  id[j*nx+i]=R.length/2;R.push(x,z);C.push(c);M.push(m)}
+ const n=R.length/2,ix=[],E=new Map(),opp=new Map(),add3=(a,b,c)=>{if(a<0||b<0||c<0)return;if(sdf((R[a*2]+R[b*2]+R[c*2])/3,(R[a*2+1]+R[b*2+1]+R[c*2+1])/3)>1)return;ix.push(a,b,c);
+  for(const [p,q,o] of [[a,b,c],[b,c,a],[c,a,b]]){const k=Math.min(p,q)*65536+Math.max(p,q);E.set(k,[p,q]);const w=opp.get(k);if(w!==undefined)opp.set(k+0.5,[w,o]);else opp.set(k,o)}};
+ for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const A=id[j*nx+i],B_=id[j*nx+i+1],D=id[(j+1)*nx+i],F=id[(j+1)*nx+i+1];if(j%2){add3(A,D,F);add3(A,F,B_)}else{add3(A,D,B_);add3(B_,D,F)}}
+ const len=(p,q)=>Math.hypot(R[p*2]-R[q*2],R[p*2+1]-R[q*2+1]),ed=[],bd=[];for(const [p,q] of E.values())ed.push(p,q,len(p,q));for(const v of opp.values())if(Array.isArray(v))bd.push(v[0],v[1],len(v[0],v[1]));
+ // where each point wants to lie in the pile: pulled in, shifted about in lumps, heaped in the middle; the head on top
+ const hd=loc.hd,hx=hd.c[0],hzc=hd.c[2],go=new Float32Array(n*3),hw=new Float32Array(n),sn=Math.sin;
+ for(let i=0;i<n;i++){const x=R[i*2],z=R[i*2+1],r=Math.hypot(x,z),f=(r>66?66-(r-66)*0.55:r)/Math.max(1,r)*0.6,u=sn(x*0.085+1.3)+sn(z*0.1+x*0.03),v=sn(z*0.09-0.7)+sn(x*0.11-z*0.04+2);
+  let gx=x*f+6*v,gz=z*f+6*u-4,gy=3+9*Math.exp(-(gx*gx+gz*gz)/1100)+4.5*(sn(x*0.21+z*0.13)+sn(z*0.23-x*0.17+1.7)*0.8);
+  const w=1-smoother(clamp((Math.hypot(x-hx,z-hzc-4)-17)/16,0,1));hw[i]=w;gx+=((x-hx)*0.92+3-gx)*w;gz+=((z-hzc)*0.86+27-gz)*w;gy+=(15-0.018*((x-hx)**2)+1.5*sn(x*0.4+z*0.3)-gy)*w;
+  go.set([gx,Math.max(0.6,gy),gz],i*3)}
+ // the eyes' places on the sheet, as the eye's own coordinates: front edge to back edge, outer side of the head to its middle
+ const k=hd.w*0.86*hd.r*0.92,eyes=[1,-1].map(s=>{const e=new Float32Array(n*2),q=[];for(let i=0;i<n;i++)e.set([-(R[i*2+1]-hzc-4)/k,(hd.r*1.32-s*(R[i*2]-hx))/k],i*2);
+  for(let t=0;t<ix.length;t+=3){const a=[ix[t],ix[t+1],ix[t+2]];if(a.some(v=>e[v*2]>-1.5&&e[v*2]<2&&e[v*2+1]>-0.6&&e[v*2+1]<3)&&a.every(v=>Math.abs(e[v*2])<4&&s*(R[v*2]-hx)>-3))q.push(...a)}return{e,q}});
+ Object.assign(CR,{n,R,C,M,ix,ed,bd,go,hw,eyes,P:new Float32Array(n*3),Q:new Float32Array(n*3),col:""});crRest();
+ if(CR.grp){R3.sc.remove(CR.grp);CR.grp.traverse(o=>{if(o.geometry)o.geometry.dispose()});CR.grp=null}}
+function crRest(){for(let i=0;i<CR.n;i++){const y=0.6+0.8*hash2(i,3,1);CR.P.set([CR.R[i*2],y,CR.R[i*2+1]],i*3)}CR.Q.set(CR.P);CR.t=0;CR.snap=null;CR.flat=0;CR.still=0}
+// once a frame
+function crStep(dt){const want=isF()&&!shared()&&LK.f<(CR.a>0?0.1:0.07)&&!LK.refill;
+ if(want&&CR.a===0){crBake();crRest()}
+ if(dt>0)CR.a=clamp(CR.a+(want?dt/0.3:-dt/0.25),0,1);
+ if(!isF())CR.a=0;
+ if(CR.a===0||!(dt>0))return;
+ const n=CR.n,P=CR.P,Q=CR.Q,R=CR.R,go=CR.go,g=god(),t=(CR.t+=dt),fl=-Math.max(0,B.y);
+ // laid out flat, or on the way to being blown up again: the sheet opens out; and the same pile comes back
+ const lay=S.lay==="flat"||!want;if(lay){if(CR.flat===0&&t>0.6)CR.snap=P.slice();CR.flat=Math.min(1,CR.flat+dt/(want?0.7:0.2));const k=1-Math.exp(-dt/(want?0.16:0.05));
+  for(let i=0;i<n;i++){const x=R[i*2],z=R[i*2+1],lift=g&&want?3.5*Math.max(0,Math.sin(z*0.08-t*4)):0;P[i*3]+=(x-P[i*3])*k;P[i*3+1]+=(fl+0.7+lift-P[i*3+1])*k;P[i*3+2]+=(z-P[i*3+2])*k}Q.set(P);return}
+ if(CR.flat>0){if(CR.snap){const k=1-Math.exp(-dt/0.14);for(let i=0;i<n*3;i++)P[i]+=(CR.snap[i]-P[i])*k;Q.set(P);CR.flat=Math.max(0,CR.flat-dt/0.8);CR.t=Math.max(CR.t,2);if(CR.flat>0)return}else{CR.flat=0;CR.t=0}}
+ const busy=g||Math.abs(B.omega)>0.05||B.vm!=="ground"||B.speed>1||!!B.grab;CR.still=busy?0:CR.still+dt;if(CR.still>4&&t>4)return;   // settled: nothing to work out
+ const gather=t<1.8,kx=gather?0.006+0.03*clamp(t/0.9,0,1):0.02,ky=gather?0.05:0.045,w2=B.omega*B.omega,mv=g?(B.speedT>0?1:0.45):0,wt=clamp(1+B.acc[1]/G,0,2.5),slap=g?Math.pow(Math.max(0,Math.sin(t*2.1)),6):0,side=Math.floor(t*2.1/6.2832)%2?1:-1,look=g?smoother(clamp(Math.sin(t*0.9)*2-0.6,0,1)):0;
+ const STEPS=dt>0.025?2:1;for(let s=0;s<STEPS;s++){
+ for(let i=0;i<n;i++){const j=i*3;let x=P[j],y=P[j+1],z=P[j+2];const vx=(x-Q[j])*0.93,vy=(y-Q[j+1])*0.93,vz=(z-Q[j+2])*0.93;Q[j]=x;Q[j+1]=y;Q[j+2]=z;
+  x+=vx+x*w2*0.00022;y+=vy-0.16*wt;z+=vz+z*w2*0.00022;
+  let gx=go[j],gy=go[j+1],gz=go[j+2];const hw=CR.hw[i];
+  if(mv>0){const p=gz*0.11+t*(B.speedT>0?7.5:4.2),up=Math.max(0,Math.sin(p));gy+=mv*9*up*(1-hw*0.5);gz+=mv*4.5*Math.cos(p);gx+=mv*1.5*Math.sin(p*0.7+gx*0.1);
+   if(gx*side>17)gy+=slap*9*(gx*side-17)/12;gy+=hw*9*look;gx+=hw*5*look*Math.sin(t*1.7)}
+  const ease=1/(1+w2*0.05);x+=(gx-x)*kx*ease;z+=(gz-z)*kx*ease;y+=(gy+fl*0-y)*ky*(fl<-1?0.3:1)*ease;
+  P[j]=x;P[j+1]=y;P[j+2]=z}
+ const ed=CR.ed,bd=CR.bd;for(let it=0;it<4;it++){
+  for(let e=0;e<ed.length;e+=3){const a=ed[e]*3,b=ed[e+1]*3,dx=P[b]-P[a],dy=P[b+1]-P[a+1],dz=P[b+2]-P[a+2],l=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-6,k=0.5*(l>ed[e+2]?0.9:0.5)*(l-ed[e+2])/l;P[a]+=dx*k;P[a+1]+=dy*k;P[a+2]+=dz*k;P[b]-=dx*k;P[b+1]-=dy*k;P[b+2]-=dz*k}
+  if(it%2)for(let e=0;e<bd.length;e+=3){const a=bd[e]*3,b=bd[e+1]*3,dx=P[b]-P[a],dy=P[b+1]-P[a+1],dz=P[b+2]-P[a+2],l=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-6;if(l>bd[e+2]*0.86)continue;const k=0.22*(l-bd[e+2]*0.86)/l;P[a]+=dx*k;P[a+1]+=dy*k;P[a+2]+=dz*k;P[b]-=dx*k;P[b+1]-=dy*k;P[b+2]-=dz*k}}
+ for(let i=0;i<n;i++){const j=i*3,lo=fl+0.5+0.35*hash2(i,1,2);if(P[j+1]<lo){P[j+1]=lo;if(!gather){P[j]=Q[j]+(P[j]-Q[j])*0.6;P[j+2]=Q[j+2]+(P[j+2]-Q[j+2])*0.6}}}}}
+const CR_VS=`attribute vec3 icol;attribute vec2 rest;varying vec3 vW;varying vec3 vN;varying vec3 vCol;varying vec2 vR;
+void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=mat3(modelMatrix)*normal;vCol=icol;vR=rest;gl_Position=projectionMatrix*viewMatrix*w;}`;
+// thin rubber: the vinyl look, with fine creases fixed to the sheet that catch the light, and a darker tint in the folds
+const CR_FS=`uniform vec3 uL;uniform float uA;varying vec3 vW;varying vec3 vN;varying vec3 vCol;varying vec2 vR;
+void main(){vec3 V=normalize(cameraPosition-vW);vec2 r=vR;vec2 g=vec2(0.);for(int i=0;i<4;i++){float k=float(i),a=k*2.4+.4,f=.2+.13*k;vec2 d=vec2(cos(a),sin(a));r+=2.2*vec2(sin(r.y*.11+k),sin(r.x*.13+k*2.));g+=d*pow(.5+.5*cos(dot(r,d)*f),3.)-d*.3;}
+ vec3 N=normalize(normalize(vN)+.22*vec3(g.x,0.,g.y));if(dot(N,V)<0.)N=-N;
+ float fr=pow(1.-abs(dot(N,V)),2.),lam=max(dot(N,uL),0.),hl=max(dot(N,normalize(uL+V)),0.),sp=pow(hl,48.)*.75;
+ vec3 c=vCol*(.5+.5*lam)+vec3(sp);gl_FragColor=vec4(c,min(1.,max(uA+.35*fr,sp)));}`;
+function crDraw(){if(CR.a<=0||!isF()){if(CR.grp)CR.grp.visible=false;return}const T=R3.T;
+ if(!CR.grp){const G_=CR.grp=new T.Group();G_.name="crumple";const g=new T.BufferGeometry();CR.pos=new T.BufferAttribute(CR.P,3);CR.pos.setUsage(T.DynamicDrawUsage);g.setAttribute("position",CR.pos);g.setAttribute("rest",new T.Float32BufferAttribute(CR.R,2));g.setAttribute("icol",new T.BufferAttribute(new Float32Array(CR.n*3),3));g.setIndex(CR.ix);g.computeVertexNormals();CR.geo=g;
+  const mat=(k,o)=>new T.ShaderMaterial(Object.assign({vertexShader:CR_VS,fragmentShader:CR_FS,uniforms:{uL:R3.U.uL,uA:{value:k}},transparent:true,side:T.DoubleSide},o));
+  const add_=(geo,m,o)=>{const x=new T.Mesh(geo,m);x.frustumCulled=false;x.renderOrder=o;G_.add(x);return x};
+  CR.m1=add_(g,mat(0.3,{depthWrite:false}),21);add_(g,mat(1,{colorWrite:false}),22);CR.m2=add_(g,mat(0.5,{depthWrite:false,depthFunc:T.LessEqualDepth}),31);
+  const E=eyeMesh(S.shape,TOY.hd).material;
+  CR.ey=CR.eyes.map((e,i)=>{const q=new T.BufferGeometry();q.setAttribute("position",CR.pos);q.setAttribute("e",new T.BufferAttribute(e.e,2));q.setIndex(e.q);
+   return add_(q,new T.ShaderMaterial({uniforms:E.uniforms,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,fragmentShader:E.fragmentShader,
+    vertexShader:"attribute vec2 e;uniform vec3 uH[2];varying vec2 vE;varying vec3 vH;void main(){vE=e;vH=uH["+i+"];gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}"}),40)});
+  for(const e of [...CR.ey]){const m=e.material.clone();m.uniforms=e.material.uniforms;CR.ey.push(add_(e.geometry,m,20))}   // and through the folds
+  R3.sc.add(G_)}
+ const cols=[S[ck("skin")],S[ck("accent")],...(desc().pal||[])],key=cols.join();if(CR.col!==key){CR.col=key;const c=cols.map(hexRGB),A=CR.geo.attributes.icol;for(let i=0;i<CR.n;i++)A.array.set(c[CR.C[i]]||c[0],i*3);A.needsUpdate=true}
+ const pl=H.place?H.place():[0,0,0],G_=CR.grp;G_.visible=true;G_.position.set(pl[0]+B.sh[0],pl[1]+B.sh[1]+(B.gy||0)+Math.max(0,B.y),pl[2]+B.sh[2]);G_.rotation.y=B.head;
+ CR.m1.material.uniforms.uA.value=(0.1+0.4*S.alpha)*CR.a;CR.m2.material.uniforms.uA.value=(0.2+0.8*S.alpha)*CR.a;
+ CR.pos.needsUpdate=true;CR.geo.computeVertexNormals();for(const e of CR.ey)e.visible=CR.a>0.5}
 
 // =====================================================================
 // The water. waterStep(body, dt) moves every surface; levels() keeps the amounts.
@@ -925,7 +1022,7 @@ function flatStep(){const on=flatOn(),fl=on?desc().flat:[];let ch=false;
 // the most water that fits him now (all of his round room while he is round)
 const fillMax=()=>{const cr=curRoom();return cr>=ROOM||isF()?1:Math.max(0,(cr-0.005*ROOM)/Math.max(1,ROOM))};
 function levels(dt){const sdt=dt||1/60;
- leakStep(dt||0);flatStep();
+ leakStep(dt||0);crStep(dt||0);flatStep();
  if(shared()){const S7=CS[NC];ALLC.n=CO[0].n;ALLC.vn=CO[0].vn;ALLC.k=W.k;evalSet(ALLC,S7);solve(ALLC,S7,clamp(S.fill,0,1)*ALLC.full,sdt);
   for(let i=0;i<NC;i++){const C=CO[i];C.on=CS[i].n>0;C.n=ALLC.n;C.k=ALLC.k;C.A=[...ALLC.A];C.c=ALLC.c;if(i)C.vn=[0,0,0];
    if(C.on){evalSet(C,CS[i]);C.V=volAt(CS[i],C.c)[0]}else C.V=0}   // each part's share, so switching to separate containers carries on from here
@@ -1140,7 +1237,7 @@ function draw(toy){const R=R3,T=R.T;if(!R.ok)return;
  if(R.grid)R.grid.position.set(-(((B.x%30)+30)%30),0,-(((B.z%30)+30)%30));
  {const hgt=Math.max(0,B.y+B.sh[1]),r=Math.max(8,(S.shape==="capsule"?30:isF()?58:36)*(1-Math.min(0.6,hgt/500)));const C0=CO[0],sq=!isF()&&(C0.fw!==1||C0.fs!==1);   // a flattened body casts a wider, thinner shadow (P2-b)
   R.shd.scale.set(r*C0.fw,r*(sq?C0.fs+(1-C0.fs)*Math.abs(Math.sin(B.pitch)):1),1);R.shd.rotation.z=sq?B.head:0;{const pl=H.place?H.place():[0,0,0];R.shd.position.set(B.sh[0]+pl[0],0.2+pl[1]+(isF()?terr(B.x,B.z):0),B.sh[2]+pl[2])}R.shd.material.opacity=0.18*(1-Math.min(0.7,hgt/400))}
- eyeDraw(toy);floorDraw();leakDraw();U.uShine.value=isF()?clamp((LK.f-1)*5,0,1)-0.75*LK.w:0;
+ eyeDraw(toy);floorDraw();leakDraw();crDraw();if(CR.a>0.4&&isF()){R.tg.instanceCount=0;R.bg.instanceCount=0;LD.holes.count=0;for(const k in EY.mesh)EY.mesh[k].visible=false;R.shd.scale.multiplyScalar(1-0.35*CR.a*(1-CR.flat))}U.uShine.value=isF()?clamp((LK.f-1)*5,0,1)-0.75*LK.w:0;
  if(gl&&GLB3.grp)glbFront();
  if(!R.host)R.rd.render(R.sc,R.cm)}
 
@@ -1543,7 +1640,7 @@ function flatUI(){const on=flatOn(),q=SL.flat;q.r.disabled=!on;q.d.style.opacity
 sliders("slEyes",[["eSize","Eye size",0.6,1.5,0.01],["eH","Eye height",1.4,3.4,0.05],["eR","Roundness (Arch and Split: low = square top, high = egg)",0.1,1,0.01],["eI","Iris size",0.5,1.5,0.01],["eHl","Highlight size (0 = none)",0,1.6,0.05],["eL","Lash length (0 = none)",0,2,0.05],["eW","Line thickness",0.4,2,0.05],["eSl","Slant (degrees; + lifts the back corner)",-30,30,1],["eC","Corner sharpness",0,1,0.05],["ePw","Pupil width (0 = none)",0,1,0.05],["eDz","Dizzy spin (0 = still, 2 = barely moving, 10 = silly fast)",0,10,0.1]]);
 sliders("slFirm",[["firm","Firmness (air pumped in; 1 = just full, more = overfilled)",0,1.3,0.01]]);
 sliders("slLeak",[["leak","Leak speed (x)",0.2,4,0.1]]);
-segInit("pokeSeg","poke");segInit("nudgeSeg","nudge");segInit("sndSeg","snd",()=>{if(S.snd==="on")sndStart()});
+segInit("laySeg","lay");segInit("godSeg","god");segInit("pokeSeg","poke");segInit("nudgeSeg","nudge");segInit("sndSeg","snd",()=>{if(S.snd==="on")sndStart()});
 function valveUI(){$("valveSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",(b.dataset.v==="1")===!!LK.valve))}
 $("valveSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{LK.valve=b.dataset.v==="1";valveUI()});
 $("bPatch").onclick=()=>{LK.holes=[];LK.valve=false;valveUI()};
@@ -1720,7 +1817,7 @@ const LAB=window.LAB={S,B,W,CO,WV,cam,amounts,DESC,flatMax,flatWS,draw:()=>draw(
  // for a host (Mixmo): one frame of motion and water, the readout every 6th frame; show or hide the pooltoy's group
  tick(real){advance(real);if(frameN++%6===0)ui()},show(on){if(R3.sc&&R3.host)R3.sc.visible=!!on},
  testStart,testStop,seqStop,get seqLabel(){return seqLabel},
- setShape(v){if(v!==S.shape){const b=$("shapeSeg").querySelector('button[data-v="'+v+'"]');if(b&&!b.disabled)b.click()}},get FL(){return FL},get FP(){return FP},EY,get TOY(){return TOY},LK,pokeRay,pokeAt,holeAt,get AIR(){return AIR},get ROOM(){return ROOM}};
+ setShape(v){if(v!==S.shape){const b=$("shapeSeg").querySelector('button[data-v="'+v+'"]');if(b&&!b.disabled)b.click()}},get FL(){return FL},get FP(){return FP},EY,get TOY(){return TOY},LK,CR,pokeRay,pokeAt,holeAt,get AIR(){return AIR},get ROOM(){return ROOM}};
 // LAB ONLY begin
 LAB.game={STICK,GKEYS,gameInput,gameStep,modeUI,get REV(){return REV},get STICKSPIN(){return STICKSPIN}};
 // LAB ONLY end

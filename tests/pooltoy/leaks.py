@@ -43,6 +43,16 @@ async def main():
             check(r['pud']>0 and r['stay'] and r['p50']>0 and r['p65']==0,k+": the puddle stays put and dries in about a minute on smooth (%s)"%[r['pud'],r['stay'],r['p50'],r['p65']])
             check(abs(r['pour'][1]-0.8)<0.02 and r['pour'][0]<1.02,k+": pouring water into a slack toy fills him %s"%r['pour'])
             check(r['n0']<1 and r['n1']>5,k+": leaks push him only when switched on (%.1f, %.1f cm)"%(r['n0'],r['n1']))
+        r=await pg.evaluate("""()=>{const L=PTH.L,o={},C=L.CR,ext=()=>{let h=0,w=0;for(let i=0;i<C.n;i++){h=Math.max(h,C.P[i*3+1]);w=Math.max(w,Math.hypot(C.P[i*3],C.P[i*3+2]))}return[h,w]};
+          btn('bRefill');run(3);L.S.fill=0;run(1);L.S.firm=0;run(6);o.pile=[C.a,...ext()];let h=L.B.head;L.B.spin=true;run(2);o.turn=Math.abs(L.B.head-h);
+          const p0=C.P.slice();btn('laySeg','flat');run(2);o.flat=ext();btn('laySeg','crumpled');run(4);o.back=ext();let d=0;for(let i=0;i<p0.length;i++)d=Math.max(d,Math.abs(p0[i]-C.P[i]));o.same=d;
+          btn('godSeg','on');h=L.B.head;run(2);o.gturn=Math.abs(L.B.head-h);o.flare=ext();L.B.spin=false;run(3);const q=C.P.slice();run(0.5);let m=0;for(let i=0;i<q.length;i++)m=Math.max(m,Math.abs(q[i]-C.P[i]));o.wrig=m;
+          const x=L.B.x,z=L.B.z;L.setSpeed(62);run(4);o.inch=Math.hypot(L.B.x-x,L.B.z-z);L.setSpeed(0);btn('godSeg','off');run(3);const x2=L.B.x,z2=L.B.z;L.setSpeed(62);run(2);o.dead=Math.hypot(L.B.x-x2,L.B.z-z2);L.setSpeed(0);L.drop();run(4);o.nan=!isFinite(ext()[0]+ext()[1]);btn('bRefill');run(3);o.gone=[C.a,L.LK.f];L.S.fill=0.45;run(1);return o}""")
+        check(r['pile'][0]==1 and 9<r['pile'][1]<32 and 30<r['pile'][2]<75,"empty: a crumpled pile (%.0f cm high, %.0f cm out)"%tuple(r['pile'][1:]))
+        check(r['flat'][0]<3 and r['flat'][1]>90 and r['same']<6 and abs(r['back'][0]-r['pile'][1])<4,"laid flat and crumpled again: the same pile (moved %.1f cm)"%r['same'])
+        check(r['turn']<0.2 and r['dead']<1,"empty: he can't turn or move")
+        check(r['gturn']>3 and r['flare'][1]>r['pile'][2]*1.3 and r['wrig']>1.5 and r['inch']>15,"god mode: the pile spins and flares (%.0f cm), wriggles and inches along (%.0f cm)"%(r['flare'][1],r['inch']))
+        check(not r['nan'] and r['gone'][0]==0 and abs(r['gone'][1]-1)<0.01,"dropped, then refilled: whole again %s"%r['gone'])
         # live
         await pg.evaluate("()=>{const L=PTH.L;btn('bRefill');run(3);const p=L.TOY.Bl[4].a,l=Math.hypot(p[0],p[2]);L.pokeRay([p[0]*4,20,p[2]*4],[-p[0]/l,0,-p[2]/l],'nick')}")
         await pg.wait_for_timeout(5000);await pg.locator('#view').screenshot(path=os.path.join(OUTD,'leak_live.png'))

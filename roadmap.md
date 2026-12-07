@@ -133,7 +133,9 @@ In progress / follow-ups:
 - [x] **PF-3a** Leaks and spillage on the floats (2026-12-07): Firmness slider, overfill (swell, shine, seam hiss), holes of
   three sizes (tap to poke), valve, streams, puffs, puddles, going weak, limp and flat, Patch and refill; Carpet floor (the
   default). Off by default: leaks push him, sounds. Code: `leakStep`, `pokeRay`, `spillStep`, `leakDraw`; test:
-  `tests/pooltoy/leaks.py`. Not yet: the first Pooltoy, the pile and its god-mode wriggle, spikes and popping (PF-3).
+  `tests/pooltoy/leaks.py`. Not yet: the first Pooltoy; spikes and popping (PF-3).
+- [x] **PF-3b** The crumpled pile (2026-12-07): empty, a cloth sheet cut from his own outline crumples into a pile; Crumpled /
+  Laid flat; God mode (the pile wriggles, inches along, spins). Printed eyes show through from behind. Code: `crBake`, `crStep`, `crDraw`.
 - [ ] **PF-3** Leaks and popping. Decided (user, 2026-12-07; replaces older notes where they differ):
   - All pooltoys are alive. Only sharp things (spikes, being popped) burst them; never falls or rough ground.
   - Overfilled: swells, highlights shine on the glossy skin, then a seam hisses as a warning.
