@@ -150,11 +150,19 @@ In progress / follow-ups:
   handling pooltoys" in the Pooltoys track.
 - [x] **PF-3b** The crumpled pile (2026-12-07): empty, a cloth sheet cut from his own outline crumples into a pile; Crumpled /
   Laid flat; God mode (the pile wriggles, inches along, spins). Printed eyes show through from behind. Code: `crBake`, `crStep`, `crDraw`.
-- [x] **PF-3c** Softer hand-over to the pile (user, 2026-12-08: he suddenly crumpled himself). "Flattest when empty"
-  (`S.flE`, default 0.5 = half way to shrink-wrapped) in the pile settings: his flatness is stretched so he reaches it
-  just as the leaking stops (`LK_END`, 3.5%), and the pile is laid out from his outline at that flatness (`crKey`).
-  The sheet fades in over 2.2 s (`CR_IN`, was 0.9). `leaks.py`: the "lies flat" check now tests half flat by default
-  and shrink-wrapped at 1.
+- [x] **PF-3c** Softer hand-over to the pile (2026-12-08): a "Flattest when empty" slider and a 2.2 s fade. Replaced by
+  PF-3d the same day (user: the fade exposed the swap; he should stay stretched and flat with wrinkles showing).
+- [x] **PF-3d** Empty, he stays himself (user, 2026-12-08). "When empty: Stays himself / Becomes the pile" (`S.empty`,
+  default self): no cloth sheet takes over; he lies shrink-wrapped flat ("Flattest when empty", `S.flat0`, default 1).
+  **Painted wrinkles** on his own skin (`WRK_GLSL` in `SKIN_FS`): crumple lines all over and puckers along the flat rim,
+  a pattern fixed to his body coordinates (`uBI`, `uBO`), strength `uWr` from "Wrinkles start at" (`S.wrAt`, 0.4) down
+  to empty, "Wrinkles" slider (`S.wrk`). Off (uWr 0) the picture is exactly as before. The pile and its fade are
+  unchanged behind "Becomes the pile" (fade back to 0.9 s).
+- [ ] **PF-3e** Real creases (user, 2026-12-08: painted first, then real): the outline itself crinkles (vertex bumps).
+- [ ] **PF-3f** Crumpling when other characters toss and turn him (user, 2026-12-08), by folding his own body, not by
+  swapping in the sheet. Needs characters to interact with him first.
+- Known, older than PF-3c: `pt_mixmo.py` fails "2D renderer: a note in the view; back to 3D he's drawn again" on the
+  build before 2026-12-08 too.
 - [ ] **PF-3** Leaks and popping. Decided (user, 2026-12-07; replaces older notes where they differ):
   - All pooltoys are alive. Only sharp things (spikes, being popped) burst them; never falls or rough ground.
   - Overfilled: swells, highlights shine on the glossy skin, then a seam hisses as a warning.

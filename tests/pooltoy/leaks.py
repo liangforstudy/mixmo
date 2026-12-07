@@ -26,7 +26,7 @@ async def main():
               const ring=i=>L.TOY.Bl[i].a,poke=(i,y,s)=>{const p=ring(i),l=Math.hypot(p[0],p[2]),f=[p[0]/l,0,p[2]/l];return L.pokeRay([p[0]*4,y,p[2]*4],[-f[0],0,-f[2]],s)};
               poke(18,8,'nick');let w=W(),a=L.AIR;run(1);o.low=[w-W(),a-L.AIR];clean();
               btn('valveSeg','1');w=W();a=L.AIR;run(1);o.top=[w-W(),a-L.AIR];clean();
-              o.T={};for(const s of ['pin','nick','tear']){poke(18,8,s);let t=0;while(!L.LK.limp&&t<200){run(0.25);t+=0.25}o.T[s]=t;o.left=L.LK.f;if(s==='nick'){const hi=()=>Math.max(...L.TOY.Bl.map(q=>q.a[1]));o.low2=hi();run(3);o.end=[L.LK.f,L.LK.flt,hi()];L.S.flE=1;run(1);o.wrap=[L.LK.flt,hi()];L.S.flE=0.5;run(1);L.setSpeed(175);run(2);o.sp=L.B.speed;L.jump(1);o.vm=L.B.vm;L.setSpeed(0)}clean()}
+              o.T={};for(const s of ['pin','nick','tear']){poke(18,8,s);let t=0;while(!L.LK.limp&&t<200){run(0.25);t+=0.25}o.T[s]=t;o.left=L.LK.f;if(s==='nick'){const hi=()=>Math.max(...L.TOY.Bl.map(q=>q.a[1]));o.low2=hi();run(3);o.end=[L.LK.f,L.LK.flt,hi(),L.CR.a];L.S.flat0=0.5;run(1);o.half=[L.LK.flt,hi()];L.S.flat0=1;run(1);L.setSpeed(175);run(2);o.sp=L.B.speed;L.jump(1);o.vm=L.B.vm;L.setSpeed(0)}clean()}
               o.back=[L.LK.f,W()/L.ROOM,L.CO[0].fs];
               for(const sp of ['full','weak']){if(sp==='weak'){L.S.firm=0.6;run(1)}L.S.floor='smooth';L.setSpeed(175);run(2);const x=L.B.x,z=L.B.z;run(4);o[sp]=Math.hypot(L.B.x-x,L.B.z-z)/4;L.setSpeed(0)}L.S.floor='carpet';clean();
               L.S.firm=1.3;run(0.3);o.over=[L.LK.f,L.LK.swell,L.LK.seam];run(20);o.vent=[L.LK.f,L.LK.seam];L.S.firm=1;run(1);
@@ -37,8 +37,9 @@ async def main():
             check(r['top'][1]>1000 and r['top'][0]<1,k+": the open valve on top leaks air only %s"%r['top'])
             T=r['T'];check(45<T['pin']<80 and 14<T['nick']<28 and 3<T['tear']<8,k+": emptied in %s s"%T)
             check(r['sp']<1 and r['vm']=='ground',k+": empty he can't move or jump")
-            # "Flattest when empty" (2026-12-08): by default he stops half way to shrink-wrapped when the leaking stops; at 1 he lies flat as before
-            e,w=r['end'],r['wrap'];check(e[0]<0.04 and abs(e[1]-0.5)<0.02 and w[0]>0.99 and w[1]<35 and e[2]>w[1],k+": empty he is half flat by default (%.2f, highest %.1f), shrink-wrapped at 1 (%.2f, highest %.1f)"%(e[1],e[2],w[0],w[1]))
+            # PF-3d (2026-12-08): empty, he stays himself, stretched flat (no pile sheet); "Flattest when empty" at 0.5 stops half way
+            e,w=r['end'],r['half'];check(e[0]<0.04 and e[1]>0.99 and e[2]<35 and e[3]==0,k+": empty he stays himself, shrink-wrapped flat (%.2f, highest %.1f), no pile sheet (%.2f)"%(e[1],e[2],e[3]))
+            check(abs(w[0]-0.5)<0.02 and w[1]>e[2],k+": Flattest when empty 0.5 stops half way (%.2f, highest %.1f)"%(w[0],w[1]))
             check(abs(r['back'][0]-1)<0.01 and abs(r['back'][1]-0.45)<0.01,k+": refill brings him back %s"%r['back'])
             check(r['full']>r['weak']*1.2>0,k+": weak, he is slower (%.0f then %.0f cm/s)"%(r['full'],r['weak']))
             check(r['over'][0]>1.1 and r['over'][1]>1.03 and r['over'][2] and r['vent'][0]<1.03 and not r['vent'][1],k+": overfilled he swells, then a seam hisses it off %s %s"%(r['over'],r['vent']))
@@ -46,7 +47,7 @@ async def main():
             check(abs(r['pour'][1]-0.8)<0.02 and r['pour'][0]<1.02,k+": pouring water into a slack toy fills him %s"%r['pour'])
             check(r['n0']<1 and r['n1']>5,k+": leaks push him only when switched on (%.1f, %.1f cm)"%(r['n0'],r['n1']))
         r=await pg.evaluate("""()=>{const L=PTH.L,o={},C=L.CR,ext=()=>{let h=0,w=0;for(let i=0;i<C.n;i++){h=Math.max(h,C.P[i*3+1]);w=Math.max(w,Math.hypot(C.P[i*3],C.P[i*3+2]))}return[h,w]};
-          btn('bRefill');run(3);L.S.fill=0;run(1);L.S.firm=0;run(6);o.pile=[C.a,...ext()];let h=L.B.head;L.B.spin=true;run(2);o.turn=Math.abs(L.B.head-h);
+          btn('emptySeg','pile');btn('bRefill');run(3);L.S.fill=0;run(1);L.S.firm=0;run(6);o.pile=[C.a,...ext()];let h=L.B.head;L.B.spin=true;run(2);o.turn=Math.abs(L.B.head-h);
           const p0=C.P.slice();btn('laySeg','flat');run(2);o.flat=ext();btn('laySeg','crumpled');run(4);o.back=ext();let d=0;for(let i=0;i<p0.length;i++)d=Math.max(d,Math.abs(p0[i]-C.P[i]));o.same=d;
           btn('godSeg','on');h=L.B.head;run(2);o.gturn=Math.abs(L.B.head-h);o.flare=ext();L.B.spin=false;run(3);const q=C.P.slice();run(0.5);let m=0;for(let i=0;i<q.length;i++)m=Math.max(m,Math.abs(q[i]-C.P[i]));o.wrig=m;
           const x=L.B.x,z=L.B.z;L.setSpeed(62);run(4);o.inch=Math.hypot(L.B.x-x,L.B.z-z);L.setSpeed(0);btn('godSeg','off');run(3);const x2=L.B.x,z2=L.B.z;L.setSpeed(62);run(2);o.dead=Math.hypot(L.B.x-x2,L.B.z-z2);L.setSpeed(0);L.drop();run(4);o.nan=!isFinite(ext()[0]+ext()[1]);btn('bRefill');run(3);o.gone=[C.a,L.LK.f];L.S.fill=0.45;run(1);return o}""")
