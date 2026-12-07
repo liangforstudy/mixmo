@@ -1046,7 +1046,25 @@ Steps:
   the chip only when changed (`PW.sdNew`). Test browser: 2.8 ms -> 0.35-0.44 ms. Held still it equals the whole picture
   exactly (pw2.py). Note: the unicorn's neck, tail and head sway even standing still, so it keeps working while he idles.
   **Re-run** (iPhone 15, 2026-12-07 15:24 UTC): all on 59 fps (slowest frames 53), particle code 1.6 ms (was 15.1);
-  every step 57-60. Fixed. Next: re-run the full iPhone test (PW-1) for the new particle counts at 60 and 30 fps. Suggested goal (Claude; the user hasn't said): 10,000 on the
+  every step 57-60. Fixed.
+  **Full test after the fix** (iPhone 15, 2026-12-07 15:30 UTC, unicorn 109 L):
+
+  | Particles | Graphics chip | Processor |
+  |---|---|---|
+  | 1,000-7,500 | 60 fps | 60 |
+  | 10,000 | 60 | 59 |
+  | 15,000 | 57 | 46 |
+  | 20,000 | 51 | 37 |
+  | 30,000 | 54 | 25 |
+  | 40,000 | 50 | - |
+  | 50,000 | 42 | - |
+  | 70,000 | 42 | - |
+  | 100,000 | 38 | - |
+
+  Graphics chip: 60 fps up to 10,000, still 38 fps at 100,000 (the most the test tries). Processor: 60 up to 10,000,
+  falls off fast after. So the goal "10,000 on the chip at 60" is met. The heat test ran on the processor by mistake (a
+  tie at 10,000 went to the first method tried; ties now go to the chip): 10,000 -> 8,000 at 9 s, then 60 fps to the end.
+  A heat test on the chip is still to run. Suggested goal (Claude; the user hasn't said): 10,000 on the
   chip at 60 fps, which leaves room for the sergal and a second pooltoy. Private browsing and battery are unlikely causes
   (the same run reached 60 fps first); the user may still compare in a normal tab, plugged in.
 - [ ] **PW-3** Splashy, in the block (so also in Mixmo), and the splash when he lands in a puddle or the pond.

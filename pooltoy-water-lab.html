@@ -2133,7 +2133,7 @@ function pwLevel(N){const R=PT.run;R.N=N;R.phase="level";pwKeep({k:R.k,N,res:R.r
  if(!pwStart(R.k,N)){pwFinish("The particles couldn't start.");return}R.t0=performance.now();R.fr=[]}
 const pwBest=(k,f)=>PT.run.res[k].filter(r=>r.fps>=f).reduce((m,r)=>Math.max(m,r.N),0);
 function pwHeat(){const R=PT.run,o={};for(const f of [57,28.5])for(const k of R.kinds)o[k+f]=pwBest(k,f);
- const f=R.kinds.some(k=>o[k+57])?57:28.5,k=R.kinds.reduce((a,b)=>o[b+f]>o[a+f]?b:a);R.goal=f>30?60:30;if(!o[k+f]||!R.heat){pwFinish();return}
+ const f=R.kinds.some(k=>o[k+57])?57:28.5,k=R.kinds.reduce((a,b)=>o[b+f]>o[a+f]||(o[b+f]===o[a+f]&&b==="gpu")?b:a);R.goal=f>30?60:30;if(!o[k+f]||!R.heat){pwFinish();return}
  R.phase="heat";R.k=k;R.N=o[k+f];R.heatN=R.N;R.h={from:R.N,drops:[],win:[]};R.hf=f;pwKeep({k,N:R.N,res:R.res,body:S.shape,heat:true,at:Date.now()});pwStart(k,R.N);R.t0=R.tw=performance.now();R.fr=[]}
 function pwTestTick(now){const R=PT.run;if(!R)return;const d=R.lastT?now-R.lastT:0;R.lastT=now;
  if(document.hidden||d>1500){R.t0+=d;R.tw+=d;R.fr=[];return}   // the page was away: don't count it
