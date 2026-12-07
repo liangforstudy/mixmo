@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""floats.py - the unicorn and flamingo floats live in Mixmo. usage: floats.py Mixmo.html outdir  (THREE_DIR as pt_mixmo.py)"""
+import asyncio,sys,os
+MIXF,OUTD=sys.argv[1],sys.argv[2];sys.argv=['x','-','-','/tmp']
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'shots.py')).read().split('async def main')[0])
+fails=[]
+def check(ok,w): print(('  ok   ' if ok else '  FAIL ')+w); (None if ok else fails.append(w))
+async def main():
+    async with async_playwright() as pw:
+        b,pg,errs=await page(pw,MIXF,"",stop=False)
+        await pg.wait_for_function("typeof R3!=='undefined'&&R3.ok",timeout=120000,polling=250)
+        for k in ('unicorn','flamingo'):
+            await pg.select_option('#charSel','pooltoy_'+k); await pg.wait_for_timeout(1500)
+            r=await pg.evaluate("()=>({s:PTH.L.S.shape,v:$('charSel').value,on:PTH.on,p:prims.length})")
+            check(r=={'s':k,'v':'pooltoy_'+k,'on':True,'p':0},k+": chosen from the menu, alone in the view %s"%r)
+            await pg.locator('#view').screenshot(path=os.path.join(OUTD,'float_%s.png'%k))
+            r=await pg.evaluate("""()=>{const L=PTH.L,o={},run=n=>{for(let i=0;i<n;i++)L.step(4)},w0=L.amounts().water;
+              for(const f of ['smooth','grass','rocks'])for(const v of [62,175]){L.S.floor=f;L.setSpeed(v);run(120);const x=L.B.x,z=L.B.z;run(300);o[f+v]=Math.hypot(L.B.x-x,L.B.z-z)/5}
+              L.S.floor='smooth';L.setSpeed(175);run(150);L.setSpeed(0);const x=L.B.x,z=L.B.z;let n=0;while(L.B.speed>0&&n<999){L.step(4);n++}o.glide=Math.hypot(L.B.x-x,L.B.z-z);
+              L.drop();run(400);o.vm=L.B.vm;L.flip();run(200);o.flip=[L.B.up,L.B.pitch,L.B.vm];
+              o.lost=Math.abs(L.amounts().water-w0)/w0;TER.type='bumpy';L.setSpeed(175);run(300);o.gy=L.B.gy;o.nan=!isFinite(L.B.x+L.B.gy+L.FP.nb);TER.type='flat';L.setSpeed(0);run(120);return o}""")
+            check(r['smooth175']>r['grass175']>r['rocks175']>20 and r['smooth62']>r['grass62']>r['rocks62']>5,k+": run %.0f / %.0f / %.0f, walk %.0f / %.0f / %.0f cm/s on smooth / grass / rocks"%tuple(r[f+v] for v in ('175','62') for f in ('smooth','grass','rocks')))
+            check(r['glide']>40,k+": let go at a run, glides %.0f cm"%r['glide'])
+            check(r['vm']=='ground' and r['flip']==[False,0,'ground'],k+": a big drop and a somersault both end on his belly")
+            check(r['lost']<1e-6 and not r['nan'],k+": no water lost; hills are fine (height %.1f)"%r['gy'])
+            seen=await pg.evaluate("async()=>{const s=new Set(),t=performance.now();PTH.L.EY.t=0;while(performance.now()-t<9000){s.add(PTH.L.EY.now);await new Promise(r=>setTimeout(r,15))}return [...s]}")
+            check(0 in seen and (2 in seen or 1 in seen),k+": blinks %s"%seen)
+        r=await pg.evaluate("async()=>{dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));await new Promise(r=>setTimeout(r,2500));const s=PTH.L.B.speed;dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));return s}")
+        check(r>20,"Game mode: W moves him (%.0f)"%r)
+        await pg.select_option('#charSel','pooltoy'); await pg.wait_for_timeout(500)
+        check(await pg.evaluate("PTH.L.S.shape")=='toy',"Pooltoy brings back the first pooltoy")
+        await pg.select_option('#charSel','sergal2'); await pg.wait_for_timeout(500)
+        check(await pg.evaluate("!PTH.on&&prims.length>0"),"back to the sergal")
+        check(not errs,"no page errors %s"%errs[:1]); await b.close()
+    print("\n%d failures"%len(fails));sys.exit(1 if fails else 0)
+asyncio.run(main())

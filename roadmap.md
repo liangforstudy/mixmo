@@ -126,6 +126,16 @@ In progress / follow-ups:
   importer has the same problem in the Claude app and needs the same fix. Also "Numbers in the view: FPS only".
   Later the same night (user): Water opacity slider; Remove the model; fix: from above, a model's water was drawn
   on top of its skin (full parts' surfaces floated in front of it); now checked against the hidden inside shape.
+- [x] **PF-1** Floats (2026-12-07): `pooltoy` merged into main. Unicorn and flamingo swim rings with plesiosaur flippers,
+  flat blinking eyes (one sheet, texture coordinates move), sea lion push and glide, Floor: Smooth / Grass / Rocks.
+  Code: `buildFloat`, `floatDrive`, `floatGround`, `eyeTick`, `eyeSheet` in the lab's block. Test: `tests/pooltoy/floats.py`.
+- [ ] **PF-2** The pond (then rivers): port Web Ocean's wave maths (MIT) to WebGL, calm; the floats are fastest on water.
+- [ ] **PF-3** Leaks and popping. Decided (user, 2026-12-07; replaces older notes where they differ):
+  - All pooltoys are alive. Only sharp things (spikes, being popped) burst them; never falls or rough ground.
+  - Overfilled: swells, highlights shine on the glossy skin, then a seam hisses as a warning.
+  - Losing air or water (his "blood"): weaker and droopier but awake and fighting it, not sleepy.
+  - Empty: a limp pile. God mode: the pile has its own wriggling animation.
+  - Water with no air: exactly as strong as air; popped, water comes out instead of a balloon's air.
 - [ ] **P2-c** staged plan (2026-11-13, user: Press him last): c1 air of his own and pressure; c2 flatness solved
   per part (per-tube directions on the toy); c3 valves and leaks; c4 the stream and the puddle; c5 readout, tests,
   iPhone; c6 Press him. Four decisions for the user (sealed pouring, Press all test slider, puddle, GLB valve spots).
