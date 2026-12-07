@@ -2189,7 +2189,7 @@ function pwFixTick(now){const R=PF.run;if(!R)return;const d=R.lastT?now-R.lastT:
  if(el>R.warm){R.fr.push(d);if(PW.on)R.ms.push(PW.ms)}
  if(el>R.warm+R.dur){const s=pwStat(R.fr);R.res.push({s:PFS[R.i],...s,ms:R.ms.length?R.ms.reduce((a,b)=>a+b,0)/R.ms.length:0});if(++R.i>=PFS.length)pfEnd();else pfStep()}}
 function pfVerdict(r){const g=id=>r.find(x=>x.s[0]===id);if(r.length<PFS.length)return "";const A=g("A"),B=g("B"),L=[];
- if(B.fps>=55)return "All on already runs at "+B.fps.toFixed(0)+" fps this time: the 40 didn't show up. Run it again, or the full test, to compare.";
+ if(B.fps>=55)return "All on runs at "+B.fps.toFixed(0)+" fps: no fixed cost holds it at 40 any more. Run \"Start the iPhone test\" to see how many particles it takes now.";
  const top=r.filter(x=>!"AB".includes(x.s[0])).map(x=>({x,g:x.fps-B.fps})).sort((a,b)=>b.g-a.g);
  for(const {x,g} of top.slice(0,4))if(g>=3)L.push("- "+x.s[0]+" ("+x.s[1]+"): "+(g>=0?"+":"")+g.toFixed(0)+" fps"+(x.fps>=Math.min(55,A.fps-3)?", back to full speed":""));
  if(!L.length)L.push("- No single part brings it back: the cost is somewhere else.");

@@ -63,7 +63,7 @@ How things are labelled (tidied 2026-11-09, because "step 2" meant four differen
 In progress / follow-ups:
 - **Floats and pooltoy water** (2026-12-07; what was done is in `docs/roadmap-done.md`, "Floats, leaks, crumpling and the
   particle test"). Built: PF-1, PF-3a, PF-3b, PW-1. What's left, none of it started:
-  - **PW-2** (first): find what holds the particle water at 40 fps, with a 1-minute test. Waiting for the user's go.
+  - **PW-2** done 2026-12-07: the 40 fps was his inside picture (15 ms a frame); now 1.6 ms, 59 fps. Re-run the full test next.
   - **PW-3** Splashy, **PW-4** Real with disappearing particles, **PW-5** the pond's water.
   - **PF-3c**, W1 to W8: pick up, toss, wear, dress, fold, shelve, torches. Starts with W1, dev mode. Waiting for go.
   - **PF-2** the pond, then rivers. **PF-3** spikes and popping; leaks on the first Pooltoy (W6 needs them).
@@ -1032,7 +1032,7 @@ Steps:
   3 minutes on the chip: 40,000 -> 32,000 (18 s) -> 25,600 (27 s), then steady at about 32 fps. The drops came too early to
   be heat. So: use the chip. The particles aren't the limit: both methods fall to 40 fps with only 1,000, a fixed cost
   both share, and 1,000 -> 40,000 adds only about 7 ms a frame.
-- [ ] **PW-2** Find and fix the fixed cost. Cause not known. Suspects: his inside picture made every frame (`pwInside`, 2.8 ms
+- [x] **PW-2** Find and fix the fixed cost. Cause not known. Suspects: his inside picture made every frame (`pwInside`, 2.8 ms
   in the test browser, so not enough alone), or the off-screen passes that turn particles into smooth water (`pwDraw`).
   Plan: a 1-minute test that switches off one part at a time.
   Built 2026-12-07: "Find the 40 fps cost (1 minute)" in the lab's Particle water box (`PWX` switches, `pwFixStart`).
@@ -1045,7 +1045,8 @@ Steps:
   each ball only over the cells it reaches, the square root skipped where a deeper ball already covers the cell; uploaded to
   the chip only when changed (`PW.sdNew`). Test browser: 2.8 ms -> 0.35-0.44 ms. Held still it equals the whole picture
   exactly (pw2.py). Note: the unicorn's neck, tail and head sway even standing still, so it keeps working while he idles.
-  Waiting for the iPhone re-run (goal: B at 60). Suggested goal (Claude; the user hasn't said): 10,000 on the
+  **Re-run** (iPhone 15, 2026-12-07 15:24 UTC): all on 59 fps (slowest frames 53), particle code 1.6 ms (was 15.1);
+  every step 57-60. Fixed. Next: re-run the full iPhone test (PW-1) for the new particle counts at 60 and 30 fps. Suggested goal (Claude; the user hasn't said): 10,000 on the
   chip at 60 fps, which leaves room for the sergal and a second pooltoy. Private browsing and battery are unlikely causes
   (the same run reached 60 fps first); the user may still compare in a normal tab, plugged in.
 - [ ] **PW-3** Splashy, in the block (so also in Mixmo), and the splash when he lands in a puddle or the pond.
