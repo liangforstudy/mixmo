@@ -40,7 +40,7 @@ add a dated entry there and keep only its current state here.
 
 ---
 
-## Plan at a glance (planner, updated 2026-11-14)
+## Plan at a glance (planner, updated 2026-12-07)
 
 The one place to see what's done and what's next. Details live in the track sections below; keep this list in step
 with them whenever something is finished or reordered.
@@ -61,8 +61,15 @@ How things are labelled (tidied 2026-11-09, because "step 2" meant four differen
 4. [ ] **C3** Sergal taur: horse or dog body; dragging his behind adds legs; walks like a horse, a dog or a centipede.
 
 In progress / follow-ups:
-- **Floats** (2026-12-07): PF-1, PF-3a and PF-3b are built. Planned next: **PF-3c**, starting with W1 (dev mode), when the
-  user says go. This list's order above is from 2026-11-14 and hasn't been re-ordered around the floats.
+- **Floats and pooltoy water** (2026-12-07; what was done is in `docs/roadmap-done.md`, "Floats, leaks, crumpling and the
+  particle test"). Built: PF-1, PF-3a, PF-3b, PW-1. What's left, none of it started:
+  - **PW-2** (first): find what holds the particle water at 40 fps, with a 1-minute test. Waiting for the user's go.
+  - **PW-3** Splashy, **PW-4** Real with disappearing particles, **PW-5** the pond's water.
+  - **PF-3c**, W1 to W8: pick up, toss, wear, dress, fold, shelve, torches. Starts with W1, dev mode. Waiting for go.
+  - **PF-2** the pond, then rivers. **PF-3** spikes and popping; leaks on the first Pooltoy (W6 needs them).
+  - Smaller: poke by tapping needs refining (user: later); the user's green dragon (he directs it); the drawer he expected
+    to close by itself (no such code found; he hasn't said when it should close).
+  The order above is from 2026-11-14; the user hasn't re-ordered it around these.
 - **Pooltoy merge into Mixmo** (2026-11-14, user's decision): the Pooltoy Water Lab goes into Mixmo, the lab stays as
   the test bench. Plan and progress: `docs/mixmo-pooltoy-merge-plan.md`. Built: **M0** baselines, **M1** the pooltoy block
   (`pt_sync.py` copies it from the lab into Mixmo), **M2** drawn in Mixmo's own 3D scene, **M3** "Pooltoy" in the
@@ -133,7 +140,7 @@ In progress / follow-ups:
   Code: `buildFloat`, `floatDrive`, `floatGround`, `eyeTick`, `eyeSheet` in the lab's block. Test: `tests/pooltoy/floats.py`.
 - [ ] **PF-2** The pond (then rivers): port Web Ocean's wave maths (MIT) to WebGL, calm; the floats are fastest on water.
 - [ ] **PW** A second water sim (user, 2026-12-07): Water: Now / Splashy / Real. See "PW: a second water sim" in the Pooltoys track.
-  PW-1, the iPhone particle test, is built (lab only); waiting for the user's result.
+  PW-1, the iPhone particle test, is built and run: about 25,000 particles at 30 fps. Next PW-2.
 - [x] **PF-3a** Leaks and spillage on the floats (2026-12-07): Firmness slider, overfill (swell, shine, seam hiss), holes of
   three sizes (tap to poke), valve, streams, puffs, puddles, going weak, limp and flat, Patch and refill; Carpet floor (the
   default). Off by default: leaks push him, sounds. Code: `leakStep`, `pokeRay`, `spillStep`, `leakDraw`; test:
@@ -1008,7 +1015,28 @@ Steps:
   and 30 fps; then 3 minutes of heat. Code: the lab's `PW` / `pw...` (LAB ONLY, so not in Mixmo). Test: `tests/pooltoy/particles.py`.
   Known: in the first Pooltoy (tall legs), hard running squashes the water into his feet; the floats keep their volume.
   Moving limbs don't push the water yet, and flat / crumpled bodies aren't handled.
-- [ ] **PW-2** Read the user's result, and choose the number and the method.
+- **Result** on the user's iPhone 15 (iOS 18.5 Safari, private tab, on battery, 2026-12-07; unicorn, 109 L, view 730 x 876 px):
+  60 fps without particles.
+
+  | Particles | Graphics chip | Processor |
+  |---|---|---|
+  | 1,000 | 40 fps | 40 fps |
+  | 5,000 | 40 | 37 |
+  | 10,000 | 40 | 30 |
+  | 15,000 | 38 | 25 |
+  | 20,000 | 36 | - |
+  | 30,000 | 34 | - |
+  | 40,000 | 31 | - |
+  | 50,000 | 28 | - |
+
+  3 minutes on the chip: 40,000 -> 32,000 (18 s) -> 25,600 (27 s), then steady at about 32 fps. The drops came too early to
+  be heat. So: use the chip. The particles aren't the limit: both methods fall to 40 fps with only 1,000, a fixed cost
+  both share, and 1,000 -> 40,000 adds only about 7 ms a frame.
+- [ ] **PW-2** Find and fix the fixed cost. Cause not known. Suspects: his inside picture made every frame (`pwInside`, 2.8 ms
+  in the test browser, so not enough alone), or the off-screen passes that turn particles into smooth water (`pwDraw`).
+  Plan: a 1-minute test that switches off one part at a time. Suggested goal (Claude; the user hasn't said): 10,000 on the
+  chip at 60 fps, which leaves room for the sergal and a second pooltoy. Private browsing and battery are unlikely causes
+  (the same run reached 60 fps first); the user may still compare in a normal tab, plugged in.
 - [ ] **PW-3** Splashy, in the block (so also in Mixmo), and the splash when he lands in a puddle or the pond.
 - [ ] **PW-4** Real, scaling itself down. In busy scenes particles "mysteriously disappear" while the water level stays (user):
   the level comes from his litres, not the count. (default) The deepest go first, with today's water filling in behind

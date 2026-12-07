@@ -9,6 +9,8 @@ Contents: Done (the short list); Log (finished work, dated, newest first).
 
 ## Done
 
+- [x] Floats (2026-12-07): unicorn and flamingo swim rings, eyes, handles, air and leaks, the crumpled pile, god mode; and the
+  particle water test in the lab (see the Log).
 - [x] Pooltoy merge M0 to M3 (2026-11-14): the Pooltoy Water Lab's code in Mixmo as the Pooltoy character, drawn in
   Mixmo's scene and driven by its controls; `pt_sync.py` keeps it in step with the lab (see the Log).
 - [x] Robot Flip button (2026-11-13): Over renamed Flip, taps queue (+N on the button), speedometer with a
@@ -113,6 +115,28 @@ Contents: Done (the short list); Log (finished work, dated, newest first).
 ---
 
 ## Log (finished work, dated)
+
+## Floats, leaks, crumpling and the particle test (2026-12-07)
+
+All on `main` and published. Made in `pooltoy-water-lab.html`, copied into `Mixmo.html` with `pt_sync.py`; the particle test
+is in the lab only.
+
+- **Merged:** `pooltoy` and `pooltoy-transitions` (the look and animation when switching to the Pooltoy and back).
+- **PF-1 Floats:** unicorn and flamingo rings with plesiosaur flippers, a sea lion push and glide, floors that change his
+  speed (Smooth, Grass, Carpet, Rocks; carpet is the default). Hollow handles that fill; wings are the flamingo's choice.
+- **Eyes:** flat, drawn by formulas from the user's sketches. Types Arch, Split, Gem, Slit, Sharp; Tired, Happy, Wow, Dizzy,
+  Strain; highlights follow the light, cat pupils react to it; each float keeps its own settings. They show through his
+  body from behind (slider). Defaults are the user's (unicorn eyes, see-through 0.15, dizzy spin 3).
+- **PF-3a Air and leaks:** Firmness, overfilling (swell, shine, hissing seam), three sizes of hole, valve, drops and puddles,
+  getting weaker and droopier, patch and refill. Off by default: leaks push him, sounds.
+- **PF-3b Crumpling:** empty, he turns gradually into a cloth pile (start slider, seeded piles) or lies flat. God mode: full
+  strength however empty, and the pile wriggles, inches along and can spin.
+- **PW-1 Particle water test:** see "PW: a second water sim" in the roadmap for how it works and the iPhone's result.
+- **Planned and written into the roadmap:** PF-3c (wearing and handling pooltoys) and PW (a second water sim).
+- **Tests:** `floats.py`, `leaks.py`, `lab.py`, `particles.py` all pass. `pt_mixmo.py` has one failure from before this work
+  (the 2D renderer's note).
+- **Old copies, not updated:** the lab's Claude artifact (November), and the `pooltoy` branch's page at `/mixmo/pooltoy/`.
+  The current lab: https://liangforstudy.github.io/mixmo/pooltoy-water-lab.html
 
 ## Pooltoy merge into Mixmo, M0 to M3 (2026-11-14)
 
