@@ -153,7 +153,7 @@ In progress / follow-ups:
 - [x] **PF-3c** Softer hand-over to the pile (2026-12-08): a "Flattest when empty" slider and a 2.2 s fade. Replaced by
   PF-3d the same day (user: the fade exposed the swap; he should stay stretched and flat with wrinkles showing).
 - [x] **PF-3d** Empty, he stays himself (user, 2026-12-08). "When empty: Stays himself / Becomes the pile" (`S.empty`,
-  default self): no cloth sheet takes over; he lies shrink-wrapped flat ("Flattest when empty", `S.flat0`, default 1).
+  default self): no cloth sheet takes over; he lies flat ("Flattest when empty", `S.flat0`, default 0.91, user 2026-12-08).
   **Painted wrinkles** on his own skin (`WRK_GLSL` in `SKIN_FS`): crumple lines all over and puckers along the flat rim,
   a pattern fixed to his body coordinates (`uBI`, `uBO`), strength `uWr` from "Wrinkles start at" (`S.wrAt`, 0.4) down
   to empty, "Wrinkles" slider (`S.wrk`). Off (uWr 0) the picture is exactly as before. The pile and its fade are

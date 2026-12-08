@@ -26,7 +26,7 @@ async def main():
               const ring=i=>L.TOY.Bl[i].a,poke=(i,y,s)=>{const p=ring(i),l=Math.hypot(p[0],p[2]),f=[p[0]/l,0,p[2]/l];return L.pokeRay([p[0]*4,y,p[2]*4],[-f[0],0,-f[2]],s)};
               poke(18,8,'nick');let w=W(),a=L.AIR;run(1);o.low=[w-W(),a-L.AIR];clean();
               btn('valveSeg','1');w=W();a=L.AIR;run(1);o.top=[w-W(),a-L.AIR];clean();
-              o.T={};for(const s of ['pin','nick','tear']){poke(18,8,s);let t=0;while(!L.LK.limp&&t<200){run(0.25);t+=0.25}o.T[s]=t;o.left=L.LK.f;if(s==='nick'){const hi=()=>Math.max(...L.TOY.Bl.map(q=>q.a[1]));o.low2=hi();run(3);o.end=[L.LK.f,L.LK.flt,hi(),L.CR.a];L.S.flat0=0.5;run(1);o.half=[L.LK.flt,hi()];L.S.flat0=1;run(1);L.setSpeed(175);run(2);o.sp=L.B.speed;L.jump(1);o.vm=L.B.vm;L.setSpeed(0)}clean()}
+              o.T={};for(const s of ['pin','nick','tear']){poke(18,8,s);let t=0;while(!L.LK.limp&&t<200){run(0.25);t+=0.25}o.T[s]=t;o.left=L.LK.f;if(s==='nick'){const hi=()=>Math.max(...L.TOY.Bl.map(q=>q.a[1]));o.low2=hi();run(3);o.end=[L.LK.f,L.LK.flt,hi(),L.CR.a];L.S.flat0=0.5;run(1);o.half=[L.LK.flt,hi()];L.S.flat0=0.91;run(1);L.setSpeed(175);run(2);o.sp=L.B.speed;L.jump(1);o.vm=L.B.vm;L.setSpeed(0)}clean()}
               o.back=[L.LK.f,W()/L.ROOM,L.CO[0].fs];
               for(const sp of ['full','weak']){if(sp==='weak'){L.S.firm=0.6;run(1)}L.S.floor='smooth';L.setSpeed(175);run(2);const x=L.B.x,z=L.B.z;run(4);o[sp]=Math.hypot(L.B.x-x,L.B.z-z)/4;L.setSpeed(0)}L.S.floor='carpet';clean();
               L.S.firm=1.3;run(0.3);o.over=[L.LK.f,L.LK.swell,L.LK.seam];run(20);o.vent=[L.LK.f,L.LK.seam];L.S.firm=1;run(1);
@@ -38,7 +38,7 @@ async def main():
             T=r['T'];check(45<T['pin']<80 and 14<T['nick']<28 and 3<T['tear']<8,k+": emptied in %s s"%T)
             check(r['sp']<1 and r['vm']=='ground',k+": empty he can't move or jump")
             # PF-3d (2026-12-08): empty, he stays himself, stretched flat (no pile sheet); "Flattest when empty" at 0.5 stops half way
-            e,w=r['end'],r['half'];check(e[0]<0.04 and e[1]>0.99 and e[2]<35 and e[3]==0,k+": empty he stays himself, shrink-wrapped flat (%.2f, highest %.1f), no pile sheet (%.2f)"%(e[1],e[2],e[3]))
+            e,w=r['end'],r['half'];check(e[0]<0.04 and abs(e[1]-0.91)<0.02 and e[2]<35 and e[3]==0,k+": empty he stays himself, flat at the default 0.91 (%.2f, highest %.1f), no pile sheet (%.2f)"%(e[1],e[2],e[3]))
             check(abs(w[0]-0.5)<0.02 and w[1]>e[2],k+": Flattest when empty 0.5 stops half way (%.2f, highest %.1f)"%(w[0],w[1]))
             check(abs(r['back'][0]-1)<0.01 and abs(r['back'][1]-0.45)<0.01,k+": refill brings him back %s"%r['back'])
             check(r['full']>r['weak']*1.2>0,k+": weak, he is slower (%.0f then %.0f cm/s)"%(r['full'],r['weak']))
