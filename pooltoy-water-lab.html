@@ -3,12 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<script>/* iOS Safari hotfix: a sleeping tab can come back with a stale screen height or a shifted page,
+   hiding the top and leaving a blank strip at the bottom. Size the app to the real visible height and undo any page offset. */
+(function(){var d=document.documentElement;
+ function typing(){var a=document.activeElement;return a&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&/^(text|number|search|email|url|tel|password)$/.test(a.type)))}
+ function fit(){var v=window.visualViewport,h=Math.round(v&&v.height>0?v.height:innerHeight);
+  if(h>0&&d.style.getPropertyValue("--appH")!==h+"px")d.style.setProperty("--appH",h+"px");
+  if(!typing()){if(window.scrollX||window.scrollY)scrollTo(0,0);if(d.scrollTop)d.scrollTop=0;if(document.body&&document.body.scrollTop)document.body.scrollTop=0}}
+ function soon(){fit();requestAnimationFrame(fit);setTimeout(fit,150);setTimeout(fit,500)}
+ addEventListener("pageshow",soon);addEventListener("focus",soon);addEventListener("orientationchange",soon);addEventListener("resize",fit);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)soon()});
+ if(window.visualViewport){visualViewport.addEventListener("resize",fit);visualViewport.addEventListener("scroll",fit)}
+ addEventListener("DOMContentLoaded",fit);fit()})();</script>
 <title>Pooltoy Water Lab</title>
 <meta name="claude:search" content="A 3D lab of water sloshing inside a see-through inflatable pool toy. Press test moves, shake him with a finger, and run frame-rate tests of particle water on a phone. A physics sandbox and benchmark.">
 <style>
 :root{--ink:#12303b;--bg:#e9f5f8;--panel:#f6fbfc;--btn:#d5ebf1;--accent:#0a7ea4;--warn:#b3402a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden}
+html,body{height:100%;height:var(--appH,100%);overflow:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
 #app{height:100%;display:flex;flex-direction:column;overflow:hidden}
 #top{flex:0 0 auto;display:flex;flex-direction:column;overflow:hidden;height:68%;max-height:68%;padding-bottom:6px}
