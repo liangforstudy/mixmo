@@ -194,7 +194,7 @@ In progress / follow-ups:
   deflate research: flatter and wider, not smaller), noise for lumpy sagging, thin parts (ears, tail, toes) first;
   (2) put it on every non-pooltoy material: the procedural sergal tubes, the robot and its creature skins, imported GLB
   `SkinnedMesh`es (patch their materials on import, M1), plus their depth / shadow materials so shadows melt too;
-  (3) wet look (lower roughness as it melts); (4) capped instanced drips off low-facing spots (chin, belly) and a
+  (3) wet look (lower roughness as it melts); (4) capped instanced drips; the agent makes a first pass of drip start points (low-facing spots like chin, belly), then the user picks where drips start (user, 2026-12-12): a Melt edit mode to tap-add / remove / drag points, stored as bone + local offset per character and saved with it; and a
   growing glossy puddle disc; (5) walk cycles keep running and the shader drags them down, so melting while walking
   comes free; (6) a Melt slider first, then a soundboard move (A track); golden-frame tests with `uMelt = 0` must not
   change. Easier after Stage 4 (renderer as a swappable layer), where one material list per character exists. The
