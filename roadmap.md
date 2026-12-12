@@ -186,6 +186,19 @@ In progress / follow-ups:
   procedural horse). See "C3 body types" in the Characters track.
 - [ ] **C** ideas: gecko skeleton (walls and ceilings); colour-coded sergals; new creatures (snake, spider, bird,
   flying bird, bird humans, spider queen, mermaids).
+- [ ] **MLT** Melting (idea, user 2026-12-12): characters melt like ice cream on a hot day - sag, drip, pool into a
+  puddle. **Pooltoys don't melt** (user): vinyl deflates instead (P2), so pooltoy materials are left out and a pooltoy
+  under "Melt" does nothing (or deflates). What it takes, as of today: Mixmo has one `onBeforeCompile` and its own
+  `ShaderMaterial`s, so (1) a shared melt chunk with `uMelt` 0..1: after skinning, drop each vertex by
+  `uMelt * height above floor`, clamp at the floor and spread outward near it (keeps volume, the same idea as the
+  deflate research: flatter and wider, not smaller), noise for lumpy sagging, thin parts (ears, tail, toes) first;
+  (2) put it on every non-pooltoy material: the procedural sergal tubes, the robot and its creature skins, imported GLB
+  `SkinnedMesh`es (patch their materials on import, M1), plus their depth / shadow materials so shadows melt too;
+  (3) wet look (lower roughness as it melts); (4) capped instanced drips off low-facing spots (chin, belly) and a
+  growing glossy puddle disc; (5) walk cycles keep running and the shader drags them down, so melting while walking
+  comes free; (6) a Melt slider first, then a soundboard move (A track); golden-frame tests with `uMelt = 0` must not
+  change. Easier after Stage 4 (renderer as a swappable layer), where one material list per character exists. The
+  horse repo has the same idea (docs/horse-roadmap.md, "Melting"); share the chunk when the horse comes into Mixmo.
 - [ ] Editable morphs: sliders for timing, height, lean, part lengths.
 - [ ] Animation soundboard rules written by the user (after A1).
 - [ ] Stages: finish Stage 2; Stage 3 (engine separate from the editor); Stage 5 (editor built from the character
